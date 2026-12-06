@@ -159,7 +159,7 @@ const RELICS={
 const R_=id=>(S.relics&&S.relics[id])||0;
 const need=b=>Math.max(1,Math.ceil(b.cost*(C().cost||1)*Math.pow(.9,R_("plan"))));
 const coins=n=>Math.round(n*(C().coin||1)*(1+.3*R_("gold")));
-let paused=false;
+let paused=false,heroRef=null;
 function modal(title,text,options){
   paused=true; joy=null;
   for(const k in keys) keys[k]=false;
@@ -174,7 +174,7 @@ function modal(title,text,options){
 function gain(id){
   S.relics={...S.relics,[id]:R_(id)+1};
   if(id==="heart") hp=maxHp();
-  say("遺物「"+RELICS[id].n+"」を手に入れた"); save();
+  say("遺物「"+RELICS[id].n+"」を手に入れた"); trig(heroRef,"cheer",.9); save();
 }
 function threeRelics(){
   const total=Object.values(S.relics||{}).reduce((a,b)=>a+b,0), r=rng((S.seed+S.stage*131+total*977)|0);
@@ -304,7 +304,7 @@ let hp=null, hit=0, spawn=12, sell=0;
 function buy(u){
   if(S.coins<price(u)) return;
   S.coins-=price(u); S[u.k]++; if(u.k==="body") hp+=25;
-  say(u.n+" が Lv"+S[u.k]+" になった"); save();
+  say(u.n+" が Lv"+S[u.k]+" になった"); trig(heroRef,"power",.8); save();
 }
 function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
@@ -597,16 +597,19 @@ function wolfModel(big){const o=group(0,0),body=group(0,0,o),c=big?0x4b4e63:0x8d
   const bar=group(0,0,o);bar.position.y=1.5;
   const flat=(col,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.11),new THREE.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=z;bar.add(m);return m;};
   flat(0x222233,7);const fill=flat(0xff4d4d,8);
-  o.scale.setScalar(big?1.55:1.1);
+  o.scale.setScalar(big?1.85:1.3);
   return {o,body,head,legs,tail,bar,fill,big,phase:0};}
 const wolfViews=new Map();
 function drawWolves(dt){
   for(const w of wolves){
-    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?2.4:w.big?1.55:1.1;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
+    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?2.9:w.big?1.85:1.3;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
     if(!w.dead) face(v.o,P.x-w.x,P.y-w.y,dt);
     v.legs.forEach((l,i)=>l.rotation.x=w.moving?Math.sin(v.phase+(i===1||i===2?Math.PI:0))*.7:0);
-    v.tail.rotation.y=Math.sin(v.phase)*.3;
+    v.tail.rotation.y=Math.sin(v.phase)*(w.moving?.5:.25);
+    {const mv=w.moving&&!w.dead,lunge=!w.moving&&w.bite<.25;v.age=(v.age||0)+dt;
+     v.body.position.y=mv?Math.abs(Math.sin(v.phase))*.1:Math.sin(v.phase*.5)*.012;v.body.rotation.x=mv?Math.sin(v.phase)*.07:(w.flash>0?-.3*w.flash/.18:0);
+     const howl=v.age<1.1;v.head.rotation.x=howl?-.7*Math.sin(c01(v.age/1.1)*PI_):lunge?.3:mv?.12:Math.sin(v.phase*.5)*.04;v.head.position.z=.48+(lunge?.2:0);}
     v.body.position.z=!w.moving&&w.bite<.25?.25:0;
     v.body.rotation.z=w.dead?Math.min(1.5,w.dead*6):0;
     const s=v.base*(1+w.flash)*(w.dead>.4?Math.max(.01,1-(w.dead-.4)*3):1);v.o.scale.setScalar(s);
@@ -615,16 +618,49 @@ function drawWolves(dt){
   }
   for(const [w,v] of wolfViews) if(!wolves.includes(w)){scene.remove(v.o);v.o.traverse(m=>{if(m.isMesh){m.geometry.dispose();}});wolfViews.delete(w);}
 }
-function animate(c,dt,moving,chopping){c.phase+=dt*(moving?11:chopping?9:2);const s=Math.sin(c.phase);
+const ease=t=>t*t*(3-2*t), c01=t=>Math.max(0,Math.min(1,t)), PI_=Math.PI;
+// 斧を振る腕の角度(u=0で振り下ろし、1に向けて振りかぶる)
+const swing=u=>u<.18?-2.6+3.3*ease(u/.18):u<.5?.7-.9*ease((u-.18)/.32):u<.55?-.2:-.2-2.4*ease((u-.55)/.45);
+function trig(c,n,d=.4){if(!c)return;if(c.act&&c.act.n===n&&c.act.t<c.act.d*.6)return;c.act={n,t:0,d};}
+function animate(c,dt,moving,chopping,u=null,carry=false,run=0){
+  c.phase+=dt*(moving?9+run*5:chopping?9:1.6);const s=Math.sin(c.phase),T_=(c.t=(c.t||0)+dt);
   c.bt=(c.bt||0)+dt;if(c.eyes) c.eyes.scale.y=(c.bt%4.3>4.17)?.1:1;
-  if(c.sway) for(const w of c.sway) w.j.rotation.x=w.b+Math.sin(c.phase*.9+w.p)*w.a*(moving?1:.25);
-  if(c.head){c.head.rotation.z=Math.sin(c.phase*.5)*(moving?.05:.025);c.head.rotation.x=moving?.05:chopping?.12:0;}
-  c.legs[0].rotation.x=moving?s*.8:0;c.legs[1].rotation.x=moving?-s*.8:0;
-  c.arms[0].rotation.x=moving?-s*.7:0;c.arms[1].rotation.x=chopping?-1.6+s*1.1:moving?s*.7:0;
-  c.body.position.y=moving?Math.abs(s)*.09:s*.015;}
+  if(chopping&&u==null){c.cu=((c.cu||0)+dt/.8)%1;u=c.cu;}
+  // 目標のポーズ
+  let l0=0,l1=0,a0x=0,a1x=0,a0z=0,a1z=0,by=0,pz=0,bx=0,ry=0,rz=0,sy=1,hx=0,hy=0,hz=0;
+  if(moving){const amp=.8+.3*run;l0=s*amp;l1=-s*amp;a0x=-s*(.7+.5*run);a1x=s*(.7+.5*run);by=Math.abs(s)*(.09+.07*run);bx=.05+.22*run;hz=Math.sin(c.phase*.5)*.05;hx=-.05*run;}
+  else{const br=Math.sin(T_*2.2);sy=1+br*.012;by=br*.01;a0x=br*.05;a1x=-br*.05;hy=Math.sin(T_*.7+(c.bt||0)*.1)*.3*(Math.sin(T_*.31)>.3?1:.2);hz=Math.sin(T_*.9)*.02;}
+  if(carry){a0x=-1.15;a1x=-1.15;a0z=.38;a1z=-.38;bx+=.05;}
+  bx+=(c.load||0)*.14;
+  if(u!=null){
+    a1x=swing(u);a0x=.25-.3*Math.cos(u*PI_*2);
+    const big=c.big?1:0,amp=.28+big*.3;
+    bx+=u<.5?(.22+big*.12)*(1-ease(c01(u/.5))):-.1*c01((u-.75)/.25);
+    ry=u<.18?-amp+2*amp*ease(u/.18):u<.5?amp*(1-ease((u-.18)/.32)):-amp*ease(c01((u-.55)/.45));
+    if(big) pz=u<.3?.2*(1-u/.3):0;
+    if(!moving){l0=.3+big*.1;l1=-.25-big*.1;by=u<.18?-.05:0;}
+    hx+=u<.5?.12:0;
+  }
+  const a=c.act;
+  if(a){a.t+=dt;const k=c01(a.t/a.d),w=Math.sin(PI_*k);
+    if(a.n==="hurt"){bx-=.5*w;hx-=.4*w;rz+=Math.sin(k*28)*.12*(1-k);sy*=1-.06*w;a0x=a1x=-.9*w;a0z=-.5*w;a1z=.5*w;}
+    else if(a.n==="cheer"){by+=Math.abs(Math.sin(k*PI_*2))*.5;const up=ease(c01(k*4));a0x=a1x=-2.9*up;a0z=-.55*up;a1z=.55*up;hx=-.25*up;ry+=Math.sin(k*12)*.2;}
+    else if(a.n==="toss"){a1x=-1.4*w;bx+=.12*w;}
+    else if(a.n==="collect"){bx+=.55*w;a0x=a1x=-.5*w;hx+=.2*w;}
+    else if(a.n==="sell"){by+=.25*w;a1x=-2.4*w;}
+    else if(a.n==="power"){by+=.3*w;a0x=a1x=-1.3*w;a0z=-w;a1z=w;sy*=1+.06*Math.sin(2*PI_*k);}
+    if(a.t>=a.d) c.act=null;}
+  // なめらかに近づける
+  const k=1-Math.exp(-dt*(a?30:20)), lr=(o,key,t)=>{o[key]+=(t-o[key])*k;};
+  lr(c.legs[0].rotation,"x",l0);lr(c.legs[1].rotation,"x",l1);
+  lr(c.arms[0].rotation,"x",a0x);lr(c.arms[1].rotation,"x",a1x);lr(c.arms[0].rotation,"z",-.25+a0z);lr(c.arms[1].rotation,"z",.25+a1z);
+  lr(c.body.position,"y",by);lr(c.body.position,"z",pz);lr(c.body.rotation,"x",bx);lr(c.body.rotation,"y",ry);lr(c.body.rotation,"z",rz);lr(c.body.scale,"y",sy);
+  if(c.head){lr(c.head.rotation,"x",hx);lr(c.head.rotation,"y",hy);lr(c.head.rotation,"z",hz);}
+  if(c.sway) for(const w of c.sway) w.j.rotation.x=w.b+Math.sin(c.phase*.9+w.p)*w.a*(moving?1+run:.25);
+}
 function face(o,dx,dz,dt){let d=Math.atan2(dx,dz)-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*14);}
 const hero=person(C().coat,C().hat,C().hair,C().style);
-hero.o.scale.setScalar(1.15);
+hero.o.scale.setScalar(1.4);heroRef=hero;
 box(.06,.6,.06,0x7a4e2d,0,-.55,.12,hero.arms[1]).rotation.x=Math.PI/2.3;box(.08,.22,.3,0x9aa6b2,0,-.58,.4,hero.arms[1]);
 
 const logGeo=new THREE.CylinderGeometry(.09,.09,.62,7);logGeo.rotateZ(Math.PI/2);
@@ -632,7 +668,7 @@ const logs=n=>Array.from({length:n},()=>mesh(logGeo,0xa96d37));
 const back=logs(20), heap=logs(60);
 heap.forEach((m,i)=>{m.position.set(U(PILE.x)+(i%5-2)*.2*(i%2?1:-1)*.4+((i%3)-1)*.65,.1+Math.floor(i/15)*.18,U(PILE.y)+(Math.floor(i/3)%5-2)*.2);});
 
-function house(n){const b=site(n),i=b.type,o=group(U(b.x),U(b.y));
+function house(n){const b=site(n),i=b.type,o0=group(U(b.x),U(b.y)),o=group(0,0,o0);o.scale.setScalar(1.2);
   const stone=0x8d8f99, snowC=TH.cap;
   const prism=(w,hh,d,c,x,y,z,sx=1)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,hh);s.closePath();
     const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return mesh(g,c,x,y,z,o);};
@@ -651,9 +687,9 @@ function house(n){const b=site(n),i=b.type,o=group(U(b.x),U(b.y));
   if(i===0) gable(1.7,1,1.5,0xb98252,0x7a4e2d);
   else if(i===1){gable(1.9,1,1.5,0x9c7048,0x4f6d8a);cyl(.4,.4,.08,0xb8c2cc,1.2,.5,.6,o,14).rotation.x=Math.PI/2;}
   else if(i===2) gable(1.9,1.3,1.6,0xe3cfa8,0xa4483a);
-  else if(i===3){cyl(.9,1.1,.8,0x8d8f99,0,.4,0,o,10);cyl(.35,.5,1.2,0x6f717c,0,1.3,0,o,8);box(.5,.35,.1,0xff8a2a,0,.35,1.03,o);o.userData.smoke=1.9;}
+  else if(i===3){cyl(.9,1.1,.8,0x8d8f99,0,.4,0,o,10);cyl(.35,.5,1.2,0x6f717c,0,1.3,0,o,8);box(.5,.35,.1,0xff8a2a,0,.35,1.03,o);o0.userData.smoke=2.4;}
   else if(i===4){gable(2.6,1.6,1.8,0xd8b98c,0x33506e);box(.7,.35,.1,0xf2b33d,0,1.5,1.02,o);cyl(.03,.03,.5,0x4a2f1d,.9,1.1,1.1,o);}
-    return o;}
+    return o0;}
 const houses=[], pops=[];
 
 const plot=group(0,0), pad=mesh(new THREE.PlaneGeometry(2.3,2.3),0xe0a85c,0,.02,0,plot);pad.rotation.x=-Math.PI/2;pad.castShadow=false;
@@ -691,7 +727,7 @@ const parts=[];
 function fly(from,to,color=0xa96d37,dur=.3,arc=1.5){const m=mesh(color===0xa96d37?logGeo:new THREE.BoxGeometry(.14,.14,.14),color);if(GLOW[color])m.castShadow=false;const p={m,from:from.clone(),to:to.clone(),t:0,dur,arc};parts.push(p);m.position.copy(from);return p;}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
-let prevS=null, prevP={x:P.x,y:P.y}, T=0, hitT=0;
+let prevS=null, prevP={x:P.x,y:P.y}, T=0, hitT=0, prevHp=null;
 function draw(now,dt){
   T+=dt;
   drawWolves(dt);
@@ -704,18 +740,26 @@ function draw(now,dt){
   hero.o.position.set(px,0,pz);
   if(moving) face(hero.o,dx,dy,dt); else if(chopping) face(hero.o,U(trees[target].x)-px,U(trees[target].y)-pz,dt);
   if(foe) face(hero.o,foe.x-P.x,foe.y-P.y,dt);
-  animate(hero,dt,moving,chopping);
-  if(foe&&hit>.3) hero.arms[1].rotation.x=-2.6+(.6-hit)*10;
+  {const vel=dt>0?Math.hypot(dx,dy)/dt:0, run=c01((vel-70)/150), attacking=!!foe;
+   let u=null;
+   if(attacking) u=hit>0?c01(1-hit/.6):1; else if(chopping) u=c01(chop/Math.max(.07,.35/(1+S.axe*.15)/(C().chop||1)));
+   hero.load=S.carry/cap();hero.big=attacking;
+   if(hp!==null&&prevHp!==null&&hp<prevHp-1.5) trig(hero,"hurt",.4); prevHp=hp;
+   animate(hero,dt,moving,false,u,false,run);
+   if(moving&&run>.35&&Math.random()<dt*9) fly(V(px+Math.random()*.3-.15,.06,pz+Math.random()*.3-.15),V(px+Math.random()*.9-.45,.5,pz+Math.random()*.9-.45),0xe8f0f8,.5,.1).m.scale.setScalar(.5);}
 
   const site_=site(S.built), at=V(U(site_.x),.4,U(site_.y)), me=V(px,1.2,pz);
   if(prevS&&prevS.owner===S.owner){
     if(S.built>prevS.built){const h=site(prevS.built);for(let i=0;i<40;i++){const a=Math.random()*6.3,r=1+Math.random()*2;fly(V(U(h.x),.8,U(h.y)),V(U(h.x)+Math.cos(a)*r,0,U(h.y)+Math.sin(a)*r),[0xffd24a,0xffffff,0xff7a59][i%3],.8,2.5);}}
-    else if(S.paid>prevS.paid) fly(me,at);
+    else if(S.paid>prevS.paid){fly(me,at);trig(hero,"toss",.28);}
+    if(S.built>prevS.built) trig(hero,"cheer",1);
+    if(S.kills>prevS.kills) trig(hero,"cheer",.8);
+    if(S.carry<prevS.carry&&near(SHOP,70)) trig(hero,"sell",.3);
     if(S.coins>prevS.coins) for(let i=0;i<Math.min(8,S.coins-prevS.coins);i++) fly(V(px+Math.random()*2-1,.3,pz+Math.random()*2-1),V(px,1.8,pz),0xffcf33,.45,1.4);
     if(S.carry>prevS.carry){ if(target>=0){hitT=.25;const t=trees[target];for(let i=0;i<4;i++)fly(V(U(t.x),1,U(t.y)),V(U(t.x)+Math.random()*1.6-.8,0,U(t.y)+Math.random()*1.6-.8),0xd9a86c,.4,.8);fly(V(U(t.x),1,U(t.y)),me);}
-      else fly(V(U(PILE.x),.5,U(PILE.y)),me); }
+      else{fly(V(U(PILE.x),.5,U(PILE.y)),me);trig(hero,"collect",.25);} }
   }
-  prevS={coins:S.coins,built:S.built,paid:S.paid,carry:S.carry,owner:S.owner};
+  prevS={kills:S.kills,coins:S.coins,built:S.built,paid:S.paid,carry:S.carry,owner:S.owner};
 
   hitT=Math.max(0,hitT-dt);
   trees.forEach((t,i)=>{const v=treeViews[i];v.top.visible=v.o.children[1].visible=!t.wait;v.stump.visible=!!t.wait;v.top.rotation.z=i===target&&hitT?Math.sin(hitT*50)*.12:Math.sin(T+i)*.015;});
@@ -727,7 +771,7 @@ function draw(now,dt){
   if(houses.length>S.built){houses.splice(0).forEach(h=>scene.remove(h));}
   while(houses.length<S.built){const h=house(houses.length);houses.push(h);if(T>.5){h.scale.setScalar(.01);pops.push({h,t:0});}}
   for(const p of pops){p.t=Math.min(1,p.t+dt*1.6);const k=p.t-1;p.h.scale.setScalar(Math.max(.01,1+2.7*k*k*k+1.7*k*k));}
-  houses.forEach((h,i)=>{if(i<S.built&&Math.random()<dt*(h.userData.smoke?5:.7)){const y=h.userData.smoke||2.3;fly(V(h.position.x,y,h.position.z),V(h.position.x+.8,y+2,h.position.z),0xd5dbe2,1.8,0);}});
+  houses.forEach((h,i)=>{if(i<S.built&&Math.random()<dt*(h.userData.smoke?5:.7)){const y=h.userData.smoke||2.9;fly(V(h.position.x,y,h.position.z),V(h.position.x+.8,y+2,h.position.z),0xd5dbe2,1.8,0);}});
 
   plot.position.set(at.x,0,at.z);stacked.forEach((m,i)=>m.visible=i<Math.ceil(12*S.paid/need(site_)));
   { const ax=site_.x-P.x, ay=site_.y-P.y, far=Math.hypot(ax,ay);
@@ -737,11 +781,11 @@ function draw(now,dt){
   plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
 
   const n=Math.min(workers(),12);
-  while(folk.length<n){const i=folk.length,c=person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4);c.step=i*1.7;folk.push(c);}
+  while(folk.length<n){const i=folk.length,c=person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4);c.step=i*1.7;c.o.scale.setScalar(1.22);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.visible=false;folk.push(c);}
   folk.forEach((c,i)=>{c.o.visible=i<n;if(i>=n)return;c.step=(c.step+dt*.8)%10;
     const tr=trees[i%trees.length],a=V(U(PILE.x)+(i%4-1.5)*.5,0,U(PILE.y)+.8),b=V(U(tr.x),0,U(tr.y)).lerp(a,.12);
     const s=c.step,walk=s<4||(s>=6),to=s<6?b:a,from=s<6?a:b,k=s<4?s/4:s<6?1:(s-6)/4;
-    c.o.position.lerpVectors(from,to,k);face(c.o,to.x-from.x,to.z-from.z,dt);animate(c,dt,walk,!walk);});
+    c.o.position.lerpVectors(from,to,k);face(c.o,to.x-from.x,to.z-from.z,dt);c.load=s>=6?.8:0;c.log.visible=s>=6;animate(c,dt,walk,!walk,null,s>=6,walk?.25:0);});
 
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt/p.dur;const k=Math.min(1,p.t);p.m.position.lerpVectors(p.from,p.to,k);p.m.position.y+=Math.sin(k*Math.PI)*p.arc;p.m.rotation.x+=dt*8;
     if(p.t>=1){scene.remove(p.m);if(p.m.geometry!==logGeo)p.m.geometry.dispose();parts.splice(i,1);}}
@@ -749,7 +793,7 @@ function draw(now,dt){
   for(let i=0;i<900;i+=3){fp[i]+=Math.sin(T+i)*dt*.2;fp[i+1]-=dt*.9;if(fp[i+1]<0)fp[i+1]=12;}
   flakes.attributes.position.needsUpdate=true;snow.position.set(px,0,pz);
 
-  cam.position.lerp(V(px,12.6,pz+11.3),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.5,cam.position.z-11.3);
+  cam.position.lerp(V(px,11.4,pz+10.2),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.5,cam.position.z-10.2);
   sun.position.set(px-8,14,pz+6);sun.target.position.set(px,0,pz);
   printT+=dt;
   if(moving&&printT>.2){printT=0;printSide=-printSide;const p=prints[printI++%prints.length],a=hero.o.rotation.y;
