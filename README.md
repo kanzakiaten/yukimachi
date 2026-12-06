@@ -16,3 +16,7 @@ Client Secret と service_role / secret キーは、リポジトリに置かな�
 
 ## 注意
 セーブデータはブラウザ側で作るため、本人による改ざんは防げない。ランキングや課金を入れる前に、サーバー側の検証が必要。
+
+## メールアドレスでのログイン
+Supabaseの Authentication → Sign In / Providers で Email を有効にし、「Confirm email」をオフにする。
+オンのまま公開する場合は、独自のSMTP設定が必要(標準のメール送信は制限が厳しい)。

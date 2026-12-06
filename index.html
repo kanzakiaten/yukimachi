@@ -36,14 +36,31 @@ button{border:0;border-radius:10px;padding:8px 12px;background:#243447;color:#ff
 #modal button{display:block;width:100%;margin-top:8px;font-size:15px;padding:11px}
 #modal button:disabled{background:#8b96a4}
 #modal small{display:block;font-size:12px;opacity:.85;margin-top:3px}
+#mail{margin-top:6px;background:#2f6b8a}
+#mail[hidden]{display:none}
+dialog{border:0;border-radius:16px;padding:16px;width:min(320px,82vw);color:#17263a}
+dialog::backdrop{background:#0b1422b0}
+#authform{display:flex;flex-direction:column;gap:10px;text-align:center}
+#authform input{font-size:16px;padding:10px;border:1px solid #aab4bf;border-radius:8px}
+#autherr{color:#c0392b;font-size:13px}
+#autherr:empty{display:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<dialog id="auth"><form id="authform">
+<b>メールでログイン</b>
+<input id="email" type="email" placeholder="メールアドレス" autocomplete="email" required>
+<input id="pass" type="password" placeholder="パスワード(6文字以上)" autocomplete="current-password" minlength="6" required>
+<div id="autherr" role="alert"></div>
+<button value="in">ログイン</button>
+<button value="up">はじめての人(新規登録)</button>
+<button type="button" id="authclose">閉じる</button>
+</form></dialog>
 <div id="toast"></div>
 <div id="guide" hidden><span id="arrow">➤</span> <span id="where"></span></div>
 <button id="open">⚒️ 強化</button><button id="who">👤 キャラ</button><button id="bag">🔮 遺物</button><div id="modal" hidden></div><div id="panel" hidden></div><div id="hint">画面をドラッグして移動</div>
-<div id="hud"><div id="info"></div><div id="acct"><button id="login">GitHubでログイン</button><div id="msg">ゲスト(この端末に保存)</div></div></div>
+<div id="hud"><div id="info"></div><div id="acct"><button id="login">GitHubでログイン</button><br><button id="mail">メールでログイン</button><div id="msg">ゲスト(この端末に保存)</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 // ▼ Supabaseの値を入れるとログインとクラウド保存が有効になる(anon/publishableキーのみ。service_roleキーは絶対に書かない)
@@ -563,6 +580,7 @@ async function save(){
 async function onUser(u){
   user=u;cloudReady=false;
   $("login").textContent=u?"ログアウト":"GitHubでログイン";
+  $("mail").hidden=!!u;
   if(!u) return;
   const {data,error}=await db.from("saves").select("data").eq("user_id",u.id).maybeSingle();
   if(error){$("msg").textContent="読み込み失敗。再読み込みしてください";return;}
@@ -579,6 +597,28 @@ $("login").onclick=async()=>{
   if(user){await save();await db.auth.signOut();S=fresh();try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
   else await db.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.origin+location.pathname}});
 };
+// ---- メールアドレスでのログイン ----
+let wasPaused=false;
+$("mail").onclick=()=>{
+  if(!db){$("msg").textContent="接続中です。少し待ってください";return;}
+  wasPaused=paused;paused=true;joy=null;$("autherr").textContent="";$("auth").showModal();
+};
+$("authclose").onclick=()=>$("auth").close();
+$("auth").onclose=()=>{paused=wasPaused;$("pass").value="";for(const k in keys) keys[k]=false;};
+$("authform").onsubmit=async e=>{
+  e.preventDefault();
+  const up=e.submitter&&e.submitter.value==="up", cred={email:$("email").value.trim(),password:$("pass").value};
+  $("autherr").textContent="通信中…";
+  const {data,error}=up?await db.auth.signUp(cred):await db.auth.signInWithPassword(cred);
+  if(error){
+    const m=error.message;
+    $("autherr").textContent=/Invalid login/i.test(m)?"メールアドレスかパスワードが違います":/already registered/i.test(m)?"登録済みです。ログインしてください":(up?"登録":"ログイン")+"できませんでした: "+m;
+    return;
+  }
+  if(!data.session){$("autherr").textContent="確認メールのリンクを開いてから、ログインしてください";return;}
+  $("auth").close();
+};
+
 if(SUPABASE_URL&&SUPABASE_ANON_KEY){
   const s=document.createElement("script");
   s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
