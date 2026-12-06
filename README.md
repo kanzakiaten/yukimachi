@@ -1,0 +1,18 @@
+# ゆきまち開拓記(試作)
+
+## 公開とログインの設定
+1. このリポジトリを Public にする(無料プランで GitHub Pages を使う場合)。
+2. リポジトリの Settings → Pages で、main ブランチを公開する。表示されたURLを控える。
+3. Supabaseでプロジェクトを作り、SQL Editorで `supabase.sql` を実行する。
+4. Supabaseの Authentication → Providers(Sign In / Providers)で GitHub を開き、表示される Callback URL を控える。
+5. GitHubの Settings → Developer settings → OAuth Apps で新規作成する。
+   - Homepage URL: 手順2のURL
+   - Authorization callback URL: 手順4のURL
+6. 発行された Client ID と Client Secret を、SupabaseのGitHub設定に入れて有効化する。
+7. Supabaseの Authentication → URL Configuration で、Site URL と Redirect URLs に手順2のURLを登録する。
+8. `index.html` の先頭にある `SUPABASE_URL` と `SUPABASE_ANON_KEY`(anon または publishable キー)を入れて、再アップロードする。
+
+Client Secret と service_role / secret キーは、リポジトリに置かないこと。
+
+## 注意
+セーブデータはブラウザ側で作るため、本人による改ざんは防げない。ランキングや課金を入れる前に、サーバー側の検証が必要。
