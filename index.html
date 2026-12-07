@@ -528,7 +528,32 @@ onkeydown=e=>{const k=kn(e);keys[k]=true;if(e.repeat||e.ctrlKey||e.metaKey||e.al
   if(paused)return;
   if(k==="e")openShop();else if(k==="r")openBag();else if(k==="c")openChars();};
 
-let chop=0, give=0, take=0, work=0, haulT=0;
+let chop=0, give=0, take=0, work=0;
+// 運び手: 住民が木を担いで、置き場から建築現場まで実際に歩いて届ける
+const HAULERS=[];
+const haulCap=()=>3+S.haul*2, haulSpeed=()=>70+S.haul*6;
+function hauling(dt){
+  const n=workers()>0?Math.min(S.haul,6,workers()):0;
+  while(HAULERS.length<n) HAULERS.push({x:PILE.x+(HAULERS.length-2)*14,y:PILE.y+20,load:0,st:0,dx:0,dy:1,side:HAULERS.length%2?1:-1,mv:false});
+  HAULERS.length=n;
+  for(const k of HAULERS){
+    const b=site(S.built);
+    if(k.st===1&&b.done){S.pile+=k.load;k.load=0;k.st=0;}
+    const tg=k.st===0?PILE:b, dx=tg.x-k.x, dy=tg.y-k.y, d=Math.hypot(dx,dy), arrive=k.st===0?24:44;
+    if(d>arrive){
+      const v=haulSpeed()*dt;let nx=k.x+dx/d*v,ny=k.y+dy/d*v,q=obstacleBlock(nx,ny,9);
+      if(Math.abs(q.x-nx)+Math.abs(q.y-ny)>.01){ // 障害物は回り込む
+        const c=Math.cos(1.25*k.side),s=Math.sin(1.25*k.side),ux=dx/d,uy=dy/d;
+        nx=k.x+(ux*c-uy*s)*v;ny=k.y+(ux*s+uy*c)*v;q=obstacleBlock(nx,ny,9);}
+      k.dx=q.x-k.x;k.dy=q.y-k.y;k.x=q.x;k.y=q.y;k.mv=true;
+    } else {
+      k.mv=false;
+      if(k.st===0){const got=Math.min(haulCap(),S.pile);if(got>0){S.pile-=got;k.load=got;k.st=1;}}
+      else{let left=k.load;while(left>0&&!site(S.built).done){left--;S.paid++;S.total++;payCheck(site(S.built));}
+        if(left>0)S.pile+=left;k.load=0;k.st=0;}
+    }
+  }
+}
 function payCheck(b){
     if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
     if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 町が城壁に囲まれた! オオカミは外から入れない。遺物を手に入れた",6);}
@@ -565,12 +590,7 @@ function update(dt){
     give=0;S.carry--;S.paid++;S.total++;
     payCheck(b);
   }
-  // 運び手: 住民が置き場の木を現場へ
-  if(!b.done&&S.haul>0&&S.pile>0&&workers()>0){haulT+=dt*Math.min(workers(),2+S.haul*2)*(.2+.1*S.haul);
-    while(haulT>=1&&S.pile>0&&!site(S.built).done){haulT-=1;S.pile--;S.paid++;S.total++;const bb=site(S.built);
-      {const f=folk.length?folk[Math.floor(Math.random()*folk.length)].o.position:V(U(PILE.x),1,U(PILE.y));fly(f.clone?f.clone():V(U(PILE.x),1,U(PILE.y)),V(U(bb.x),.8,U(bb.y)),0xa96d37,.55,2.2);}
-      payCheck(bb);}}
-  else haulT=0;
+  hauling(dt);
   work+=dt*workers()*rate();
   const n=Math.floor(work); S.pile+=n; work-=n;
   combat(dt);
@@ -584,7 +604,7 @@ const UP=[
   {k:"boot",n:"🥾 長靴",d:"移動が速くなる",base:20},
   {k:"body",n:"🧥 防寒着",d:"体力 +25",base:25},
   {k:"crew",n:"👷 きこり訓練",d:"集める速さ +20%",base:40},
-  {k:"haul",n:"🛷 運び手",d:"住民が置き場の木を建築現場へ運んでくれる",base:35}
+  {k:"haul",n:"🛷 運び手",d:"住民が木を担いで、置き場から現場まで歩いて運ぶ(Lv=人数・積載量)",base:35}
 ];
 const price=u=>Math.round(u.base*Math.pow(1.35,S[u.k]));
 const maxHp=()=>Math.round((100+S.body*25+(C().hp||0)+R_("heart")*40+(S.hpBonus||0)+perkLv("hp")*10)*Math.pow(.75,R_("blood")));
@@ -1116,6 +1136,8 @@ function draw(now,dt){
     const s=c.step,walk=s<4||(s>=6),to=s<6?b:a,from=s<6?a:b,k=s<4?s/4:s<6?1:(s-6)/4;
     c.o.position.lerpVectors(from,to,k);face(c.o,to.x-from.x,to.z-from.z,dt);c.load=s>=6?.8:0;c.log.visible=s>=6;animate(c,dt,walk,!walk,null,s>=6,walk?.25:0);});
 
+  while(hviews.length<HAULERS.length){const i=hviews.length,c=person(0xd9822b,0x9a5a18,0x3a2a22,i%4);c.o.scale.setScalar(.72);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.scale.set(1,1,1.6);c.log.visible=false;c.step=0;hviews.push(c);}
+  hviews.forEach((c,i)=>{const k=HAULERS[i];c.o.visible=!!k;if(!k)return;c.o.position.set(U(k.x),0,U(k.y));if(k.mv)face(c.o,k.dx,k.dy,dt);c.load=k.load>0?.8:0;c.log.visible=k.load>0;animate(c,dt,k.mv,false,null,k.load>0,k.mv?.25:0);});
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt/p.dur;const k=Math.min(1,p.t);p.m.position.lerpVectors(p.from,p.to,k);p.m.position.y+=Math.sin(k*Math.PI)*p.arc;p.m.rotation.x+=dt*8;
     if(p.t>=1){scene.remove(p.m);if(p.m.geometry!==logGeo)p.m.geometry.dispose();parts.splice(i,1);}}
   flames.forEach((f,i)=>f.scale.set(1,1+Math.sin(T*13+i*2)*.18,1));glow.intensity=3+Math.sin(T*17)*.6;
@@ -1135,6 +1157,7 @@ function draw(now,dt){
   hudUpdate();
 }
 let prevCam=false;
+const hviews=[];
 const hc={};
 const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
 function hudUpdate(){
