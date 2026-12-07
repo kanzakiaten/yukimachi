@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ゆきまち開拓記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#111c2ee6;--bd:#ffffff26;--tx:#eaf2ff;--gold:#ffcf33;--red:#ff5a5a;--grn:#3fbf7f}
 html,body{margin:0;height:100%;overflow:hidden;background:#dfeaf2;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -59,7 +60,7 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 #pops{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .pop{position:absolute;font:900 18px system-ui;text-shadow:0 2px 3px #000,0 0 6px #0008;transform:translate(-50%,-50%);animation:up .9s ease-out forwards;white-space:nowrap}
 @keyframes up{to{opacity:0;transform:translate(-50%,-190%)}}
-#modal{position:fixed;inset:0;background:#070d18bb;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5;animation:fade .15s}
+#modal{position:fixed;inset:0;background:#070d18bb;display:flex;align-items:center;justify-content:center;padding:14px;z-index:6;animation:fade .15s}
 #modal[hidden]{display:none}
 .card{background:linear-gradient(#1f3254,#121e33);border:2px solid #6788ba;border-radius:22px;width:100%;max-width:410px;max-height:88vh;display:flex;flex-direction:column;color:var(--tx);box-shadow:0 14px 44px #000b;animation:pop .2s}
 .hd{padding:14px 52px 10px 18px;font:900 19px system-ui;position:relative;border-bottom:1px solid #fff2}
@@ -92,10 +93,60 @@ dialog button{margin-top:8px;width:100%;padding:11px}
 #autherr{color:#c0392b;font-size:13px}
 #autherr:empty{display:none}
 #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#dfeaf2;color:#17263a;z-index:9;padding:20px;text-align:center}
+
+/* ---- マイクラ風ブロックUI(タイトル・死亡画面) ---- */
+.pix{font-family:"DotGothic16","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.ontitle #toasts,body.ontitle #stick{display:none!important}
+#title,#over{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"DotGothic16","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+#title[hidden],#over[hidden]{display:none}
+#title{background:linear-gradient(#0a1428b0,#0a142822 35%,#0a142822 60%,#0a1428d0)}
+#tmain{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:-4vh;padding:0 16px;width:100%}
+#logo{position:relative;text-align:center;line-height:1.02;margin-bottom:22px}
+#logo span{display:block;font-size:clamp(46px,13vw,104px);font-weight:900;letter-spacing:.06em;color:#e6e6e6;
+  text-shadow:0 1px 0 #bdbdbd,0 2px 0 #9a9a9a,0 3px 0 #7c7c7c,0 4px 0 #5e5e5e,0 5px 0 #444,0 6px 0 #333,0 8px 10px #000a}
+#logo .l2{color:#f6e08a;text-shadow:0 1px 0 #d6b84a,0 2px 0 #b4962f,0 3px 0 #8f7420,0 4px 0 #6e5818,0 5px 0 #4a3a10,0 6px 0 #33290b,0 8px 10px #000a;font-size:clamp(34px,10vw,78px)}
+#splash{position:absolute;right:2%;bottom:-34px;transform:rotate(-14deg);color:#ffff55;font:900 clamp(14px,3.6vw,24px)/1 "DotGothic16",system-ui,sans-serif;text-shadow:2px 2px 0 #3f3f15;white-space:nowrap;animation:splash .6s ease-in-out infinite alternate;font-style:normal}
+@keyframes splash{to{transform:rotate(-14deg) scale(1.1)}}
+.mcbtns{display:flex;flex-direction:column;gap:12px;width:min(360px,84vw);margin-top:6px}
+.mc{display:block;width:100%;box-sizing:border-box;padding:12px 10px 13px;background:#7b7b7b;color:#fff;font:700 clamp(17px,4.4vw,21px)/1.2 "DotGothic16","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-shadow:2px 2px 0 #3e3e3e;
+  border:0;border-radius:0;outline:3px solid #000;box-shadow:inset 3px 3px 0 #d4d4d4,inset -3px -3px 0 #404040;cursor:pointer;letter-spacing:.05em}
+.mc:hover,.mc:focus-visible{background:#6f78b8;color:#ffffa0;box-shadow:inset 3px 3px 0 #b8c0f0,inset -3px -3px 0 #3a4078}
+.mc:active{box-shadow:inset 3px 3px 0 #404040,inset -3px -3px 0 #d4d4d4}
+.mc:disabled{background:#4b4b4b;color:#999;text-shadow:2px 2px 0 #222;box-shadow:inset 3px 3px 0 #6c6c6c,inset -3px -3px 0 #2c2c2c;cursor:default}
+.mc.big{padding:16px 10px 17px;font-size:clamp(20px,5.2vw,25px);background:#5f8f3a;box-shadow:inset 3px 3px 0 #a7d97f,inset -3px -3px 0 #335418}
+.mc.big:hover{background:#6fa545;color:#ffffa0}
+.mc.row{display:flex;gap:12px;background:none;box-shadow:none;outline:0;padding:0;text-shadow:none}
+#tfoot{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 70px);display:flex;justify-content:space-between;font:700 13px "DotGothic16",system-ui,sans-serif;text-shadow:1px 1px 0 #000;opacity:.92}
+#tgrass{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 56px);
+  background:linear-gradient(#5fa332 0 9px,#4a8526 9px 12px,transparent 12px),repeating-conic-gradient(#7a5233 0 25%,#6b4527 0 50%) 0 0/28px 28px;border-top:3px solid #2b4d14;box-shadow:0 -4px 0 #000a}
+#over{background:radial-gradient(ellipse at 50% 40%,#7a0b0bcc,#2a0303ee 80%);z-index:5;gap:10px;padding:16px;text-align:center}
+#over h1{margin:0 0 4px;font:900 clamp(34px,9vw,64px)/1.1 "DotGothic16",system-ui,sans-serif;text-shadow:0 4px 0 #3a0000,0 7px 12px #000;letter-spacing:.06em}
+#ovsc{font:700 clamp(18px,4.6vw,24px)/1.4 "DotGothic16",system-ui,sans-serif;color:#ffff77;text-shadow:2px 2px 0 #3f3f15}
+#ovst{white-space:pre-line;font:700 15px/1.7 "DotGothic16",system-ui,sans-serif;opacity:.95;max-width:420px;text-shadow:1px 1px 0 #000}
+#ovwait{font:700 16px "DotGothic16",system-ui,sans-serif;margin-top:8px;min-height:22px;color:#ffd0d0}
+#over .mcbtns{margin-top:4px}
+/* ---- PC表示 ---- */
+.kb{display:none}
+[data-dev=pc] .kb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#0006;border:1px solid #fff5;font:800 12px/18px system-ui}
+[data-dev=pc] #top{max-width:1180px;padding:0 8px}
+[data-dev=pc] #hud{padding-top:12px}
+[data-dev=pc] #stage{position:fixed;left:50%;top:12px;transform:translateX(-50%);min-width:300px}
+[data-dev=pc] #goal{position:fixed;left:50%;top:84px;transform:translateX(-50%)}
+[data-dev=pc] #toasts{top:130px}
+[data-dev=pc] #dock{gap:14px}
+[data-dev=pc] #dock button{width:auto;height:56px;flex-direction:row;gap:8px;padding:0 20px 0 16px;border-radius:16px;font-size:15px}
+[data-dev=pc] #dock .ic{font-size:24px}
+[data-dev=pc] #dock em{top:-9px}
+[data-dev=pc] .card{max-width:480px}
+[data-dev=pc] #hint{bottom:86px;font-size:14px}
+[data-dev=pc] #hpbar{width:92px;height:16px}[data-dev=pc] #me{width:92px;margin-left:-46px}
+[data-dev=pc] #hptxt{font-size:12px;line-height:16px}
+[data-dev=pc] .mcbtns{width:380px}
+
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#0a1428 135%);opacity:.38}
 </style>
 </head>
-<body>
+<body class="ontitle">
 <canvas id="c"></canvas>
 <dialog id="auth"><form id="authform">
 <b>メールでログイン</b>
@@ -119,7 +170,20 @@ dialog button{margin-top:8px;width:100%;padding:11px}
 <div hidden><span id="face"></span><span id="foechip"></span><span id="relchip"></span></div>
 <div id="me"><div id="wood">🪵 <b id="woodv">0</b></div><div id="hpbar"><i id="hpfill"></i><span id="hptxt"></span></div></div>
 <div id="hint">画面をドラッグして移動</div>
-<div id="dock"><button id="who"><span class="ic">👤</span>キャラ</button><button id="open"><span class="ic">⚒️</span>強化<em id="openbadge" hidden>0</em></button><button id="bag"><span class="ic">🔮</span>遺物<em id="bagbadge" class="blue" hidden>0</em></button></div>
+<div id="dock"><button id="who"><span class="ic">👤</span>キャラ<span class="kb">C</span></button><button id="open"><span class="ic">⚒️</span>強化<span class="kb">E</span><em id="openbadge" hidden>0</em></button><button id="bag"><span class="ic">🔮</span>遺物<span class="kb">R</span><em id="bagbadge" class="blue" hidden>0</em></button></div>
+<div id="title" hidden>
+  <div id="tmain">
+    <div id="logo"><span class="l1">ゆきまち</span><span class="l2">開拓記</span><em id="splash"></em></div>
+    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button></div>
+  </div>
+  <div id="tfoot"><span id="tver"></span><span id="tdev"></span></div>
+  <div id="tgrass"></div>
+</div>
+<div id="over" hidden>
+  <h1>あなたは死にました!</h1>
+  <div id="ovsc"></div><div id="ovst"></div><div id="ovwait"></div>
+  <div class="mcbtns"><button class="mc" id="ovmeta" disabled>🏛 遺産の間へ</button><button class="mc" id="ovtitle" disabled>タイトルへもどる</button></div>
+</div>
 <div id="modal" hidden></div>
 <div id="hold" hidden><div id="acct"><div id="msg">ゲスト(この端末に保存)</div><button id="login">GitHubでログイン</button><button id="mail">メールでログイン</button></div></div>
 <div id="boot">読み込み中…</div><div id="vig"></div>
@@ -231,7 +295,7 @@ let leaving=false;
 async function nextStage(modId){
   if(leaving) return; leaving=true;
   S.coins+=coins(50*S.stage); S.stage++; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.mod=modId||"calm";
-  await save(); location.reload();
+  await save(); reloadGame();
 }
 // ---- キャラクター・遺物・ランダムイベント(ローグライク) ----
 const PERMADEATH=true; // falseにすると、倒れても焚き火に戻るだけになる
@@ -288,7 +352,15 @@ const gateLocked=()=>S.stage%3===0&&!S.bossDown; // 3ステージごとに城門
 const R_=id=>(S.relics&&S.relics[id])||0;
 const need=b=>Math.max(1,Math.ceil(b.cost*(C().cost||1)*Math.pow(.9,R_("plan"))*Math.pow(.75,R_("hoard"))));
 const coins=n=>Math.round(n*(C().coin||1)*(1+.3*R_("gold"))*(1+.8*R_("greed"))*(1+.05*perkLv("coin"))*coinMul());
-let paused=false,heroRef=null;
+let paused=false,heroRef=null,titleOn=true;
+function reloadGame(){try{sessionStorage.setItem("yk-skip","1");}catch(_){}location.reload();}
+let SKIP=false;try{SKIP=sessionStorage.getItem("yk-skip")==="1";sessionStorage.removeItem("yk-skip");}catch(_){}
+// ---- 端末の自動判定(PC / スマホ) ----
+const mqCoarse=matchMedia("(pointer:coarse)");
+const isPC=()=>!mqCoarse.matches&&innerWidth>=860;
+function setDev(){const pc=isPC();document.documentElement.dataset.dev=pc?"pc":"mobile";
+  const hn=$("hint");if(hn)hn.textContent=pc?"WASD / 矢印キー(またはドラッグ)で移動  ・  E 強化  R 遺物  C キャラ  Esc メニュー":"画面をドラッグして移動";
+  const td=$("tdev");if(td)td.textContent=pc?"🖥 PC表示":"📱 スマホ表示";}
 // ---- UI部品 ----
 const acctEl=$("acct");
 function stash(){$("hold").append(acctEl);}
@@ -307,7 +379,7 @@ function modal(title,text,options){
   for(const o of options){const bt=mk("button","opt"+(o.tag?" t"+o.tag:""));
     if(o.icon) bt.append(mk("span","ic",o.icon));
     const tx=mk("span","tx");tx.append(mk("b",null,o.n));if(o.d)tx.append(mk("small",null,o.d));bt.append(tx);
-    bt.disabled=!!o.off;bt.onclick=()=>{m.hidden=true;paused=false;o.go&&o.go();};bd.append(bt);}
+    bt.disabled=!!o.off;bt.onclick=()=>{m.hidden=true;paused=titleOn;o.go&&o.go();};bd.append(bt);}
   m.append(card);
 }
 function sheet(title,render,{close=true}={}){
@@ -318,7 +390,7 @@ function sheet(title,render,{close=true}={}){
     card.append(hd,bd);m.append(card);render(bd,draw);};
   draw();
 }
-function closeSheet(){stash();$("modal").hidden=true;paused=false;}
+function closeSheet(){stash();$("modal").hidden=true;paused=titleOn||!$("over").hidden;}
 function gain(id){
   S.relics={...S.relics,[id]:R_(id)+1};
   if(id==="heart") hp=maxHp();
@@ -340,7 +412,7 @@ function openRoute(){
   while(pick.length<3) pick.push(ids.splice(Math.floor(r()*ids.length),1)[0]);
   modal("進む道を選ぶ","次のステージの環境が変わります。",[...pick.map(id=>({n:MODS[id].n,d:MODS[id].d,icon:MODS[id].icon,go:()=>nextStage(id)})),{n:"まだ行かない",icon:"🏠"}]);
 }
-function startNew(){return async()=>{paused=true;await save();location.reload();};}
+function startNew(){return async()=>{paused=true;await save();reloadGame();};}
 function openMeta(dead=true){
   sheet("🏛️ 遺産の間",(body,redraw)=>{
     body.append(mk("div","sub","記憶のかけら 🧿 "+S.soul+"\nかけらで次の冒険を強くしよう。最高ステージ "+S.best+" ・ 冒険 "+(S.meta.runs||0)+"回"));
@@ -360,13 +432,24 @@ function die(){
   S={...fresh(),owner:S.owner,chara:S.chara,total:S.total,soul:S.soul+got,best:Math.max(S.best,reached),meta,seed:1+Math.floor(Math.random()*1e9)};
   S.coins=perkLv("start")*15;
   save();
-  modal("冒険はここまで","到達ステージ "+reached+"(最高 "+S.best+")\n倒した敵 "+kills+" ・ 冒険時間 約"+mins+"分\n遺物: "+rel+"\n\n記憶のかけら 🧿 +"+got,[{n:"遺産の間へ",icon:"🏛️",go:()=>openMeta()}]);
+  showOver(reached,kills,mins,rel,got);
 }
+let overT=null;
+function showOver(reached,kills,mins,rel,got){
+  lockInput();const o=$("over");o.hidden=false;
+  $("ovsc").textContent="到達ステージ "+reached+"  (最高 "+S.best+")";
+  $("ovst").textContent="倒した敵 "+kills+" ・ 冒険時間 約"+mins+"分\n遺物: "+rel+"\n記憶のかけら 🧿 +"+got;
+  const b1=$("ovmeta"),b2=$("ovtitle");b1.disabled=b2.disabled=true;let n=4;clearInterval(overT);
+  const tick=()=>{if(n>0){$("ovwait").textContent="リスポーンまで "+n+" ...";n--;}else{clearInterval(overT);$("ovwait").textContent="次の冒険の準備ができました";b1.disabled=b2.disabled=false;}};
+  tick();overT=setInterval(tick,1000);
+}
+$("ovmeta").onclick=()=>{$("over").hidden=true;openMeta(true);};
+$("ovtitle").onclick=()=>{location.reload();};
 function openChars(){
   if(!near(FIRE,130)){say("キャラ変更は焚き火の近くでできます");return;}
   modal("キャラクター変更","今の能力: "+C().n,[...Object.entries(CHARS).map(([id,c])=>{const un=S.meta.unl.includes(id);
     return {n:c.n+(id===S.chara?"(使用中)":un?"":"(未解放)"),d:un?c.d:"遺産の間で 🧿"+CHAR_COST[id]+" で解放できる",icon:c.icon,off:id===S.chara||!un,
-    go:async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();location.reload();}};}),{n:"閉じる",icon:"✕"}]);
+    go:async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();reloadGame();}};}),{n:"閉じる",icon:"✕"}]);
 }
 
 let nextEvent=(S.mod==="caravan")?10:45, blizzard=0, harvest=0, chest=null, forcedMerchant=(S.mod==="caravan"), gateCool=0, popT=0, bossSpawned=false;
@@ -425,16 +508,24 @@ function stopStick(){joy=null;const s=$("stick");if(s)s.hidden=true;}
 cv.onpointerdown=e=>{if(paused)return;joy={x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId);const s=$("stick");s.hidden=false;s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";$("knob").style.transform="";$("hint").style.opacity=0;};
 cv.onpointermove=e=>{if(joy){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;const l=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,40/l);$("knob").style.transform="translate("+joy.dx*k+"px,"+joy.dy*k+"px)";}};
 cv.onpointerup=cv.onpointercancel=stopStick;
-onkeydown=e=>keys[e.key]=true; onkeyup=e=>keys[e.key]=false;
+const kn=e=>e.key.length===1?e.key.toLowerCase():e.key;
+onkeyup=e=>{keys[kn(e)]=false;};
+onkeydown=e=>{const k=kn(e);keys[k]=true;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k)&&!document.querySelector("dialog[open]"))e.preventDefault();
+  if(titleOn){if(k==="Enter"||k===" ")$("tplay").click();return;}
+  if(k==="Escape"){if(!$("modal").hidden&&$("modal").querySelector(".x"))closeSheet();else if(!paused)openMenu();return;}
+  if(paused)return;
+  if(k==="e")openShop();else if(k==="r")openBag();else if(k==="c")openChars();};
 
 let chop=0, give=0, take=0, work=0;
 const near=(o,r)=>Math.hypot(P.x-o.x,P.y-o.y)<r;
 function update(dt){
+  if(titleOn){paused=true;return;}
   if(paused) return;
   if(S.picks>0){openPick();return;}
   events(dt);
   gateCool-=dt;popT-=dt;
-  let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+  let dx=((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0), dy=((keys.ArrowDown||keys.s)?1:0)-((keys.ArrowUp||keys.w)?1:0);
   if(joy){dx=joy.dx/40;dy=joy.dy/40;}
   const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;}
   {const ox=P.x,oy=P.y;
@@ -993,7 +1084,7 @@ function draw(now,dt){
     $("goal").hidden=far<230;
     $("arrow").style.transform="rotate("+Math.atan2(ay,ax)+"rad)";
     $("where").textContent=site_.n+" "+Math.round(far/40)+"m"; }
-  plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
+  plotTag.s.visible=pileTag.s.visible=!titleOn;plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
 
   const n=Math.min(workers(),12);
   while(folk.length<n){const i=folk.length,c=person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4);c.step=i*1.7;c.o.scale.setScalar(.72);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.visible=false;folk.push(c);}
@@ -1008,7 +1099,8 @@ function draw(now,dt){
   for(let i=0;i<900;i+=3){fp[i]+=Math.sin(T+i)*dt*.2;fp[i+1]-=dt*.9;if(fp[i+1]<0)fp[i+1]=12;}
   flakes.attributes.position.needsUpdate=true;snow.position.set(px,0,pz);
 
-  cam.position.lerp(V(px,27,pz+7.5),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4);
+  if(titleOn){const a=T*.1;cam.position.set(Math.sin(a)*13,21,1.5+Math.cos(a)*13);cam.lookAt(0,.4,1.5);prevCam=false;}
+  else{const ch=isPC()?25:27;cam.position.lerp(V(px,ch,pz+7.5),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4);}
   sun.position.set(px-8,14,pz+6);sun.target.position.set(px,0,pz);
   printT+=dt;
   if(moving&&printT>.2){printT=0;printSide=-printSide;const p=prints[printI++%prints.length],a=hero.o.rotation.y;
@@ -1020,7 +1112,6 @@ function draw(now,dt){
   hudUpdate();
 }
 let prevCam=false;
-setTimeout(()=>banner("ステージ "+S.stage,(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":"")),600);
 const hc={};
 const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
 function hudUpdate(){
@@ -1101,7 +1192,7 @@ async function onUser(u){
   if(cloud&&(other||!S.owner&&cloud.total>=S.total||S.owner===u.id&&cloud.time>S.time)){S={...fresh(),...cloud};if(!cloud.meta)S.meta=fresh().meta;}
   S.owner=u.id;fixMeta();hp=null;if(!S.seed) S.seed=Number(WORLD.split(":")[0]);
   offline();cloudReady=true;await save();
-  if(worldKey()!==WORLD) location.reload();
+  if(worldKey()!==WORLD) reloadGame();
 }
 $("login").onclick=async()=>{
   if(!db){$("msg").textContent="Supabaseの設定がまだです";return;}
@@ -1148,6 +1239,25 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else
 let prev=performance.now(), hiddenSkip;
 function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;update(dt);draw(now,dt);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
+
+// ---- タイトル画面 ----
+const SPLASH=["木を運んで町をつくろう!","オオカミに注意!","呪いの遺物は諸刃の剣!","3ステージごとに城門の主!","記憶のかけらを集めよう","きこりを増やそう!","城壁で町を守れ!","毎回ちがうマップ!"];
+function startGame(){
+  if(!titleOn)return;titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
+  banner("ステージ "+S.stage,(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));
+}
+function showTitle(){
+  const resume=S.total>0||S.stage>1||S.built>0;
+  $("tplay").textContent=resume?"つづきから  (ステージ "+S.stage+")":"冒険をはじめる";
+  $("tver").textContent="最高ステージ "+S.best+" ・ 冒険 "+((S.meta&&S.meta.runs)||0)+"回";
+  $("splash").textContent=SPLASH[Math.floor(Math.random()*SPLASH.length)];
+  $("title").hidden=false;
+}
+$("tplay").onclick=startGame;
+$("tmeta").onclick=()=>openMeta(false);
+$("tacct").onclick=()=>openMenu();
+setDev();addEventListener("resize",setDev);mqCoarse.addEventListener&&mqCoarse.addEventListener("change",setDev);
+if(SKIP){startGame();}else showTitle();
 </script>
 </body>
 </html>
