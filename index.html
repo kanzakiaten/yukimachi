@@ -225,7 +225,7 @@ if(!S.seed) S.seed=1+Math.floor(Math.random()*1e9);
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const worldKey=()=>S.seed+":"+S.stage;
 const WORLD=worldKey(), rand=rng((S.seed+S.stage*7919)|0);
-const MAP=850;
+const MAP=1500;
 const TYPES=[
   {n:"小屋",e:"🛖",d:"きこりが1人増える",w:1},
   {n:"作業場",e:"🪚",d:"持てる木が+5",w:0},
@@ -236,43 +236,45 @@ const TYPES=[
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const PLOTS=[];
 {
-  const count=Math.min(30,15+S.stage);
-  for(let n=0;n<5000&&PLOTS.length<count;n++){
-    const p={x:(rand()-.5)*1400,y:(rand()-.5)*1400};
-    if(Math.hypot(p.x,p.y)>230&&Math.hypot(p.x-230,p.y-35)>140&&PLOTS.every(q=>dist(p,q)>170)) PLOTS.push(p);
+  const count=Math.min(30,15+S.stage),slots=[];
+  for(let gx=-3;gx<=3;gx++) for(let gy=-3;gy<=3;gy++){
+    const x=gx*150,y=gy*150;
+    if(Math.abs(x)<=150&&Math.abs(y)<=150) continue;   // 中央の広場
+    if(x===0&&y>0) continue;                           // 入口へ続く道
+    if(Math.hypot(x-230,y-35)<140) continue;           // 市場の周り
+    slots.push({x:x+Math.round((rand()-.5)*20),y:y+Math.round((rand()-.5)*20),k:Math.hypot(x,y)+rand()*40});
   }
-  PLOTS.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
+  slots.sort((a,b)=>a.k-b.k);
+  slots.slice(0,count).forEach(s=>PLOTS.push({x:s.x,y:s.y}));
   PLOTS.forEach((p,i)=>{
     const type=i<3?[0,1,2][i]:Math.floor(rand()*5);
     Object.assign(p,TYPES[type],{type,cost:Math.round(10*Math.pow(1.15,i)*(1+.35*(S.stage-1)))});
   });
 }
-const GATE={x:0,y:180,n:"次の土地へ",cost:1,done:true};
-const WL=800, WH=205; // 城壁の位置(中心からの距離)と、1区画の半分の長さ
+const GATE={x:0,y:370,n:"次の土地へ",cost:1,done:true};
+const WL=540, WH=200, GW=100; // 町の囲い(城壁)の位置・1区画の半分の長さ・入口(南)の半幅
 const WALLS=[];
 {
   const mk=(x,y,hor,rot)=>{const k=WALLS.length;WALLS.push({x,y,hor,rot,wall:true,tower:k%2===0,n:"城壁"+(k+1),e:"🧱",d:"町の外周を囲う",w:0,type:-1,
     cost:Math.round(20*Math.pow(1.06,k)*(1+.35*(S.stage-1)))});};
-  for(const c of [-600,-200,200,600]) mk(c,WL,true,0);
-  for(const c of [600,200,-200,-600]) mk(WL,c,false,Math.PI/2);
-  for(const c of [600,200,-200,-600]) mk(c,-WL,true,Math.PI);
-  for(const c of [-600,-200,200,600]) mk(-WL,c,false,-Math.PI/2);
+  for(const c of [-340,340]) mk(c,WL,true,0);                 // 南(中央が入口)
+  for(const c of [340,0,-340]) mk(WL,c,false,Math.PI/2);
+  for(const c of [340,0,-340]) mk(c,-WL,true,Math.PI);
+  for(const c of [340,0,-340]) mk(-WL,c,false,-Math.PI/2);
 }
 const TOTAL=PLOTS.length+WALLS.length;
 const ROCKS=[]; // 岩(当たり判定)
 S.built=Math.min(S.built,TOTAL);
 const site=i=>PLOTS[i]||WALLS[i-PLOTS.length]||GATE;
-// 完成した城壁は通り抜けられない(主人公もオオカミも。切れ目からは通れる)
-function wallBlock(o,x,y){
-  const n=Math.min(WALLS.length,Math.max(0,S.built-PLOTS.length));
-  for(let i=0;i<n;i++){const w=WALLS[i],a=w.hor?o.y:o.x,b=w.hor?y:x,al=w.hor?x:y,ac=w.hor?w.x:w.y,line=w.hor?w.y:w.x;
-    if(Math.abs(al-ac)>WH) continue;
-    const ds=a-line;let nb;
-    if(Math.abs(ds)<10) nb=line+(line>0?-12:12);
-    else if(ds*(b-line)<=0||Math.abs(b-line)<12) nb=line+Math.sign(ds)*12;
-    else continue;
-    if(w.hor) y=nb; else x=nb;}
-  return {x,y};
+// 町の囲いは通り抜けられない。主人公だけ南の入口から出入りできる(オオカミは入れない)
+function wallBlock(o,x,y,hero){
+  const inn=(a,b)=>Math.max(Math.abs(a),Math.abs(b))<WL;
+  if(inn(o.x,o.y)===inn(x,y)) return {x,y};
+  const ok=(a,b)=>inn(a,b)===inn(o.x,o.y)||(hero&&Math.abs(a)<GW&&b>0);
+  if(ok(x,y)) return {x,y};
+  if(ok(x,o.y)) return {x,y:o.y};
+  if(ok(o.x,y)) return {x:o.x,y};
+  return {x:o.x,y:o.y};
 }
 // 城壁を築き始めたら、オオカミは外側から現れる
 // 岩・完成した建物・市場には入れない(主人公・オオカミ共通)
@@ -285,8 +287,9 @@ function obstacleBlock(x,y,rad){
 }
 const HOUSE_R=50;
 function outsideSpawn(x,y){
-  if(S.built>PLOTS.length&&Math.abs(x)<WL&&Math.abs(y)<WL){ if(Math.abs(x)>Math.abs(y)) x=(x<0?-1:1)*(MAP-8); else y=(y<0?-1:1)*(MAP-8); }
-  return {x,y};
+  const m=WL+160;
+  if(Math.max(Math.abs(x),Math.abs(y))<m){ if(Math.abs(x)>Math.abs(y)) x=(x<0?-1:1)*m; else y=(y<0?-1:1)*m; }
+  return {x:Math.max(-MAP+30,Math.min(MAP-30,x)),y:Math.max(-MAP+30,Math.min(MAP-30,y))};
 }
 const count=t=>PLOTS.slice(0,S.built).filter(p=>p.type===t).length;
 const workers = () => PLOTS.slice(0,S.built).reduce((n,p)=>n+p.w,0)+(S.extra||0);
@@ -466,7 +469,7 @@ function openChars(){
 let nextEvent=(S.mod==="caravan")?10:45, blizzard=0, harvest=0, chest=null, forcedMerchant=(S.mod==="caravan"), gateCool=0, popT=0, bossSpawned=false;
 function pack(n,boss){
   for(let i=0;i<n;i++){const a=Math.random()*6.283, life=foeHp()*(boss?8:1);
-    wolves.push({x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*320)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*320)),hp:life,max:life,
+    wolves.push({...outsideSpawn(P.x+Math.cos(a)*320,P.y+Math.sin(a)*320),hp:life,max:life,
       atk:foeAtk()*(boss?2.5:1),v:boss?65:100,coin:foeCoin()*(boss?12:1),big:boss,boss,bite:1,dead:0,flash:0});}
 }
 const EVENTS=[
@@ -502,23 +505,21 @@ offline();
 
 const P={x:0,y:60};
 // 町の領域: 完成した建物・城壁の周りでは木が生えない(倒した木は再生せず、枯れた土地が草地に変わる)
-function inTown(t){
-  for(let i=0,n=Math.min(S.built,PLOTS.length);i<n;i++) if(dist(t,PLOTS[i])<190) return true;
-  for(let i=0,n=Math.min(WALLS.length,Math.max(0,S.built-PLOTS.length));i<n;i++) if(dist(t,WALLS[i])<270) return true;
-  return false;
-}
+function inTown(t){ return Math.max(Math.abs(t.x),Math.abs(t.y))<WL+60; }
 const REGROW=45;
 const trees=[];
 const PILE={x:0,y:-110};
 const SHOP={x:230,y:35}, FIRE={x:0,y:60};
-function grove(cx,cy,n){
-  for(let k=0,made=0;k<n*6&&made<n;k++){
-    const t={x:cx+(rand()-.5)*230,y:cy+(rand()-.5)*230,wait:0};
-    if(Math.abs(t.x)<MAP-110&&Math.abs(t.y)<MAP-110&&Math.hypot(t.x,t.y)>210&&dist(t,SHOP)>110&&PLOTS.every(p=>dist(t,p)>95)&&trees.every(q=>dist(t,q)>55)&&!inTown(t)){trees.push(t);made++;}
+function grove(cx,cy,n,spread=190){
+  for(let k=0,made=0;k<n*8&&made<n;k++){
+    const t={x:cx+(rand()-.5)*spread*2,y:cy+(rand()-.5)*spread*2,wait:0};
+    if(Math.abs(t.x)<MAP-140&&Math.abs(t.y)<MAP-140&&Math.max(Math.abs(t.x),Math.abs(t.y))>WL+150&&trees.every(q=>dist(t,q)>55)){trees.push(t);made++;}
   }
 }
-grove(-300,-120,10); grove(100,-330,10);
-for(let i=0;i<18;i++) grove((rand()-.5)*1550,(rand()-.5)*1550,6);
+// 入口の外に最初の森、その先に森のエリア(ステージが進むと少し広がる)
+grove(-260,WL+330,12,170); grove(300,WL+360,12,170);
+{const n=6+Math.min(5,Math.floor(S.stage/2));
+ for(let i=0;i<n;i++){const a=(i+rand()*.6)/n*Math.PI*2, r=900+rand()*300+Math.min(150,S.stage*15);grove(Math.cos(a)*r,Math.sin(a)*r,14,200);}}
 trees.sort((a,b)=>dist(a,PILE)-dist(b,PILE));
 
 let joy=null; const keys={};
@@ -563,8 +564,8 @@ function hauling(dt){
 }
 function payCheck(b){
     if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
-    if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 町が城壁に囲まれた! オオカミは外から入れない。遺物を手に入れた",6);}
-    else if(S.built===PLOTS.length) say("🧱 次は町の外周に城壁を築こう(オオカミは外側から来る)",6);
+    if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 城壁が完成! 町は安全だ。遺物を手に入れた",6);}
+    else if(S.built===PLOTS.length) say("🧱 次は町の囲いを城壁にしよう(オオカミは外側から来る)",6);
     save();}
 }
 const near=(o,r)=>Math.hypot(P.x-o.x,P.y-o.y)<r;
@@ -580,7 +581,7 @@ function update(dt){
   {const ox=P.x,oy=P.y;
    P.x=Math.max(-MAP,Math.min(MAP,P.x+dx*speed()*dt));
    P.y=Math.max(-MAP,Math.min(MAP,P.y+dy*speed()*dt));
-   const r=wallBlock({x:ox,y:oy},P.x,P.y);P.x=r.x;P.y=r.y;const q=obstacleBlock(P.x,P.y,10);P.x=q.x;P.y=q.y;}
+   const r=wallBlock({x:ox,y:oy},P.x,P.y,true);P.x=r.x;P.y=r.y;const q=obstacleBlock(P.x,P.y,10);P.x=q.x;P.y=q.y;}
 
   chop+=dt;
   for(const t of trees){if(t.wait>0&&!t.gone){t.wait=Math.max(0,t.wait-dt);if(t.wait===0&&inTown(t)){t.gone=true;t.wait=Infinity;}}}
@@ -638,7 +639,7 @@ function combat(dt){
   if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
   if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else hp=Math.min(maxHp(),hp+2*dt);
   // 小屋が建つまではオオカミは出ない
-  if(S.built>0||S.stage>1) spawn-=dt;
+  if((S.built>0||S.stage>1)&&Math.max(Math.abs(P.x),Math.abs(P.y))>=WL-10) spawn-=dt; // 敵は町の外にだけ出る
   if(spawn<=0&&wolves.filter(w=>!w.dead).length<Math.min(8,Math.floor(1+S.built/5+(S.stage-1)/2+power()/8))){
     spawn=Math.max(3,8-foeLv()*.15);
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
@@ -647,8 +648,8 @@ function combat(dt){
     wolves.push({x:sp.x,y:sp.y,hp:life,max:life,atk:foeAtk()*(big?2:1),v:Math.min(130,(big?60:80)+S.stage*4),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
-    wolves.push({x:(Math.random()<.5?-1:1)*300,y:-300,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
-    say("👑 城門の主が現れた! 倒さないと先へ進めない",6);}
+    const bp=outsideSpawn((Math.random()<.5?-1:1)*(WL+400),-(WL+400));wolves.push({x:bp.x,y:bp.y,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
+    say("👑 城門の主が現れた! 入口から外に出て倒そう",6);}
   hit-=dt;
   let foe=null, best=75+(C().range||0);
   for(const w of wolves){ if(w.dead) continue; const d=Math.hypot(P.x-w.x,P.y-w.y); if(d<best){best=d;foe=w;} }
@@ -732,13 +733,13 @@ const nz=(x,z)=>Math.sin(x*.9+Math.sin(z*.7))*.5+Math.sin(z*.55-x*.3)*.35+Math.s
   const ground=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,envMapIntensity:.3}));ground.receiveShadow=true;scene.add(ground);
 }
 // 雪だまりと岩・低木
-for(let i=0;i<260;i++){const x=(Math.random()-.5)*44,z=(Math.random()-.5)*44;const m=ball(.1+Math.random()*.3,TH.cap,x,0,z);m.scale.set(1.4,.28,1);m.castShadow=false;}
+for(let i=0;i<300;i++){const x=(Math.random()-.5)*(MAP/20),z=(Math.random()-.5)*(MAP/20);const m=ball(.1+Math.random()*.3,TH.cap,x,0,z);m.scale.set(1.4,.28,1);m.castShadow=false;}
 {
   const rockG=new THREE.IcosahedronGeometry(.5,1),rm=new THREE.MeshStandardMaterial({color:0x7d8798,roughness:.9,flatShading:true,envMapIntensity:.4});
   const cap=new THREE.MeshStandardMaterial({color:TH.cap,roughness:.9,flatShading:true});
-  for(let i=0,n=0;i<400&&n<34;i++){
-    const x=(Math.random()-.5)*42,z=(Math.random()-.5)*42,gx=x*40,gz=z*40;
-    if(Math.hypot(gx,gz)<230||PLOTS.some(p=>dist({x:gx,y:gz},p)<120)||dist({x:gx,y:gz},SHOP)<110) continue; n++;
+  for(let i=0,n=0;i<900&&n<56;i++){
+    const x=(Math.random()-.5)*(MAP/20-6),z=(Math.random()-.5)*(MAP/20-6),gx=x*40,gz=z*40;
+    if(Math.max(Math.abs(gx),Math.abs(gz))<WL+90) continue; n++;
     const s=.5+Math.random()*1.1,r=new THREE.Mesh(rockG,rm),t=new THREE.Mesh(rockG,cap);
     r.position.set(x,.15*s,z);r.scale.set(s*1.2,s*.8,s);r.rotation.set(Math.random(),Math.random()*6,Math.random()*.4);
     t.position.set(x,.15*s+.14*s,z);t.scale.set(s*.95,s*.45,s*.8);t.rotation.copy(r.rotation);
@@ -1005,6 +1006,25 @@ heap.forEach((m,i)=>{m.position.set(U(PILE.x)+(i%5-2)*.2*(i%2?1:-1)*.4+((i%3)-1)
 
 const wallMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,envMapIntensity:.45});
 const W_BOX=new THREE.BoxGeometry(1,1,1), W_CONE=new THREE.ConeGeometry(1,1,4), W_MOUND=new THREE.SphereGeometry(1,12,8);
+// 町の囲い(最初からある木の柵)。入口は南側
+{
+  const list=[],m4=new THREE.Matrix4();
+  const add=(w,hh,d,x,y,z,c)=>{const g=W_BOX.clone();g.deleteAttribute("uv");g.applyMatrix4(m4.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(w,hh,d)));
+    const col=new THREE.Color(c),cnt=g.attributes.position.count,a=new Float32Array(cnt*3);for(let i=0;i<cnt;i++){a[i*3]=col.r;a[i*3+1]=col.g;a[i*3+2]=col.b;}g.setAttribute("color",new THREE.BufferAttribute(a,3));list.push(g);};
+  const L=U(WL),G=U(GW);
+  const post=(x,z,i)=>{const hh=1.05+((i*7)%4)*.1;add(.22,hh,.22,x,hh/2,z,i%2?0x8a5a33:0x7a4e2d);add(.32,.08,.32,x,hh+.04,z,TH.cap);};
+  for(let i=0,t=-L;t<=L;t+=.9,i++){post(t,-L,i);post(-L,t,i);post(L,t,i);if(Math.abs(t)>G)post(t,L,i);}
+  for(const y of [.45,.85]){
+    add(2*L,.1,.1,0,y,-L,0x6b4426);add(.1,.1,2*L,-L,y,0,0x6b4426);add(.1,.1,2*L,L,y,0,0x6b4426);
+    add(L-G,.1,.1,-(L+G)/2,y,L,0x6b4426);add(L-G,.1,.1,(L+G)/2,y,L,0x6b4426);}
+  for(const s of [-1,1]){add(.5,2.6,.5,s*G,1.3,L,0x6b4426);add(.7,.12,.7,s*G,2.64,L,TH.cap);add(.3,.3,.3,s*G,.15,L,0x4a2f1d);
+    const f=mesh(new THREE.SphereGeometry(.15,10,8),0xffb347,s*G,2.9,L,scene);f.castShadow=false;}
+  const fm=new THREE.Mesh(FX.merge(list),wallMat);fm.castShadow=fm.receiveShadow=true;scene.add(fm);
+}
+// 町の地面: 最初は枯れた土地で、町が発展するほど草地に改善されていく
+const DRY=new THREE.Color(0x7a6650), LUSH=new THREE.Color(0xa9cf8d);
+const townFloor=new THREE.Mesh(new THREE.PlaneGeometry(U(WL)*2,U(WL)*2),new THREE.MeshStandardMaterial({color:DRY,roughness:1,transparent:true,opacity:.9,depthWrite:false}));
+townFloor.rotation.x=-Math.PI/2;townFloor.position.y=.03;townFloor.receiveShadow=true;scene.add(townFloor);
 function wallSeg(n){
   const b=site(n),o=group(U(b.x),U(b.y)),inner=group(0,0,o);inner.rotation.y=b.rot;
   const L=10,list=[],q=new THREE.Quaternion(),e=new THREE.Euler(),m=new THREE.Matrix4();
@@ -1126,6 +1146,7 @@ function draw(now,dt){
   prevS={kills:S.kills,coins:S.coins,built:S.built,paid:S.paid,carry:S.carry,owner:S.owner};
 
   hitT=Math.max(0,hitT-dt);
+  {const pg=Math.min(1,S.built/TOTAL);townFloor.material.color.copy(DRY).lerp(LUSH,pg);townFloor.material.opacity=.92-.4*pg;}
   trees.forEach((t,i)=>{const v=treeViews[i],p=treePatch[i];
     const grown=!t.wait,rec=t.gone?1:t.wait?1-t.wait/REGROW:1,sap=!grown&&!t.gone&&rec>.3,k=grown?1:sap?.2+.8*(rec-.3)/.7:0;
     v.top.visible=v.o.children[1].visible=grown||sap;v.top.scale.setScalar(k||1);v.o.children[1].scale.setScalar(k||1);
@@ -1145,10 +1166,13 @@ function draw(now,dt){
   houses.forEach((h,i)=>{if(i<S.built&&!h.userData.wall&&Math.random()<dt*(h.userData.smoke?5:.7)){const y=h.userData.smoke||2.9;fly(V(h.position.x,y,h.position.z),V(h.position.x+.8,y+2,h.position.z),0xd5dbe2,1.8,0);}});
 
   plot.position.set(at.x,0,at.z);stacked.forEach((m,i)=>m.visible=i<Math.ceil(12*S.paid/need(site_)));
-  { const ax=site_.x-P.x, ay=site_.y-P.y, far=Math.hypot(ax,ay);
+  { let tg=site_,nm=site_.n;
+    if(!site_.done&&S.carry<=0){ if(S.pile>0){tg=PILE;nm="置き場の木";}
+      else{const ready=trees.filter(t=>!t.wait);if(ready.length){tg=ready.reduce((a,b)=>dist(a,P)<dist(b,P)?a:b);nm="森で木を集めよう";}} }
+    const ax=tg.x-P.x, ay=tg.y-P.y, far=Math.hypot(ax,ay);
     $("goal").hidden=far<230;
     $("arrow").style.transform="rotate("+Math.atan2(ay,ax)+"rad)";
-    $("where").textContent=site_.n+" "+Math.round(far/40)+"m"; }
+    $("where").textContent=nm+" "+Math.round(far/40)+"m"; }
   plotTag.s.visible=pileTag.s.visible=!titleOn;plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
 
   const lt=trees.filter(t=>!t.gone),n=Math.min(workers(),12);
