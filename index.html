@@ -5,42 +5,87 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ゆきまち開拓記</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#dfeaf2;font-family:system-ui,sans-serif}
+:root{--bg:#111c2ee6;--bd:#ffffff26;--tx:#eaf2ff;--gold:#ffcf33;--red:#ff5a5a;--grn:#3fbf7f}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfeaf2;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none}
-#hud{position:fixed;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}
-#info{background:#fffd;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.5;color:#234}
-#acct{pointer-events:auto;text-align:right;font-size:12px;color:#234}
-button{border:0;border-radius:10px;padding:8px 12px;background:#243447;color:#fff;font-size:13px}
-#toast,#hint{position:fixed;left:0;right:0;text-align:center;pointer-events:none;color:#17263a;text-shadow:0 1px 3px #fff}
-#toast{top:104px;font-weight:bold;font-size:16px;padding:0 16px}
-#hint{bottom:18px;font-size:13px}
-#open{position:fixed;right:10px;bottom:40px;padding:14px 18px;font-size:16px;background:#c9651f}
-#panel{position:fixed;left:8px;right:8px;bottom:98px;max-width:420px;margin:auto;background:#fffffff2;border-radius:14px;padding:8px;max-height:55vh;overflow:auto;color:#17263a}
-#panel[hidden]{display:none}
-#panel div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;font-size:14px}
-#panel small{display:block;color:#567}
-#panel button{min-width:84px;background:#2f7d4f}
-#panel button:disabled{background:#aab4bf}
-#guide{position:fixed;left:10px;bottom:44px;background:#17263acc;color:#fff;border-radius:12px;padding:9px 12px;font-size:14px;pointer-events:none}
-#guide[hidden]{display:none}
-#arrow{display:inline-block;color:#ffd27a}
-#toast{top:150px!important}
-#who,#bag{position:fixed;right:10px;bottom:98px;font-size:14px}
-#bag{bottom:142px}
-#panel{bottom:190px!important;max-height:45vh!important}
-#modal{position:fixed;inset:0;background:#0b1422b0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;background:#243447;color:var(--tx);font-size:14px;cursor:pointer}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:2}
+#top{display:flex;gap:8px;width:100%;max-width:460px;align-items:flex-start}
+#card{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:6px 10px 6px 6px;backdrop-filter:blur(6px);color:var(--tx)}
+#face{width:48px;height:48px;border-radius:50%;background:radial-gradient(#ffe7b0,#e2a24c);border:2px solid #fff7;display:flex;align-items:center;justify-content:center;font-size:27px;flex:none}
+#bars{flex:1;min-width:0}
+#hpbar{position:relative;height:20px;border-radius:10px;background:#0008;overflow:hidden;border:1px solid #fff3}
+#hpfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff9a9a,#e03b3b);transition:width .15s}
+#hpbar.low #hpfill{background:linear-gradient(#ffc27a,#ff3b3b);animation:blink .45s infinite alternate}
+#hptxt{position:absolute;inset:0;text-align:center;font:800 12px/20px system-ui;text-shadow:0 1px 2px #000}
+#chips{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.chip{background:#0006;border-radius:10px;padding:2px 8px;font:700 12px/18px system-ui;white-space:nowrap}
+#menu{pointer-events:auto;width:46px;height:46px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:20px;padding:0}
+#stage{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:5px 14px 6px;min-width:210px;max-width:330px;text-align:center;color:var(--tx);backdrop-filter:blur(6px)}
+#stagename{font:800 13px system-ui}
+#prog{height:8px;border-radius:4px;background:#0008;margin:4px 0 2px;overflow:hidden;border:1px solid #fff2}
+#progfill{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf33,#ff9f1c);transition:width .3s}
+#progtxt{font:700 11px system-ui;opacity:.9}
+#goal{background:#111c2ed0;color:#fff;border-radius:14px;padding:5px 12px;font:700 13px system-ui;border:1px solid var(--bd)}
+#goal[hidden]{display:none}
+#arrow{display:inline-block;color:var(--gold);margin-right:4px}
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 190px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 14px;z-index:7}
+.t{background:#111c2edd;color:#fff;border-radius:12px;padding:7px 14px;font:700 14px/1.35 system-ui;border:1px solid #fff3;max-width:92vw;text-align:center;animation:tin .25s ease-out,tout .4s ease-in forwards;animation-delay:0s,var(--d,2.6s)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px) scale(.95)}}
+@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
+@keyframes blink{to{filter:brightness(1.4)}}
+@keyframes pulse{50%{box-shadow:0 4px 0 #0c1626,0 0 18px #ffcf33aa}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}}
+#dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;justify-content:center;gap:12px;z-index:2}
+#dock button{position:relative;width:78px;height:78px;border-radius:22px;background:linear-gradient(#3a5885,#1b2b45);border:2px solid #86a6d6;box-shadow:0 4px 0 #0c1626,0 8px 14px #0006;font:800 12px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+#dock .ic{font-size:29px;line-height:1}
+#dock button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1626}
+#dock button.glow{border-color:var(--gold);animation:pulse 1.2s infinite}
+#dock em{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--red);font:800 12px/22px system-ui;font-style:normal;text-align:center;padding:0 5px;border:2px solid #fff;box-sizing:border-box}
+#dock em.blue{background:#4a7bd0}
+#dock em[hidden]{display:none}
+#hint{position:fixed;left:0;right:0;bottom:112px;text-align:center;pointer-events:none;color:#17263a;text-shadow:0 1px 3px #fff;font:700 13px system-ui;transition:opacity .6s}
+#stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:3px solid #fff9;background:#ffffff26;pointer-events:none;z-index:1}
+#stick[hidden]{display:none}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffe;box-shadow:0 2px 8px #0006}
+#banner{position:fixed;left:0;right:0;top:32%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 14px #000b;opacity:0;z-index:4}
+#banner b{display:block;font:900 36px system-ui;letter-spacing:3px}
+#banner span{font:700 15px system-ui}
+#banner.show{animation:ban 3.4s ease-out}
+@keyframes ban{0%{opacity:0;transform:scale(1.35)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+#pops{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.pop{position:absolute;font:900 18px system-ui;text-shadow:0 2px 3px #000,0 0 6px #0008;transform:translate(-50%,-50%);animation:up .9s ease-out forwards;white-space:nowrap}
+@keyframes up{to{opacity:0;transform:translate(-50%,-190%)}}
+#modal{position:fixed;inset:0;background:#070d18bb;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5;animation:fade .15s}
 #modal[hidden]{display:none}
-#modal>div{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:380px;max-height:88vh;overflow:auto;color:#17263a;text-align:center}
-#modal h2{margin:4px 0;font-size:19px}
-#modal p{font-size:13px;margin:6px 0 10px}
-#modal button{display:block;width:100%;margin-top:8px;font-size:15px;padding:11px}
-#modal button:disabled{background:#8b96a4}
-#modal small{display:block;font-size:12px;opacity:.85;margin-top:3px}
-#mail{margin-top:6px;background:#2f6b8a}
-#mail[hidden]{display:none}
+.card{background:linear-gradient(#1f3254,#121e33);border:2px solid #6788ba;border-radius:22px;width:100%;max-width:410px;max-height:88vh;display:flex;flex-direction:column;color:var(--tx);box-shadow:0 14px 44px #000b;animation:pop .2s}
+.hd{padding:14px 52px 10px 18px;font:900 19px system-ui;position:relative;border-bottom:1px solid #fff2}
+.x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:#ffffff26;font-size:16px;padding:0}
+.bd{padding:12px;overflow:auto}
+.sub{font-size:13px;opacity:.9;margin:0 4px 10px;white-space:pre-line;line-height:1.55}
+.sec{font:800 13px system-ui;opacity:.85;margin:12px 4px 7px;color:var(--gold)}
+.opt{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:#ffffff14;border:1px solid #fff3;border-left:5px solid #8aa4c4;border-radius:14px;padding:10px 12px;margin:0 0 9px;font-size:15px;color:var(--tx)}
+button.opt:active{background:#ffffff26}
+.opt .ic{font-size:28px;flex:none}
+.opt .tx{flex:1;min-width:0}
+.opt b{display:block;font-size:15px}
+.opt small{display:block;font-size:12px;opacity:.82;margin-top:2px;line-height:1.4}
+.opt:disabled{opacity:.5}
+.opt.t1{border-left-color:var(--gold)}
+.opt.t2{border-left-color:var(--red);background:#ff5a5a1c}
+.opt .price{flex:none;background:var(--grn);border-radius:12px;padding:9px 12px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #1c6b45}
+.opt .price.no{background:#56637a;box-shadow:0 3px 0 #38445a}
+.go{display:block;width:100%;padding:15px;border-radius:16px;background:linear-gradient(#ffbe55,#e0781c);font:900 18px system-ui;margin-top:8px;box-shadow:0 4px 0 #8a4a10;color:#fff}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a4a10}
+.ghost{display:block;width:100%;padding:12px;border-radius:14px;background:#ffffff1c;margin-top:8px;font-weight:700}
+#acct button{display:block;width:100%;margin-bottom:8px;padding:13px;border-radius:14px;background:#2b4a73;font-weight:700}
+#acct button[hidden]{display:none}
+#msg{font-size:12px;opacity:.85;text-align:center;margin-bottom:6px}
 dialog{border:0;border-radius:16px;padding:16px;width:min(320px,82vw);color:#17263a}
 dialog::backdrop{background:#0b1422b0}
-#authform{display:flex;flex-direction:column;gap:10px;text-align:center}
+dialog button{margin-top:8px;width:100%;padding:11px}
+#authform{display:flex;flex-direction:column;gap:6px;text-align:center}
 #authform input{font-size:16px;padding:10px;border:1px solid #aab4bf;border-radius:8px}
 #autherr{color:#c0392b;font-size:13px}
 #autherr:empty{display:none}
@@ -59,10 +104,21 @@ dialog::backdrop{background:#0b1422b0}
 <button value="up">はじめての人(新規登録)</button>
 <button type="button" id="authclose">閉じる</button>
 </form></dialog>
-<div id="toast"></div>
-<div id="guide" hidden><span id="arrow">➤</span> <span id="where"></span></div>
-<button id="open">⚒️ 強化</button><button id="who">👤 キャラ</button><button id="bag">🔮 遺物</button><div id="modal" hidden></div><div id="panel" hidden></div><div id="hint">画面をドラッグして移動</div>
-<div id="hud"><div id="info"></div><div id="acct"><button id="login">GitHubでログイン</button><br><button id="mail">メールでログイン</button><div id="msg">ゲスト(この端末に保存)</div></div></div>
+<div id="pops"></div><div id="toasts"></div><div id="banner"><b id="bantitle"></b><span id="bansub"></span></div>
+<div id="stick" hidden><i id="knob"></i></div>
+<div id="hud">
+  <div id="top">
+    <div id="card"><div id="face">🧑‍🌾</div><div id="bars"><div id="hpbar"><i id="hpfill"></i><span id="hptxt"></span></div>
+      <div id="chips"><span class="chip">🪙 <b id="coinv">0</b></span><span class="chip">🪵 <b id="woodv">0</b></span><span class="chip" id="foechip">⚔ Lv1</span><span class="chip" id="relchip">🔮 0</span></div></div></div>
+    <button id="menu" aria-label="メニュー">☰</button>
+  </div>
+  <div id="stage"><div id="stagename"></div><div id="prog"><i id="progfill"></i></div><div id="progtxt"></div></div>
+  <div id="goal" hidden><span id="arrow">➤</span><span id="where"></span></div>
+</div>
+<div id="hint">画面をドラッグして移動</div>
+<div id="dock"><button id="who"><span class="ic">👤</span>キャラ</button><button id="open"><span class="ic">⚒️</span>強化<em id="openbadge" hidden>0</em></button><button id="bag"><span class="ic">🔮</span>遺物<em id="bagbadge" class="blue" hidden>0</em></button></div>
+<div id="modal" hidden></div>
+<div id="hold" hidden><div id="acct"><div id="msg">ゲスト(この端末に保存)</div><button id="login">GitHubでログイン</button><button id="mail">メールでログイン</button></div></div>
 <div id="boot">読み込み中…</div><div id="vig"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -86,9 +142,14 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const $ = id => document.getElementById(id);
 const cv = $("c");
 const KEY = "yukimachi-v1";
-const fresh = () => ({stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,kills:0,time:Date.now(),owner:null});
+const fresh = () => ({stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
 let S = fresh();
 try { const v=JSON.parse(localStorage.getItem(KEY)); if(v) S={...fresh(),...v}; } catch(e){}
+// 永続データ(遺産・解放キャラ)の整え。既存のセーブは全キャラ解放済みにする
+function fixMeta(){const m=S.meta=(S.meta&&typeof S.meta==="object")?S.meta:{};m.runs=m.runs||0;m.perks=m.perks||{};
+  if(!Array.isArray(m.unl)) m.unl=(S.total>0)?["wood","hunt","merc","carp"]:["wood"];
+  if(!m.unl.includes(S.chara)) m.unl.push(S.chara);}
+fixMeta();
 
 if(!S.seed) S.seed=1+Math.floor(Math.random()*1e9);
 
@@ -150,55 +211,111 @@ function outsideSpawn(x,y){
   return {x,y};
 }
 const count=t=>PLOTS.slice(0,S.built).filter(p=>p.type===t).length;
-const workers = () => PLOTS.slice(0,S.built).reduce((n,p)=>n+p.w,0);
-const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10);
-const speed = () => (145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(blizzard>0?.7:1);
+const workers = () => PLOTS.slice(0,S.built).reduce((n,p)=>n+p.w,0)+(S.extra||0);
+const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5);
+const speed = () => (145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(blizzard>0?.7:1);
 const BASE_RATE = 0.12;
-const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell")); // きこり1人あたり 本/秒
+const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard")); // きこり1人あたり 本/秒
 let toast="", toastT=0;
-const say = (t,s=3) => { toast=t; toastT=s; };
+const say = (t,s=3) => { toast=t; toastT=s; notify(t,s); };
+function notify(t,s){const box=$("toasts");if(!box)return;const last=box.lastElementChild;if(last&&last.textContent===t&&Number(last.dataset.ts)>Date.now()-900)return;
+  const e=document.createElement("div");e.className="t";e.textContent=t;e.dataset.ts=Date.now();e.style.setProperty("--d",Math.max(.6,s-.4)+"s");box.append(e);
+  while(box.children.length>4) box.firstChild.remove();setTimeout(()=>e.remove(),s*1000+600);}
+function banner(t,sub){const b=$("banner");$("bantitle").textContent=t;$("bansub").textContent=sub||"";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
+function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(y)).project(cam);if(v.z>1)return;const e=document.createElement("div");e.className="pop";e.textContent=t;e.style.color=c;if(big)e.style.fontSize="24px";
+  e.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*26-13))+"px";e.style.top=((-v.y*.5+.5)*innerHeight)+"px";$("pops").append(e);setTimeout(()=>e.remove(),950);}catch(_){}}
 let leaving=false;
-async function nextStage(){
+async function nextStage(modId){
   if(leaving) return; leaving=true;
-  S.coins+=coins(50*S.stage); S.stage++; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0;
+  S.coins+=coins(50*S.stage); S.stage++; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.mod=modId||"calm";
   await save(); location.reload();
 }
 // ---- キャラクター・遺物・ランダムイベント(ローグライク) ----
 const PERMADEATH=true; // falseにすると、倒れても焚き火に戻るだけになる
 const CHARS={
-  wood:{style:0,n:"きこり アキ",d:"伐採が速い / 持てる木 +5",coat:0xd9483b,hat:0xb8332c,hair:0x5a3a28,chop:1.5,cap:5},
-  hunt:{style:1,n:"狩人 レン",d:"攻撃力 +50% / 攻撃範囲が広い / 持てる木 -3",coat:0x3f7a4c,hat:0x2d5636,hair:0x2b2b33,atk:1.5,range:30,cap:-3},
-  merc:{style:2,n:"商人 ミオ",d:"得るコイン +50% / 体力 -20",coat:0x8a55b5,hat:0x62388a,hair:0xd99a3d,coin:1.5,hp:-20},
-  carp:{style:3,n:"大工 ゲン",d:"必要な木材 -20% / 体力 +30 / 足が遅い",coat:0x3d6fb0,hat:0xe0a52e,hair:0x6b6b70,cost:.8,hp:30,speed:-20}
+  wood:{style:0,icon:"🧑‍🌾",n:"きこり アキ",d:"伐採が速い / 持てる木 +5",coat:0xd9483b,hat:0xb8332c,hair:0x5a3a28,chop:1.5,cap:5},
+  hunt:{style:1,icon:"🏹",n:"狩人 レン",d:"攻撃力 +50% / 攻撃範囲が広い / 持てる木 -3",coat:0x3f7a4c,hat:0x2d5636,hair:0x2b2b33,atk:1.5,range:30,cap:-3},
+  merc:{style:2,icon:"👛",n:"商人 ミオ",d:"得るコイン +50% / 体力 -20",coat:0x8a55b5,hat:0x62388a,hair:0xd99a3d,coin:1.5,hp:-20},
+  carp:{style:3,icon:"🔨",n:"大工 ゲン",d:"必要な木材 -20% / 体力 +30 / 足が遅い",coat:0x3d6fb0,hat:0xe0a52e,hair:0x6b6b70,cost:.8,hp:30,speed:-20}
 };
 const C=()=>CHARS[S.chara]||CHARS.wood;
 const RELICS={
-  fang:{n:"狼の牙",d:"攻撃力 +30%"},
-  boots:{n:"風の長靴",d:"移動が速くなる"},
-  sack:{n:"底なし袋",d:"持てる木 +10"},
-  heart:{n:"熊の心臓",d:"最大体力 +40、全回復"},
-  gold:{n:"金の招き猫",d:"得るコイン +30%"},
-  plan:{n:"古い設計図",d:"必要な木材 -10%"},
-  armor:{n:"氷の鎧",d:"受けるダメージ -15%"},
-  leech:{n:"吸命の斧",d:"敵を倒すと体力回復"},
-  twin:{n:"双子の斧",d:"伐採で木が増えることがある"},
-  bell:{n:"集合の鐘",d:"きこりの集める速さ +30%"}
+  // r: 0=コモン 1=レア 2=呪い(強力だが代償がある)
+  fang:{icon:"🐺",r:0,n:"狼の牙",d:"攻撃力 +30%"},
+  boots:{icon:"👢",r:0,n:"風の長靴",d:"移動が速くなる"},
+  sack:{icon:"🎒",r:0,n:"底なし袋",d:"持てる木 +10"},
+  heart:{icon:"❤️‍🔥",r:1,n:"熊の心臓",d:"最大体力 +40、全回復"},
+  gold:{icon:"🐱",r:0,n:"金の招き猫",d:"得るコイン +30%"},
+  plan:{icon:"📜",r:0,n:"古い設計図",d:"必要な木材 -10%"},
+  armor:{icon:"🧊",r:0,n:"氷の鎧",d:"受けるダメージ -15%"},
+  leech:{icon:"🧛",r:1,n:"吸命の斧",d:"敵を倒すと体力回復"},
+  twin:{icon:"🪓",r:1,n:"双子の斧",d:"伐採で木が増えることがある"},
+  bell:{icon:"🔔",r:0,n:"集合の鐘",d:"きこりの集める速さ +30%"},
+  blood:{icon:"🩸",r:2,n:"血の盟約",d:"攻撃力 +60% / 最大体力 -25%"},
+  greed:{icon:"💍",r:2,n:"強欲の指輪",d:"得るコイン +80% / 受けるダメージ +20%"},
+  glass:{icon:"🥂",r:2,n:"ガラスの斧",d:"攻撃力 +100% / 受けるダメージ +50%"},
+  hasty:{icon:"👟",r:2,n:"せっかちの靴",d:"移動が30%速い / 持てる木 -5"},
+  hoard:{icon:"🏺",r:2,n:"蓄財の壺",d:"必要な木材 -25% / きこりの速さ -30%"}
 };
+const CURSED=Object.keys(RELICS).filter(id=>RELICS[id].r===2);
+const TAGNAME=["コモン","レア","呪い"];
+// 記憶のかけらで買う永続強化と、キャラの解放
+const PERKS={
+  hp:{icon:"❤️",n:"鍛えた体",d:"最大体力 +10",max:10,base:3},
+  atk:{icon:"🪓",n:"斧の記憶",d:"攻撃力 +4%",max:10,base:3},
+  coin:{icon:"🪙",n:"商才",d:"得るコイン +5%",max:10,base:3},
+  start:{icon:"🎒",n:"旅支度",d:"冒険の開始時にコイン +15",max:10,base:2},
+  luck:{icon:"🍀",n:"幸運",d:"遺物の候補が4つになり、レアが出やすい",max:3,base:8}
+};
+const perkLv=k=>(S.meta&&S.meta.perks&&S.meta.perks[k])||0;
+const perkCost=k=>PERKS[k].base*(perkLv(k)+1);
+const CHAR_COST={wood:0,hunt:8,merc:12,carp:16};
+// 次の土地の環境
+const MODS={
+  calm:{icon:"🌨️",n:"静かな雪道",d:"特別な変化はない"},
+  storm:{icon:"🌬️",n:"吹雪の峠",d:"常に足が遅い / コイン +60% / 敵 +25%"},
+  bounty:{icon:"🌲",n:"実りの森",d:"伐採で木が2本取れる / 敵 -15%"},
+  haunted:{icon:"👻",n:"呪われた地",d:"敵 +40% / 宝箱が出やすい"},
+  caravan:{icon:"🛷",n:"商人の隊列",d:"すぐに行商人が来る / 市場の売値 +50%"}
+};
+const mod=()=>S.mod||"calm";
+const foeMul=()=>({storm:1.25,bounty:.85,haunted:1.4})[mod()]||1;
+const coinMul=()=>mod()==="storm"?1.6:1;
+const gateLocked=()=>S.stage%3===0&&!S.bossDown; // 3ステージごとに城門の主がいる
 const R_=id=>(S.relics&&S.relics[id])||0;
-const need=b=>Math.max(1,Math.ceil(b.cost*(C().cost||1)*Math.pow(.9,R_("plan"))));
-const coins=n=>Math.round(n*(C().coin||1)*(1+.3*R_("gold")));
+const need=b=>Math.max(1,Math.ceil(b.cost*(C().cost||1)*Math.pow(.9,R_("plan"))*Math.pow(.75,R_("hoard"))));
+const coins=n=>Math.round(n*(C().coin||1)*(1+.3*R_("gold"))*(1+.8*R_("greed"))*(1+.05*perkLv("coin"))*coinMul());
 let paused=false,heroRef=null;
+// ---- UI部品 ----
+const acctEl=$("acct");
+function stash(){$("hold").append(acctEl);}
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+function rowEl(icon,title,desc,btn,off,fn,tag){
+  const r=mk("div","opt"+(tag?" t"+tag:""));r.append(mk("span","ic",icon));
+  const tx=mk("span","tx");tx.append(mk("b",null,title));if(desc)tx.append(mk("small",null,desc));r.append(tx);
+  if(btn){const bt=mk("button","price"+(off?" no":""),btn);bt.disabled=!!off;bt.onclick=fn;r.append(bt);}
+  return r;}
+function lockInput(){paused=true;joy=null;stopStick();for(const k in keys) keys[k]=false;}
 function modal(title,text,options){
-  paused=true; joy=null;
-  for(const k in keys) keys[k]=false;
-  const m=$("modal"); m.hidden=false; m.innerHTML="";
-  const box_=document.createElement("div"), h=document.createElement("h2"), p=document.createElement("p");
-  h.textContent=title; p.textContent=text; box_.append(h,p);
-  for(const o of options){const bt=document.createElement("button"),s=document.createElement("small");
-    bt.textContent=o.n; s.textContent=o.d||""; bt.append(s); bt.disabled=!!o.off;
-    bt.onclick=()=>{m.hidden=true;paused=false;o.go&&o.go();}; box_.append(bt);}
-  m.append(box_);
+  lockInput();stash();
+  const m=$("modal");m.hidden=false;m.innerHTML="";
+  const card=mk("div","card"),bd=mk("div","bd");card.append(mk("div","hd",title),bd);
+  if(text) bd.append(mk("div","sub",text));
+  for(const o of options){const bt=mk("button","opt"+(o.tag?" t"+o.tag:""));
+    if(o.icon) bt.append(mk("span","ic",o.icon));
+    const tx=mk("span","tx");tx.append(mk("b",null,o.n));if(o.d)tx.append(mk("small",null,o.d));bt.append(tx);
+    bt.disabled=!!o.off;bt.onclick=()=>{m.hidden=true;paused=false;o.go&&o.go();};bd.append(bt);}
+  m.append(card);
 }
+function sheet(title,render,{close=true}={}){
+  lockInput();
+  const m=$("modal");m.hidden=false;
+  const draw=()=>{stash();m.innerHTML="";const card=mk("div","card"),hd=mk("div","hd",title),bd=mk("div","bd");
+    if(close){const x=mk("button","x","✕");x.onclick=closeSheet;hd.append(x);}
+    card.append(hd,bd);m.append(card);render(bd,draw);};
+  draw();
+}
+function closeSheet(){stash();$("modal").hidden=true;paused=false;}
 function gain(id){
   S.relics={...S.relics,[id]:R_(id)+1};
   if(id==="heart") hp=maxHp();
@@ -206,27 +323,50 @@ function gain(id){
 }
 function threeRelics(){
   const total=Object.values(S.relics||{}).reduce((a,b)=>a+b,0), r=rng((S.seed+S.stage*131+total*977)|0);
-  const ids=Object.keys(RELICS), out=[];
-  while(out.length<3) out.push(ids.splice(Math.floor(r()*ids.length),1)[0]);
+  const n=3+(perkLv("luck")>0?1:0), pool=Object.keys(RELICS), out=[], wt=id=>[5,3+perkLv("luck")*2,2][RELICS[id].r||0];
+  while(out.length<n&&pool.length){let sum=pool.reduce((a,id)=>a+wt(id),0),x=r()*sum,i=0;for(;i<pool.length;i++){x-=wt(pool[i]);if(x<=0)break;}
+    out.push(pool.splice(Math.min(i,pool.length-1),1)[0]);}
   return out;
 }
 function openPick(){
-  modal("遺物を1つ選ぶ","この冒険の間だけ効果が続きます",threeRelics().map(id=>({n:RELICS[id].n,d:RELICS[id].d,go:()=>{S.picks--;gain(id);}})));
+  modal("遺物を1つ選ぶ","この冒険の間だけ効果が続きます。赤い枠は強力だが代償のある「呪い」の遺物です。",
+    threeRelics().map(id=>({n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r||0]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r||0,go:()=>{S.picks--;gain(id);}})));
+}
+function openRoute(){
+  const r=rng((S.seed+S.stage*53)|0),ids=Object.keys(MODS),pick=[];
+  while(pick.length<3) pick.push(ids.splice(Math.floor(r()*ids.length),1)[0]);
+  modal("進む道を選ぶ","次のステージの環境が変わります。",[...pick.map(id=>({n:MODS[id].n,d:MODS[id].d,icon:MODS[id].icon,go:()=>nextStage(id)})),{n:"まだ行かない",icon:"🏠"}]);
+}
+function startNew(){return async()=>{paused=true;await save();location.reload();};}
+function openMeta(dead=true){
+  sheet("🏛️ 遺産の間",(body,redraw)=>{
+    body.append(mk("div","sub","記憶のかけら 🧿 "+S.soul+"\nかけらで次の冒険を強くしよう。最高ステージ "+S.best+" ・ 冒険 "+(S.meta.runs||0)+"回"));
+    body.append(mk("div","sec","永続の強化"));
+    for(const k in PERKS){const p=PERKS[k],lv=perkLv(k),max=lv>=p.max,c=perkCost(k);
+      body.append(rowEl(p.icon,p.n+"  Lv"+lv+"/"+p.max,p.d,max?"最大":"🧿 "+c,max||S.soul<c,()=>{S.soul-=c;S.meta.perks[k]=lv+1;save();redraw();}));}
+    body.append(mk("div","sec","仲間(キャラクター)"));
+    for(const id in CHARS){const c=CHARS[id],un=S.meta.unl.includes(id),cost=CHAR_COST[id],cur=id===S.chara;
+      body.append(rowEl(c.icon,c.n,c.d,un?(cur?"選択中":"選ぶ"):"🧿 "+cost,un?(cur||!dead):S.soul<cost,()=>{if(!un){S.soul-=cost;S.meta.unl.push(id);}S.chara=id;save();redraw();},cur?1:0));}
+    if(dead){const go=mk("button","go","冒険に出る");go.onclick=startNew();body.append(go);}else{const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);}
+  },{close:!dead});
 }
 function die(){
-  const got=S.stage*3+Math.floor(S.built/4), reached=S.stage;
-  S={...fresh(),owner:S.owner,chara:S.chara,total:S.total,soul:S.soul+got,best:Math.max(S.best,S.stage),seed:1+Math.floor(Math.random()*1e9)};
+  const got=S.stage*3+Math.floor(S.built/4)+(S.bossDown?2:0), reached=S.stage, kills=S.kills, mins=Math.max(1,Math.round((Date.now()-(S.born||Date.now()))/60000));
+  const rel=Object.entries(S.relics||{}).map(([id,n])=>RELICS[id].n+(n>1?"×"+n:"")).join("、")||"なし";
+  const meta={...S.meta,runs:(S.meta.runs||0)+1};
+  S={...fresh(),owner:S.owner,chara:S.chara,total:S.total,soul:S.soul+got,best:Math.max(S.best,reached),meta,seed:1+Math.floor(Math.random()*1e9)};
+  S.coins=perkLv("start")*15;
   save();
-  modal("冒険はここまで","到達ステージ "+reached+" / 記憶のかけら +"+got+"(次の冒険から攻撃力と体力が少し上がります)",
-    [{n:"新しい冒険へ",go:async()=>{paused=true;await save();location.reload();}}]);
+  modal("冒険はここまで","到達ステージ "+reached+"(最高 "+S.best+")\n倒した敵 "+kills+" ・ 冒険時間 約"+mins+"分\n遺物: "+rel+"\n\n記憶のかけら 🧿 +"+got,[{n:"遺産の間へ",icon:"🏛️",go:()=>openMeta()}]);
 }
 function openChars(){
   if(!near(FIRE,130)){say("キャラ変更は焚き火の近くでできます");return;}
-  modal("キャラクター変更","今の能力: "+C().n,[...Object.entries(CHARS).map(([id,c])=>({n:c.n+(id===S.chara?"(使用中)":""),d:c.d,off:id===S.chara,
-    go:async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();location.reload();}})),{n:"閉じる"}]);
+  modal("キャラクター変更","今の能力: "+C().n,[...Object.entries(CHARS).map(([id,c])=>{const un=S.meta.unl.includes(id);
+    return {n:c.n+(id===S.chara?"(使用中)":un?"":"(未解放)"),d:un?c.d:"遺産の間で 🧿"+CHAR_COST[id]+" で解放できる",icon:c.icon,off:id===S.chara||!un,
+    go:async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();location.reload();}};}),{n:"閉じる",icon:"✕"}]);
 }
 
-let nextEvent=45, blizzard=0, harvest=0, chest=null;
+let nextEvent=(S.mod==="caravan")?10:45, blizzard=0, harvest=0, chest=null, forcedMerchant=(S.mod==="caravan"), gateCool=0, popT=0, bossSpawned=false;
 function pack(n,boss){
   for(let i=0;i<n;i++){const a=Math.random()*6.283, life=foeHp()*(boss?8:1);
     wolves.push({x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*320)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*320)),hp:life,max:life,
@@ -241,14 +381,18 @@ const EVENTS=[
   ()=>{const price_=40*S.stage, id=Object.keys(RELICS)[Math.floor(Math.random()*10)];
     modal("🛷 旅の行商人","「"+RELICS[id].n+"」("+RELICS[id].d+")はいかが?",[{n:"🪙"+price_+" で買う",off:S.coins<price_,go:()=>{S.coins-=price_;gain(id);}},{n:"断る"}]);},
   ()=>{modal("⛩️ 怪しい祠","体力を半分ささげると、何かが起こるかもしれない",[{n:"ささげる",d:"7割で遺物、3割でオオカミの群れ",go:()=>{hp=Math.max(1,hp/2);if(Math.random()<.7)S.picks++;else{pack(4,false);say("罠だった!");}save();}},{n:"立ち去る"}]);}
+  ,()=>{modal("⛲ 凍らない泉","澄んだ水が湧いている。",[{n:"飲む",d:"体力が全回復する",icon:"💧",go:()=>{hp=maxHp();say("体力が全回復した");}},{n:"祈る",d:"この冒険の間、最大体力 +20",icon:"🙏",go:()=>{S.hpBonus=(S.hpBonus||0)+20;hp+=20;say("最大体力が上がった");save();}}]);},
+  ()=>{modal("🧣 迷い人","雪の中で凍えている旅人がいる。",[{n:"助ける",d:"きこりが1人、仲間になる",icon:"🤝",go:()=>{S.extra=(S.extra||0)+1;say("きこりが仲間になった!");save();}},{n:"通り過ぎる",icon:"🚶"}]);},
+  ()=>{const c=CURSED[Math.floor(Math.random()*CURSED.length)];modal("🕯️ 呪いの祭壇","呪いの遺物「"+RELICS[c].n+"」("+RELICS[c].d+")を受け取ると、さらに好きな遺物を1つ選べる。",[{n:"受け取る",d:"強力だが、代償がある",icon:RELICS[c].icon,tag:2,go:()=>{gain(c);S.picks++;}},{n:"拒む",icon:"✋"}]);}
 ];
 function events(dt){
   blizzard=Math.max(0,blizzard-dt); harvest=Math.max(0,harvest-dt);
+  if(mod()==="storm") blizzard=Math.max(blizzard,1); if(mod()==="bounty") harvest=Math.max(harvest,1);
   if(chest){chest.life-=dt;
     if(near(chest,45)){if(Math.random()<.35){S.picks++;say("宝箱から遺物が出た!");}else{const c=coins(foeCoin()*5);S.coins+=c;say("宝箱を開けた! 🪙+"+c);}chest=null;save();}
     else if(chest.life<=0) chest=null;}
   if(S.built>0||S.stage>1) nextEvent-=dt;
-  if(nextEvent<=0){nextEvent=50+Math.random()*40;EVENTS[Math.floor(Math.random()*EVENTS.length)]();}
+  if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[5]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.floor(Math.random()*EVENTS.length)]();}
 }
 
 function offline(){
@@ -274,9 +418,10 @@ for(let i=0;i<18;i++) grove((rand()-.5)*1550,(rand()-.5)*1550,6);
 trees.sort((a,b)=>dist(a,PILE)-dist(b,PILE));
 
 let joy=null; const keys={};
-cv.onpointerdown=e=>{joy={x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId);};
-cv.onpointermove=e=>{if(joy){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;}};
-cv.onpointerup=cv.onpointercancel=()=>joy=null;
+function stopStick(){joy=null;const s=$("stick");if(s)s.hidden=true;}
+cv.onpointerdown=e=>{if(paused)return;joy={x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId);const s=$("stick");s.hidden=false;s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";$("knob").style.transform="";$("hint").style.opacity=0;};
+cv.onpointermove=e=>{if(joy){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;const l=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,40/l);$("knob").style.transform="translate("+joy.dx*k+"px,"+joy.dy*k+"px)";}};
+cv.onpointerup=cv.onpointercancel=stopStick;
 onkeydown=e=>keys[e.key]=true; onkeyup=e=>keys[e.key]=false;
 
 let chop=0, give=0, take=0, work=0;
@@ -285,6 +430,7 @@ function update(dt){
   if(paused) return;
   if(S.picks>0){openPick();return;}
   events(dt);
+  gateCool-=dt;popT-=dt;
   let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(joy){dx=joy.dx/40;dy=joy.dy/40;}
   const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;}
@@ -296,14 +442,14 @@ function update(dt){
   chop+=dt;
   trees.forEach(t=>t.wait=Math.max(0,t.wait-dt));
   const t=trees.find(t=>!t.wait&&near(t,45));
-  if(t&&S.carry<cap()&&chop>Math.max(.07,.35/(1+S.axe*.15)/(C().chop||1))){chop=0;S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=4){t.hits=0;t.wait=5;}}
+  if(t&&S.carry<cap()&&chop>Math.max(.07,.35/(1+S.axe*.15)/(C().chop||1))){chop=0;S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=4){t.hits=0;t.wait=5;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
 
   take+=dt;
   if(near(PILE,45)&&S.pile>0&&S.carry<cap()&&take>.06){take=0;S.pile--;S.carry++;}
 
   give+=dt;
   const b=site(S.built);
-  if(b.done){if(near(b,45)) nextStage();}
+  if(b.done){if(near(b,45)&&gateCool<=0){gateCool=2.5;if(gateLocked())say("🔒 城門の主を倒せ!",2);else openRoute();}}
   else if(near(b,50)&&S.carry>0&&give>.08){
     give=0;S.carry--;S.paid++;S.total++;
     if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
@@ -326,12 +472,12 @@ const UP=[
   {k:"crew",n:"👷 きこり訓練",d:"集める速さ +20%",base:40}
 ];
 const price=u=>Math.round(u.base*Math.pow(1.35,S[u.k]));
-const maxHp=()=>100+S.body*25+(C().hp||0)+R_("heart")*40+S.soul;
+const maxHp=()=>Math.round((100+S.body*25+(C().hp||0)+R_("heart")*40+(S.hpBonus||0)+perkLv("hp")*10)*Math.pow(.75,R_("blood")));
 const wolves=[];
 const power=()=>S.axe+S.body+(S.bag+S.boot+S.crew)/3;
 const foeLv=()=>Math.floor(1+power()+(S.stage-1)*3);
-const foeHp=()=>(25+S.built*1.5)*(1+.35*S.axe)*(1+.2*(S.stage-1));
-const foeAtk=()=>10*(1+.18*S.body)*(1+.12*(S.stage-1));
+const foeHp=()=>(25+S.built*1.5)*(1+.35*S.axe)*(1+.2*(S.stage-1))*foeMul();
+const foeAtk=()=>10*(1+.18*S.body)*(1+.12*(S.stage-1))*foeMul();
 const foeCoin=()=>Math.round(8*(1+power()*.12)*(1+.2*(S.stage-1)));
 let hp=null, hit=0, spawn=12, sell=0;
 function buy(u){
@@ -342,7 +488,7 @@ function buy(u){
 function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
   sell+=dt;
-  if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;S.coins+=Math.floor(coins(1))+(Math.random()<coins(10)/10%1?1:0);}
+  if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
   if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else hp=Math.min(maxHp(),hp+2*dt);
   // 小屋が建つまではオオカミは出ない
   if(S.built>0||S.stage>1) spawn-=dt;
@@ -353,13 +499,18 @@ function combat(dt){
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
     wolves.push({x:sp.x,y:sp.y,hp:life,max:life,atk:foeAtk()*(big?2:1),v:Math.min(130,(big?60:80)+S.stage*4),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});
   }
+  if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
+    wolves.push({x:(Math.random()<.5?-1:1)*300,y:-300,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
+    say("👑 城門の主が現れた! 倒さないと先へ進めない",6);}
   hit-=dt;
   let foe=null, best=75+(C().range||0);
   for(const w of wolves){ if(w.dead) continue; const d=Math.hypot(P.x-w.x,P.y-w.y); if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
-    hit=.6; foe.hp-=(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+S.soul*.02); foe.flash=.18;
+    hit=.6; const dmg=(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk")); foe.hp-=dmg; foe.flash=.18; pop(foe.x,foe.y,String(Math.round(dmg)));
     const l=best||1; foe.x+=(foe.x-P.x)/l*18; foe.y+=(foe.y-P.y)/l*18;
-    if(foe.hp<=0){foe.dead=.01;const c=coins(foe.coin||foeCoin());S.coins+=c;hp=Math.min(maxHp(),hp+8*R_("leech"));if(foe.boss)S.picks++;S.kills++;say((foe.big?"大オオカミ":"オオカミ")+"を撃退! 🪙+"+c,2);}
+    if(foe.hp<=0){foe.dead=.01;const c=coins(foe.coin||foeCoin());S.coins+=c;hp=Math.min(maxHp(),hp+8*R_("leech"));if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
+      if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
+      else if(foe.big||foe.boss) say((foe.boss?"森の主":"大オオカミ")+"を撃退! 🪙+"+c,2);}
   }
   for(let i=wolves.length-1;i>=0;i--){
     const w=wolves[i];
@@ -368,7 +519,7 @@ function combat(dt){
     const dx=P.x-w.x,dy=P.y-w.y,d=Math.hypot(dx,dy)||1;
     w.moving=d>42;
     if(w.moving){const v=(w.v||80)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y);w.x=r.x;w.y=r.y;}w.bite=Math.max(w.bite,.5);}
-    else{w.bite-=dt;if(w.bite<=0){w.bite=1.4;hp-=(w.atk||foeAtk())*Math.pow(.85,R_("armor"));}}
+    else{w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
@@ -836,7 +987,7 @@ function draw(now,dt){
 
   plot.position.set(at.x,0,at.z);stacked.forEach((m,i)=>m.visible=i<Math.ceil(12*S.paid/need(site_)));
   { const ax=site_.x-P.x, ay=site_.y-P.y, far=Math.hypot(ax,ay);
-    $("guide").hidden=far<230;
+    $("goal").hidden=far<230;
     $("arrow").style.transform="rotate("+Math.atan2(ay,ax)+"rad)";
     $("where").textContent=site_.n+" "+Math.round(far/40)+"m"; }
   plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
@@ -863,12 +1014,27 @@ function draw(now,dt){
   if(Math.random()<dt*14) fly(V(0+Math.random()*.3-.15,.7,1.5+Math.random()*.3-.15),V(Math.random()*1.2-.6,2.6+Math.random()*1.2,1.5+Math.random()*1.2-.6),0xffb347,.9+Math.random()*.6,0.05).m.scale.setScalar(.35);
   perf(dt);
   composer.render(dt);
-  $("toast").textContent=toastT>0?toast:"";
-  const life=Math.max(0,Math.ceil(hp??maxHp()));
-  $("info").innerHTML="❤️ "+life+"/"+maxHp()+"<br>🪙 "+S.coins+"<br>🪵 "+S.carry+"/"+cap()+"<br>ステージ"+S.stage+" "+TH.n+"<br>"+(S.built<PLOTS.length?"建物 "+S.built+"/"+PLOTS.length:S.built<TOTAL?"城壁 "+(S.built-PLOTS.length)+"/"+WALLS.length:"町は安全です")+" ・ きこり "+workers()+"人<br>敵Lv "+foeLv()+" ・ 遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"<br>"+C().n;
-  drawShop();
+  hudUpdate();
 }
 let prevCam=false;
+setTimeout(()=>banner("ステージ "+S.stage,(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":"")),600);
+const hc={};
+const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
+function hudUpdate(){
+  const mh=maxHp(),life=Math.max(0,Math.ceil(hp??mh));
+  $("hpfill").style.width=Math.min(100,life/mh*100)+"%";$("hpbar").classList.toggle("low",life/mh<.3);
+  setT("hptxt",life+" / "+mh);setT("coinv",S.coins);setT("woodv",S.carry+"/"+cap());
+  setT("foechip","⚔ Lv"+Math.max(1,Math.round(foeHp()/25)));
+  setT("relchip","🔮 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0));
+  setT("face",C().icon||"🧑‍🌾");
+  setT("stagename","ステージ "+S.stage+"  "+TH.n+(mod()!=="calm"?"  "+MODS[mod()].icon+MODS[mod()].n:""));
+  $("progfill").style.width=Math.min(100,S.built/TOTAL*100)+"%";
+  setT("progtxt",(S.built<PLOTS.length?"建物 "+S.built+"/"+PLOTS.length:S.built<TOTAL?"城壁 "+(S.built-PLOTS.length)+"/"+WALLS.length:gateLocked()?"👑 城門の主を倒せ":"🚪 城門へ進もう")+" ・ きこり "+workers()+"人");
+  const aff=UP.filter(u=>S.coins>=price(u)).length;
+  $("openbadge").hidden=!aff;setT("openbadge",aff);
+  $("open").classList.toggle("glow",aff>0);
+  $("bagbadge").hidden=!(S.picks>0);setT("bagbadge",S.picks);
+}
 let pr=Math.min(1.75,devicePixelRatio),frames=0,acc=0;
 // 重い端末では自動で画質を下げる
 function perf(dt){acc+=dt;if(++frames<150)return;const avg=acc/frames;frames=0;acc=0;
@@ -876,19 +1042,36 @@ function perf(dt){acc+=dt;if(++frames<150)return;const avg=acc/frames;frames=0;a
 function resize(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?48:38;cam.updateProjectionMatrix();}
 onresize=resize;resize();
 
-const rows=UP.map(u=>{const row=document.createElement("div"),t=document.createElement("span"),btn=document.createElement("button");
-  btn.onclick=()=>buy(u);row.append(t,btn);$("panel").append(row);return {u,t,btn,last:""};});
-function drawShop(){
-  if($("panel").hidden) return;
-  for(const r of rows){const lv=S[r.u.k],key=lv+":"+(S.coins>=price(r.u));
-    if(r.last===key) continue; r.last=key;
-    r.t.innerHTML=r.u.n+" Lv"+lv+"<small>"+r.u.d+"</small>";
-    r.btn.textContent="🪙 "+price(r.u);r.btn.disabled=S.coins<price(r.u);}
+const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷"};
+function openShop(){
+  sheet("⚒️ 強化",(body,redraw)=>{
+    body.append(mk("div","sub","所持コイン 🪙 "+S.coins+"\nコインを使うと強くなる。ただし敵も一緒に強くなる。"));
+    for(const u of UP){const p=price(u);body.append(rowEl(UPIC[u.k],u.n.replace(/^\S+\s/,"")+"  Lv"+S[u.k],u.d,"🪙 "+p,S.coins<p,()=>{buy(u);redraw();}));}
+  });
+}
+function openBag(){
+  sheet("🔮 遺物",(body,redraw)=>{
+    const list=Object.entries(S.relics||{});
+    body.append(mk("div","sub","この冒険の間だけ有効。ステージ "+S.stage+" ・ 最高 "+S.best+" ・ かけら 🧿"+S.soul));
+    if(S.picks>0){const b=mk("button","go","遺物を選ぶ ("+S.picks+")");b.onclick=()=>{closeSheet();openPick();};body.append(b);}
+    if(!list.length) body.append(mk("div","sub","まだ遺物はありません。宝箱・城壁完成・ボス撃破で手に入ります。"));
+    for(const [id,n] of list){const r=RELICS[id];body.append(rowEl(r.icon,r.n+(n>1?" ×"+n:""),r.d,null,0,null,r.r===2?2:r.r));}
+  });
+}
+function openMenu(){
+  sheet("☰ メニュー",(body,redraw)=>{
+    body.append(mk("div","sec","アカウント"));body.append(acctEl);
+    body.append(mk("div","sec","冒険"));
+    body.append(rowEl("🏛️","遺産の間","かけらで永続強化・キャラ解放 (🧿"+S.soul+")","開く",0,()=>openMeta(false)));
+    body.append(rowEl("📈","記録","最高ステージ "+S.best+" ・ 倒した敵 "+S.kills+" ・ 冒険 "+(S.meta.runs||0)+"回"));
+    const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);
+  });
 }
 $("who").onclick=()=>{if(!paused)openChars();};
-$("bag").onclick=()=>{if(paused)return;const list=Object.entries(S.relics||{}).map(([id,n])=>RELICS[id].n+" ×"+n+"("+RELICS[id].d+")");
-  modal("持っている遺物",(list.join(" / ")||"まだありません")+" ・ 記憶のかけら "+S.soul+" ・ 最高ステージ "+S.best,[{n:"閉じる"}]);};
-$("open").onclick=()=>{$("panel").hidden=!$("panel").hidden;};
+$("bag").onclick=()=>{if(!paused)openBag();};
+$("open").onclick=()=>{if(!paused)openShop();};
+$("menu").onclick=()=>{if(!paused)openMenu();};
+$("modal").onclick=e=>{if(e.target.id==="modal"&&$("modal").querySelector(".x"))closeSheet();};
 
 // ---- 保存 ----
 let db=null,user=null,cloudReady=false,saving=false;
@@ -910,8 +1093,8 @@ async function onUser(u){
   const cloud=data&&data.data;
   const other=S.owner&&S.owner!==u.id; // 別アカウントの進行は引き継がない
   if(other) S=fresh();
-  if(cloud&&(other||!S.owner&&cloud.total>=S.total||S.owner===u.id&&cloud.time>S.time)) S={...fresh(),...cloud};
-  S.owner=u.id;hp=null;if(!S.seed) S.seed=Number(WORLD.split(":")[0]);
+  if(cloud&&(other||!S.owner&&cloud.total>=S.total||S.owner===u.id&&cloud.time>S.time)){S={...fresh(),...cloud};if(!cloud.meta)S.meta=fresh().meta;}
+  S.owner=u.id;fixMeta();hp=null;if(!S.seed) S.seed=Number(WORLD.split(":")[0]);
   offline();cloudReady=true;await save();
   if(worldKey()!==WORLD) location.reload();
 }
