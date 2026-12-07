@@ -7,33 +7,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#111c2ee6;--bd:#ffffff26;--tx:#eaf2ff;--gold:#ffcf33;--red:#ff5a5a;--grn:#3fbf7f}
-html,body{margin:0;height:100%;overflow:hidden;background:#dfeaf2;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfeaf2;font-family:"DotGothic16","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none}
+dialog,input{font-family:inherit}
 button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;background:#243447;color:var(--tx);font-size:14px;cursor:pointer}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:2}
 #top{display:flex;gap:8px;width:100%;max-width:460px;align-items:flex-start}
 #card{flex:1;display:flex;align-items:center;color:var(--tx)}
 #me{position:fixed;left:0;top:0;width:76px;margin-left:-38px;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;gap:36px;will-change:transform}
-#wood{background:#111c2ee6;color:#fff;border:1px solid #fff4;border-radius:10px;padding:0 8px;font:800 14px/20px system-ui;white-space:nowrap;transition:opacity .2s}
+#wood{background:#111c2ee6;color:#fff;border:1px solid #fff4;border-radius:10px;padding:0 8px;font:800 14px/20px "DotGothic16",system-ui;white-space:nowrap;transition:opacity .2s}
 #wood.full{background:#c0392b}
 #wood.none{opacity:0}
 #hpbar{position:relative;width:76px;height:14px;border-radius:7px;background:#000a;overflow:hidden;border:1.5px solid #fffb}
 #hpfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#7dff9a,#2fbf5a);transition:width .15s}
 #hpbar.mid #hpfill{background:linear-gradient(#ffe27a,#f0a020)}
 #hpbar.low #hpfill{background:linear-gradient(#ff9a9a,#e03b3b);animation:blink .45s infinite alternate}
-#hptxt{position:absolute;inset:0;text-align:center;font:800 11px/14px system-ui;color:#fff;text-shadow:0 1px 2px #000}
-.chip{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:3px 12px;font:800 17px/22px system-ui;white-space:nowrap;color:var(--tx)}
+#hptxt{position:absolute;inset:0;text-align:center;font:800 11px/14px "DotGothic16",system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.chip{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:3px 12px;font:800 17px/22px "DotGothic16",system-ui;white-space:nowrap;color:var(--tx)}
 #menu{pointer-events:auto;width:44px;height:44px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:20px;padding:0}
 #stage{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:4px 14px 5px;min-width:200px;max-width:330px;text-align:center;color:var(--tx);backdrop-filter:blur(6px)}
-#stagename{font:800 14px system-ui}
+#stagename{font:800 14px "DotGothic16",system-ui}
 #prog{height:7px;border-radius:4px;background:#0008;margin:3px 0 2px;overflow:hidden;border:1px solid #fff2}
 #progfill{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf33,#ff9f1c);transition:width .3s}
-#progtxt{font:700 13px system-ui}
-#goal{background:#111c2ed0;color:#fff;border-radius:14px;padding:4px 12px;font:800 14px system-ui;border:1px solid var(--bd)}
+#progtxt{font:700 13px "DotGothic16",system-ui}
+#goal{background:#111c2ed0;color:#fff;border-radius:14px;padding:4px 12px;font:800 14px "DotGothic16",system-ui;border:1px solid var(--bd)}
 #goal[hidden]{display:none}
 #arrow{display:inline-block;color:var(--gold);margin-right:4px}
-#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 14px;z-index:7}
-.t{background:#111c2edd;color:#fff;border-radius:12px;padding:6px 12px;font:700 15px/1.35 system-ui;border:1px solid #fff3;max-width:92vw;text-align:center;animation:tin .25s ease-out,tout .4s ease-in forwards;animation-delay:0s,var(--d,2.6s)}
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 14px;z-index:5}
+.t{background:#111c2edd;color:#fff;border-radius:12px;padding:6px 12px;font:700 15px/1.35 "DotGothic16",system-ui;border:1px solid #fff3;max-width:92vw;text-align:center;animation:tin .25s ease-out,tout .4s ease-in forwards;animation-delay:0s,var(--d,2.6s)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px) scale(.95)}}
 @keyframes tout{to{opacity:0;transform:translateY(-6px)}}
 @keyframes blink{to{filter:brightness(1.4)}}
@@ -41,33 +42,33 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}}
 #dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;gap:10px;z-index:2}
-#dock button{position:relative;width:64px;height:64px;border-radius:18px;background:linear-gradient(#3a5885,#1b2b45);border:2px solid #86a6d6;box-shadow:0 4px 0 #0c1626,0 8px 14px #0006;font:800 12px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+#dock button{position:relative;width:64px;height:64px;border-radius:18px;background:linear-gradient(#3a5885,#1b2b45);border:2px solid #86a6d6;box-shadow:0 4px 0 #0c1626,0 8px 14px #0006;font:800 12px "DotGothic16",system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
 #dock .ic{font-size:25px;line-height:1}
 #dock button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1626}
 #dock button.glow{border-color:var(--gold);animation:pulse 1.2s infinite}
-#dock em{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--red);font:800 12px/22px system-ui;font-style:normal;text-align:center;padding:0 5px;border:2px solid #fff;box-sizing:border-box}
+#dock em{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--red);font:800 12px/22px "DotGothic16",system-ui;font-style:normal;text-align:center;padding:0 5px;border:2px solid #fff;box-sizing:border-box}
 #dock em.blue{background:#4a7bd0}
 #dock em[hidden]{display:none}
-#hint{position:fixed;left:0;right:0;bottom:92px;text-align:center;pointer-events:none;color:#17263a;text-shadow:0 1px 3px #fff;font:700 13px system-ui;transition:opacity .6s}
+#hint{position:fixed;left:0;right:0;bottom:92px;text-align:center;pointer-events:none;color:#17263a;text-shadow:0 1px 3px #fff;font:700 13px "DotGothic16",system-ui;transition:opacity .6s}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:3px solid #fff9;background:#ffffff26;pointer-events:none;z-index:1}
 #stick[hidden]{display:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffe;box-shadow:0 2px 8px #0006}
 #banner{position:fixed;left:0;right:0;top:32%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 14px #000b;opacity:0;z-index:4}
-#banner b{display:block;font:900 36px system-ui;letter-spacing:3px}
-#banner span{font:700 15px system-ui}
+#banner b{display:block;font:900 36px "DotGothic16",system-ui;letter-spacing:3px}
+#banner span{font:700 15px "DotGothic16",system-ui}
 #banner.show{animation:ban 3.4s ease-out}
 @keyframes ban{0%{opacity:0;transform:scale(1.35)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 #pops{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.pop{position:absolute;font:900 18px system-ui;text-shadow:0 2px 3px #000,0 0 6px #0008;transform:translate(-50%,-50%);animation:up .9s ease-out forwards;white-space:nowrap}
+.pop{position:absolute;font:900 18px "DotGothic16",system-ui;text-shadow:0 2px 3px #000,0 0 6px #0008;transform:translate(-50%,-50%);animation:up .9s ease-out forwards;white-space:nowrap}
 @keyframes up{to{opacity:0;transform:translate(-50%,-190%)}}
 #modal{position:fixed;inset:0;background:#070d18bb;display:flex;align-items:center;justify-content:center;padding:14px;z-index:6;animation:fade .15s}
 #modal[hidden]{display:none}
 .card{background:linear-gradient(#1f3254,#121e33);border:2px solid #6788ba;border-radius:22px;width:100%;max-width:410px;max-height:88vh;display:flex;flex-direction:column;color:var(--tx);box-shadow:0 14px 44px #000b;animation:pop .2s}
-.hd{padding:14px 52px 10px 18px;font:900 19px system-ui;position:relative;border-bottom:1px solid #fff2}
+.hd{padding:14px 52px 10px 18px;font:900 19px "DotGothic16",system-ui;position:relative;border-bottom:1px solid #fff2}
 .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:#ffffff26;font-size:16px;padding:0}
 .bd{padding:12px;overflow:auto}
 .sub{font-size:13px;opacity:.9;margin:0 4px 10px;white-space:pre-line;line-height:1.55}
-.sec{font:800 13px system-ui;opacity:.85;margin:12px 4px 7px;color:var(--gold)}
+.sec{font:800 13px "DotGothic16",system-ui;opacity:.85;margin:12px 4px 7px;color:var(--gold)}
 .opt{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:#ffffff14;border:1px solid #fff3;border-left:5px solid #8aa4c4;border-radius:14px;padding:10px 12px;margin:0 0 9px;font-size:15px;color:var(--tx)}
 button.opt:active{background:#ffffff26}
 .opt .ic{font-size:28px;flex:none}
@@ -79,7 +80,7 @@ button.opt:active{background:#ffffff26}
 .opt.t2{border-left-color:var(--red);background:#ff5a5a1c}
 .opt .price{flex:none;background:var(--grn);border-radius:12px;padding:9px 12px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #1c6b45}
 .opt .price.no{background:#56637a;box-shadow:0 3px 0 #38445a}
-.go{display:block;width:100%;padding:15px;border-radius:16px;background:linear-gradient(#ffbe55,#e0781c);font:900 18px system-ui;margin-top:8px;box-shadow:0 4px 0 #8a4a10;color:#fff}
+.go{display:block;width:100%;padding:15px;border-radius:16px;background:linear-gradient(#ffbe55,#e0781c);font:900 18px "DotGothic16",system-ui;margin-top:8px;box-shadow:0 4px 0 #8a4a10;color:#fff}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a4a10}
 .ghost{display:block;width:100%;padding:12px;border-radius:14px;background:#ffffff1c;margin-top:8px;font-weight:700}
 #acct button{display:block;width:100%;margin-bottom:8px;padding:13px;border-radius:14px;background:#2b4a73;font-weight:700}
@@ -127,7 +128,7 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 #over .mcbtns{margin-top:4px}
 /* ---- PC表示 ---- */
 .kb{display:none}
-[data-dev=pc] .kb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#0006;border:1px solid #fff5;font:800 12px/18px system-ui}
+[data-dev=pc] .kb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#0006;border:1px solid #fff5;font:800 12px/18px "DotGothic16",system-ui}
 [data-dev=pc] #top{max-width:1180px;padding:0 8px}
 [data-dev=pc] #hud{padding-top:12px}
 [data-dev=pc] #stage{position:fixed;left:50%;top:12px;transform:translateX(-50%);min-width:300px}
@@ -209,7 +210,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const $ = id => document.getElementById(id);
 const cv = $("c");
 const KEY = "yukimachi-v1";
-const fresh = () => ({stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
+const fresh = () => ({stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,haul:0,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
 let S = fresh();
 try { const v=JSON.parse(localStorage.getItem(KEY)); if(v) S={...fresh(),...v}; } catch(e){}
 // 永続データ(遺産・解放キャラ)の整え。既存のセーブは全キャラ解放済みにする
@@ -258,6 +259,7 @@ const WALLS=[];
   for(const c of [-600,-200,200,600]) mk(-WL,c,false,-Math.PI/2);
 }
 const TOTAL=PLOTS.length+WALLS.length;
+const ROCKS=[]; // 岩(当たり判定)
 S.built=Math.min(S.built,TOTAL);
 const site=i=>PLOTS[i]||WALLS[i-PLOTS.length]||GATE;
 // 完成した城壁は通り抜けられない(主人公もオオカミも。切れ目からは通れる)
@@ -273,6 +275,15 @@ function wallBlock(o,x,y){
   return {x,y};
 }
 // 城壁を築き始めたら、オオカミは外側から現れる
+// 岩・完成した建物・市場には入れない(主人公・オオカミ共通)
+function obstacleBlock(x,y,rad){
+  const push=(ox,oy,r)=>{const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy),m=r+rad;if(d<m){const k=d>.001?m/d:0;if(k){x=ox+dx*k;y=oy+dy*k;}else x=ox+m;}};
+  for(const o of ROCKS) push(o.x,o.y,o.r);
+  for(let i=0,n=Math.min(S.built,PLOTS.length);i<n;i++) push(PLOTS[i].x,PLOTS[i].y,HOUSE_R);
+  push(SHOP.x,SHOP.y,34);
+  return {x,y};
+}
+const HOUSE_R=50;
 function outsideSpawn(x,y){
   if(S.built>PLOTS.length&&Math.abs(x)<WL&&Math.abs(y)<WL){ if(Math.abs(x)>Math.abs(y)) x=(x<0?-1:1)*(MAP-8); else y=(y<0?-1:1)*(MAP-8); }
   return {x,y};
@@ -517,7 +528,13 @@ onkeydown=e=>{const k=kn(e);keys[k]=true;if(e.repeat||e.ctrlKey||e.metaKey||e.al
   if(paused)return;
   if(k==="e")openShop();else if(k==="r")openBag();else if(k==="c")openChars();};
 
-let chop=0, give=0, take=0, work=0;
+let chop=0, give=0, take=0, work=0, haulT=0;
+function payCheck(b){
+    if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
+    if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 町が城壁に囲まれた! オオカミは外から入れない。遺物を手に入れた",6);}
+    else if(S.built===PLOTS.length) say("🧱 次は町の外周に城壁を築こう(オオカミは外側から来る)",6);
+    save();}
+}
 const near=(o,r)=>Math.hypot(P.x-o.x,P.y-o.y)<r;
 function update(dt){
   if(titleOn){paused=true;return;}
@@ -531,7 +548,7 @@ function update(dt){
   {const ox=P.x,oy=P.y;
    P.x=Math.max(-MAP,Math.min(MAP,P.x+dx*speed()*dt));
    P.y=Math.max(-MAP,Math.min(MAP,P.y+dy*speed()*dt));
-   const r=wallBlock({x:ox,y:oy},P.x,P.y);P.x=r.x;P.y=r.y;}
+   const r=wallBlock({x:ox,y:oy},P.x,P.y);P.x=r.x;P.y=r.y;const q=obstacleBlock(P.x,P.y,10);P.x=q.x;P.y=q.y;}
 
   chop+=dt;
   trees.forEach(t=>t.wait=Math.max(0,t.wait-dt));
@@ -546,11 +563,14 @@ function update(dt){
   if(b.done){if(near(b,45)&&gateCool<=0){gateCool=2.5;if(gateLocked())say("🔒 城門の主を倒せ!",2);else openRoute();}}
   else if(near(b,50)&&S.carry>0&&give>.08){
     give=0;S.carry--;S.paid++;S.total++;
-    if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
-    if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 町が城壁に囲まれた! オオカミは外から入れない。遺物を手に入れた",6);}
-    else if(S.built===PLOTS.length) say("🧱 次は町の外周に城壁を築こう(オオカミは外側から来る)",6);
-    save();}
+    payCheck(b);
   }
+  // 運び手: 住民が置き場の木を現場へ
+  if(!b.done&&S.haul>0&&S.pile>0&&workers()>0){haulT+=dt*Math.min(workers(),2+S.haul*2)*(.2+.1*S.haul);
+    while(haulT>=1&&S.pile>0&&!site(S.built).done){haulT-=1;S.pile--;S.paid++;S.total++;const bb=site(S.built);
+      {const f=folk.length?folk[Math.floor(Math.random()*folk.length)].o.position:V(U(PILE.x),1,U(PILE.y));fly(f.clone?f.clone():V(U(PILE.x),1,U(PILE.y)),V(U(bb.x),.8,U(bb.y)),0xa96d37,.55,2.2);}
+      payCheck(bb);}}
+  else haulT=0;
   work+=dt*workers()*rate();
   const n=Math.floor(work); S.pile+=n; work-=n;
   combat(dt);
@@ -563,7 +583,8 @@ const UP=[
   {k:"bag",n:"🎒 背負子",d:"持てる木 +5",base:15},
   {k:"boot",n:"🥾 長靴",d:"移動が速くなる",base:20},
   {k:"body",n:"🧥 防寒着",d:"体力 +25",base:25},
-  {k:"crew",n:"👷 きこり訓練",d:"集める速さ +20%",base:40}
+  {k:"crew",n:"👷 きこり訓練",d:"集める速さ +20%",base:40},
+  {k:"haul",n:"🛷 運び手",d:"住民が置き場の木を建築現場へ運んでくれる",base:35}
 ];
 const price=u=>Math.round(u.base*Math.pow(1.35,S[u.k]));
 const maxHp=()=>Math.round((100+S.body*25+(C().hp||0)+R_("heart")*40+(S.hpBonus||0)+perkLv("hp")*10)*Math.pow(.75,R_("blood")));
@@ -612,7 +633,7 @@ function combat(dt){
     if(w.dead){w.dead+=dt;if(w.dead>.7)wolves.splice(i,1);continue;}
     const dx=P.x-w.x,dy=P.y-w.y,d=Math.hypot(dx,dy)||1;
     w.moving=d>42;
-    if(w.moving){const v=(w.v||80)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y);w.x=r.x;w.y=r.y;}w.bite=Math.max(w.bite,.5);}
+    if(w.moving){const v=(w.v||80)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;}w.bite=Math.max(w.bite,.5);}
     else{w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
@@ -689,7 +710,7 @@ for(let i=0;i<260;i++){const x=(Math.random()-.5)*44,z=(Math.random()-.5)*44;con
     const s=.5+Math.random()*1.1,r=new THREE.Mesh(rockG,rm),t=new THREE.Mesh(rockG,cap);
     r.position.set(x,.15*s,z);r.scale.set(s*1.2,s*.8,s);r.rotation.set(Math.random(),Math.random()*6,Math.random()*.4);
     t.position.set(x,.15*s+.14*s,z);t.scale.set(s*.95,s*.45,s*.8);t.rotation.copy(r.rotation);
-    r.castShadow=t.castShadow=true;r.receiveShadow=true;scene.add(r,t);}
+    r.castShadow=t.castShadow=true;r.receiveShadow=true;scene.add(r,t);ROCKS.push({x:gx,y:gz,r:s*25});}
 }
 
 const foliageMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.88,envMapIntensity:.5});
@@ -1001,11 +1022,13 @@ const houses=[], pops=[];
 const plot=group(0,0), pad=mesh(new THREE.PlaneGeometry(2.3,2.3),0xe0a85c,0,.02,0,plot);pad.rotation.x=-Math.PI/2;pad.castShadow=false;
 for(const x of [-1.15,1.15]) for(const z of [-1.15,1.15]) box(.14,.7,.14,0xc47a2c,x,.35,z,plot);
 const stacked=logs(12);stacked.forEach((m,i)=>{plot.add(m);m.position.set(((i%3)-1)*.68,.12+Math.floor(i/3)*.18,0);});
+const LBL=[];
 function label(){const c=document.createElement("canvas");c.width=512;c.height=192;const x=c.getContext("2d"),tex=new THREE.CanvasTexture(c);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));s.scale.set(3.2,1.2,1);s.renderOrder=9;scene.add(s);let last;
-  return {s,set(a,b){if(last===a+b)return;last=a+b;x.clearRect(0,0,512,192);x.fillStyle="#17263aee";x.beginPath();x.roundRect(40,8,432,176,36);x.fill();
-    x.fillStyle="#fff";x.textAlign="center";x.font="bold 54px system-ui";x.fillText(a,256,76);x.fillStyle="#ffd27a";x.font="bold 70px system-ui";x.fillText(b,256,156);tex.needsUpdate=true;}};}
-const plotTag=label(), pileTag=label();pileTag.s.scale.set(2.2,.82,1);pileTag.s.position.set(U(PILE.x),2.2,U(PILE.y));
+  const o={s,reset(){last=null;},set(a,b){if(last===a+b)return;last=a+b;x.clearRect(0,0,512,192);x.fillStyle="#17263aee";x.beginPath();x.roundRect(40,8,432,176,36);x.fill();
+    x.fillStyle="#fff";x.textAlign="center";x.font='bold 54px "DotGothic16",system-ui';x.fillText(a,256,76);x.fillStyle="#ffd27a";x.font='bold 70px "DotGothic16",system-ui';x.fillText(b,256,156);tex.needsUpdate=true;}};LBL.push(o);return o;}
+const plotTag=label(), pileTag=label();
+try{document.fonts.load('bold 54px "DotGothic16"').then(()=>LBL.forEach(l=>l.reset()));}catch(_){}pileTag.s.scale.set(2.2,.82,1);pileTag.s.position.set(U(PILE.x),2.2,U(PILE.y));
 
 const fire=group(0,1.5);for(let i=0;i<4;i++) cyl(.09,.09,.9,0x6b4226,0,.1,0,fire).rotation.set(Math.PI/2,i*.8,0);
 const flames=[[.3,.8,0xff7a1f],[.18,.55,0xffd24a]].map(([r,h,c])=>{const f=cone(r,h,c,0,.45,0,fire);f.material=new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(3.2)});f.castShadow=false;return f;});
@@ -1138,7 +1161,7 @@ function perf(dt){acc+=dt;if(++frames<150)return;const avg=acc/frames;frames=0;a
 function resize(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?44:36;cam.updateProjectionMatrix();}
 onresize=resize;resize();
 
-const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷"};
+const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷",haul:"🛷"};
 function openShop(){
   sheet("⚒️ 強化",(body,redraw)=>{
     body.append(mk("div","sub","所持コイン 🪙 "+S.coins+"\nコインを使うと強くなる。ただし敵も一緒に強くなる。"));
