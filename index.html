@@ -12,40 +12,41 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:2}
 #top{display:flex;gap:8px;width:100%;max-width:460px;align-items:flex-start}
 #card{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:6px 10px 6px 6px;backdrop-filter:blur(6px);color:var(--tx)}
-#face{width:48px;height:48px;border-radius:50%;background:radial-gradient(#ffe7b0,#e2a24c);border:2px solid #fff7;display:flex;align-items:center;justify-content:center;font-size:27px;flex:none}
+#face{width:38px;height:38px;border-radius:50%;background:radial-gradient(#ffe7b0,#e2a24c);border:2px solid #fff7;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 #bars{flex:1;min-width:0}
-#hpbar{position:relative;height:20px;border-radius:10px;background:#0008;overflow:hidden;border:1px solid #fff3}
+#hpbar{position:relative;height:22px;border-radius:10px;background:#0008;overflow:hidden;border:1px solid #fff3}
 #hpfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff9a9a,#e03b3b);transition:width .15s}
 #hpbar.low #hpfill{background:linear-gradient(#ffc27a,#ff3b3b);animation:blink .45s infinite alternate}
-#hptxt{position:absolute;inset:0;text-align:center;font:800 12px/20px system-ui;text-shadow:0 1px 2px #000}
-#chips{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
-.chip{background:#0006;border-radius:10px;padding:2px 8px;font:700 12px/18px system-ui;white-space:nowrap}
-#menu{pointer-events:auto;width:46px;height:46px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:20px;padding:0}
-#stage{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:5px 14px 6px;min-width:210px;max-width:330px;text-align:center;color:var(--tx);backdrop-filter:blur(6px)}
-#stagename{font:800 13px system-ui}
-#prog{height:8px;border-radius:4px;background:#0008;margin:4px 0 2px;overflow:hidden;border:1px solid #fff2}
+#hptxt{position:absolute;inset:0;text-align:center;font:800 14px/22px system-ui;text-shadow:0 1px 2px #000}
+#chips{display:flex;gap:6px;margin-top:4px}
+#foechip,#relchip{display:none}
+.chip{background:#0006;border-radius:10px;padding:1px 9px;font:800 15px/20px system-ui;white-space:nowrap}
+#menu{pointer-events:auto;width:44px;height:44px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:20px;padding:0}
+#stage{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:4px 14px 5px;min-width:200px;max-width:330px;text-align:center;color:var(--tx);backdrop-filter:blur(6px)}
+#stagename{font:800 14px system-ui}
+#prog{height:7px;border-radius:4px;background:#0008;margin:3px 0 2px;overflow:hidden;border:1px solid #fff2}
 #progfill{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf33,#ff9f1c);transition:width .3s}
-#progtxt{font:700 11px system-ui;opacity:.9}
-#goal{background:#111c2ed0;color:#fff;border-radius:14px;padding:5px 12px;font:700 13px system-ui;border:1px solid var(--bd)}
+#progtxt{font:700 13px system-ui}
+#goal{background:#111c2ed0;color:#fff;border-radius:14px;padding:4px 12px;font:800 14px system-ui;border:1px solid var(--bd)}
 #goal[hidden]{display:none}
 #arrow{display:inline-block;color:var(--gold);margin-right:4px}
-#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 190px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 14px;z-index:7}
-.t{background:#111c2edd;color:#fff;border-radius:12px;padding:7px 14px;font:700 14px/1.35 system-ui;border:1px solid #fff3;max-width:92vw;text-align:center;animation:tin .25s ease-out,tout .4s ease-in forwards;animation-delay:0s,var(--d,2.6s)}
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 14px;z-index:7}
+.t{background:#111c2edd;color:#fff;border-radius:12px;padding:6px 12px;font:700 15px/1.35 system-ui;border:1px solid #fff3;max-width:92vw;text-align:center;animation:tin .25s ease-out,tout .4s ease-in forwards;animation-delay:0s,var(--d,2.6s)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px) scale(.95)}}
 @keyframes tout{to{opacity:0;transform:translateY(-6px)}}
 @keyframes blink{to{filter:brightness(1.4)}}
 @keyframes pulse{50%{box-shadow:0 4px 0 #0c1626,0 0 18px #ffcf33aa}}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}}
-#dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;justify-content:center;gap:12px;z-index:2}
-#dock button{position:relative;width:78px;height:78px;border-radius:22px;background:linear-gradient(#3a5885,#1b2b45);border:2px solid #86a6d6;box-shadow:0 4px 0 #0c1626,0 8px 14px #0006;font:800 12px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
-#dock .ic{font-size:29px;line-height:1}
+#dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;gap:10px;z-index:2}
+#dock button{position:relative;width:64px;height:64px;border-radius:18px;background:linear-gradient(#3a5885,#1b2b45);border:2px solid #86a6d6;box-shadow:0 4px 0 #0c1626,0 8px 14px #0006;font:800 12px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+#dock .ic{font-size:25px;line-height:1}
 #dock button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1626}
 #dock button.glow{border-color:var(--gold);animation:pulse 1.2s infinite}
 #dock em{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--red);font:800 12px/22px system-ui;font-style:normal;text-align:center;padding:0 5px;border:2px solid #fff;box-sizing:border-box}
 #dock em.blue{background:#4a7bd0}
 #dock em[hidden]{display:none}
-#hint{position:fixed;left:0;right:0;bottom:112px;text-align:center;pointer-events:none;color:#17263a;text-shadow:0 1px 3px #fff;font:700 13px system-ui;transition:opacity .6s}
+#hint{position:fixed;left:0;right:0;bottom:92px;text-align:center;pointer-events:none;color:#17263a;text-shadow:0 1px 3px #fff;font:700 13px system-ui;transition:opacity .6s}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:3px solid #fff9;background:#ffffff26;pointer-events:none;z-index:1}
 #stick[hidden]{display:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffe;box-shadow:0 2px 8px #0006}
@@ -782,12 +783,12 @@ function wolfModel(big){const o=group(0,0),body=group(0,0,o),c=big?0x4b4e63:0x8d
   const bar=group(0,0,o);bar.position.y=1.5;
   const flat=(col,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.11),new THREE.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=z;bar.add(m);return m;};
   flat(0x222233,7);const fill=flat(0xff4d4d,8);
-  o.scale.setScalar(big?1.85:1.3);
+  o.scale.setScalar(big?1.1:.75);
   return {o,body,head,legs,tail,bar,fill,big,phase:0};}
 const wolfViews=new Map();
 function drawWolves(dt){
   for(const w of wolves){
-    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?2.9:w.big?1.85:1.3;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
+    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?1.9:w.big?1.1:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
     if(!w.dead) face(v.o,P.x-w.x,P.y-w.y,dt);
     v.legs.forEach((l,i)=>l.rotation.x=w.moving?Math.sin(v.phase+(i===1||i===2?Math.PI:0))*.7:0);
@@ -845,7 +846,7 @@ function animate(c,dt,moving,chopping,u=null,carry=false,run=0){
 }
 function face(o,dx,dz,dt){let d=Math.atan2(dx,dz)-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*14);}
 const hero=person(C().coat,C().hat,C().hair,C().style);
-hero.o.scale.setScalar(1.4);heroRef=hero;
+hero.o.scale.setScalar(.82);heroRef=hero;
 box(.06,.6,.06,0x7a4e2d,0,-.55,.12,hero.arms[1]).rotation.x=Math.PI/2.3;box(.08,.22,.3,0x9aa6b2,0,-.58,.4,hero.arms[1]);
 
 const logGeo=new THREE.CylinderGeometry(.09,.09,.62,7);logGeo.rotateZ(Math.PI/2);
@@ -976,7 +977,7 @@ function draw(now,dt){
   hitT=Math.max(0,hitT-dt);
   trees.forEach((t,i)=>{const v=treeViews[i];v.top.visible=v.o.children[1].visible=!t.wait;v.stump.visible=!!t.wait;v.top.rotation.z=i===target&&hitT?Math.sin(hitT*50)*.12:Math.sin(T+i)*.015;});
 
-  back.forEach((m,i)=>{m.visible=i<S.carry;const a=hero.o.rotation.y;m.position.set(px-Math.sin(a)*(.42+(moving?i*.006:0)),.75+i*.17+hero.body.position.y,pz-Math.cos(a)*(.42+(moving?i*.006:0)));m.rotation.y=a;});
+  back.forEach((m,i)=>{m.visible=i<S.carry;const a=hero.o.rotation.y;m.position.set(px-Math.sin(a)*(.42+(moving?i*.006:0))*.586,(.75+i*.17)*.586+hero.body.position.y,pz-Math.cos(a)*(.42+(moving?i*.006:0))*.586);m.scale.setScalar(.6);m.rotation.y=a;});
   heap.forEach((m,i)=>m.visible=i<S.pile);
   pileTag.set("置き場",String(S.pile));
 
@@ -993,7 +994,7 @@ function draw(now,dt){
   plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
 
   const n=Math.min(workers(),12);
-  while(folk.length<n){const i=folk.length,c=person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4);c.step=i*1.7;c.o.scale.setScalar(1.22);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.visible=false;folk.push(c);}
+  while(folk.length<n){const i=folk.length,c=person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4);c.step=i*1.7;c.o.scale.setScalar(.72);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.visible=false;folk.push(c);}
   folk.forEach((c,i)=>{c.o.visible=i<n;if(i>=n)return;c.step=(c.step+dt*.8)%10;
     const tr=trees[i%trees.length],a=V(U(PILE.x)+(i%4-1.5)*.5,0,U(PILE.y)+.8),b=V(U(tr.x),0,U(tr.y)).lerp(a,.12);
     const s=c.step,walk=s<4||(s>=6),to=s<6?b:a,from=s<6?a:b,k=s<4?s/4:s<6?1:(s-6)/4;
@@ -1005,7 +1006,7 @@ function draw(now,dt){
   for(let i=0;i<900;i+=3){fp[i]+=Math.sin(T+i)*dt*.2;fp[i+1]-=dt*.9;if(fp[i+1]<0)fp[i+1]=12;}
   flakes.attributes.position.needsUpdate=true;snow.position.set(px,0,pz);
 
-  cam.position.lerp(V(px,16.8,pz+8.9),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.5,cam.position.z-8.9);
+  cam.position.lerp(V(px,27,pz+7.5),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4);
   sun.position.set(px-8,14,pz+6);sun.target.position.set(px,0,pz);
   printT+=dt;
   if(moving&&printT>.2){printT=0;printSide=-printSide;const p=prints[printI++%prints.length],a=hero.o.rotation.y;
@@ -1039,7 +1040,7 @@ let pr=Math.min(1.75,devicePixelRatio),frames=0,acc=0;
 // 重い端末では自動で画質を下げる
 function perf(dt){acc+=dt;if(++frames<150)return;const avg=acc/frames;frames=0;acc=0;
   if(avg>.034&&fxLevel>0){fxLevel--;if(fxLevel===1){bloom.enabled=false;}else{pr=1;resize();}}}
-function resize(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?48:38;cam.updateProjectionMatrix();}
+function resize(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?44:36;cam.updateProjectionMatrix();}
 onresize=resize;resize();
 
 const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷"};
