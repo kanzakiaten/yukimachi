@@ -802,7 +802,7 @@ const THEMES=[
   {n:"月夜の凍土",sky:0x34446b,ground:0xa5b5d8,shade:0x5c6c9c,leaf:0x1f4358,cap:0xc9d8ff,fall:0xdfe8ff,sun:0x9db8ff,si:1.5,hs:0x6e82c0,hg:0x303a5c,hi:.65,ex:1.15,bl:.75}
 ];
 const TH=THEMES[S.stage===1?0:Math.floor(rand()*THEMES.length)];
-const scene=new THREE.Scene(); scene.background=new THREE.Color(TH.sky); scene.fog=new THREE.Fog(TH.sky,26,58);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(TH.sky); scene.fog=new THREE.Fog(TH.sky,45,90);
 R.toneMappingExposure=TH.ex;
 const cam=new THREE.PerspectiveCamera(38,1,.1,200);
 scene.add(new THREE.HemisphereLight(TH.hs,TH.hg,TH.hi));
@@ -1255,7 +1255,7 @@ function draw(now,dt){
   T+=dt;
   drawWolves(dt);
   chestView.visible=!!chest;if(chest){chestView.position.set(U(chest.x),Math.abs(Math.sin(T*5))*.2,U(chest.y));}
-  scene.fog.near=blizzard>0?12:28;scene.fog.far=blizzard>0?27:55;
+  {const cd=isPC()?27:29;scene.fog.near=blizzard>0?cd+6:cd+16;scene.fog.far=blizzard>0?cd+34:cd+60;} // カメラ距離を基準にする(吹雪でも足元は見える)
   if(blizzard>0) for(let i=0;i<900;i+=3){fp[i]+=dt*9;if(fp[i]>14)fp[i]-=28;}
   const px=U(P.x),pz=U(P.y),dx=P.x-prevP.x,dy=P.y-prevP.y,moving=Math.hypot(dx,dy)>.2;prevP={x:P.x,y:P.y};
   const target=trees.findIndex(t=>!t.wait&&near(t,45)), chopping=!moving&&target>=0&&S.carry<cap();
