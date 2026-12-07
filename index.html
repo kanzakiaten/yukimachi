@@ -118,9 +118,37 @@ const PLOTS=[];
     Object.assign(p,TYPES[type],{type,cost:Math.round(10*Math.pow(1.15,i)*(1+.35*(S.stage-1)))});
   });
 }
-S.built=Math.min(S.built,PLOTS.length);
 const GATE={x:0,y:180,n:"次の土地へ",cost:1,done:true};
-const site=i=>PLOTS[i]||GATE;
+const WL=800, WH=205; // 城壁の位置(中心からの距離)と、1区画の半分の長さ
+const WALLS=[];
+{
+  const mk=(x,y,hor,rot)=>{const k=WALLS.length;WALLS.push({x,y,hor,rot,wall:true,tower:k%2===0,n:"城壁"+(k+1),e:"🧱",d:"町の外周を囲う",w:0,type:-1,
+    cost:Math.round(20*Math.pow(1.06,k)*(1+.35*(S.stage-1)))});};
+  for(const c of [-600,-200,200,600]) mk(c,WL,true,0);
+  for(const c of [600,200,-200,-600]) mk(WL,c,false,Math.PI/2);
+  for(const c of [600,200,-200,-600]) mk(c,-WL,true,Math.PI);
+  for(const c of [-600,-200,200,600]) mk(-WL,c,false,-Math.PI/2);
+}
+const TOTAL=PLOTS.length+WALLS.length;
+S.built=Math.min(S.built,TOTAL);
+const site=i=>PLOTS[i]||WALLS[i-PLOTS.length]||GATE;
+// 完成した城壁は通り抜けられない(主人公もオオカミも。切れ目からは通れる)
+function wallBlock(o,x,y){
+  const n=Math.min(WALLS.length,Math.max(0,S.built-PLOTS.length));
+  for(let i=0;i<n;i++){const w=WALLS[i],a=w.hor?o.y:o.x,b=w.hor?y:x,al=w.hor?x:y,ac=w.hor?w.x:w.y,line=w.hor?w.y:w.x;
+    if(Math.abs(al-ac)>WH) continue;
+    const ds=a-line;let nb;
+    if(Math.abs(ds)<10) nb=line+(line>0?-12:12);
+    else if(ds*(b-line)<=0||Math.abs(b-line)<12) nb=line+Math.sign(ds)*12;
+    else continue;
+    if(w.hor) y=nb; else x=nb;}
+  return {x,y};
+}
+// 城壁を築き始めたら、オオカミは外側から現れる
+function outsideSpawn(x,y){
+  if(S.built>PLOTS.length&&Math.abs(x)<WL&&Math.abs(y)<WL){ if(Math.abs(x)>Math.abs(y)) x=(x<0?-1:1)*(MAP-8); else y=(y<0?-1:1)*(MAP-8); }
+  return {x,y};
+}
 const count=t=>PLOTS.slice(0,S.built).filter(p=>p.type===t).length;
 const workers = () => PLOTS.slice(0,S.built).reduce((n,p)=>n+p.w,0);
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10);
@@ -238,7 +266,7 @@ const SHOP={x:230,y:35}, FIRE={x:0,y:60};
 function grove(cx,cy,n){
   for(let k=0,made=0;k<n*6&&made<n;k++){
     const t={x:cx+(rand()-.5)*230,y:cy+(rand()-.5)*230,wait:0};
-    if(Math.abs(t.x)<MAP-30&&Math.abs(t.y)<MAP-30&&Math.hypot(t.x,t.y)>210&&dist(t,SHOP)>110&&PLOTS.every(p=>dist(t,p)>95)&&trees.every(q=>dist(t,q)>55)){trees.push(t);made++;}
+    if(Math.abs(t.x)<MAP-110&&Math.abs(t.y)<MAP-110&&Math.hypot(t.x,t.y)>210&&dist(t,SHOP)>110&&PLOTS.every(p=>dist(t,p)>95)&&trees.every(q=>dist(t,q)>55)){trees.push(t);made++;}
   }
 }
 grove(-300,-120,10); grove(100,-330,10);
@@ -260,8 +288,10 @@ function update(dt){
   let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(joy){dx=joy.dx/40;dy=joy.dy/40;}
   const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;}
-  P.x=Math.max(-MAP,Math.min(MAP,P.x+dx*speed()*dt));
-  P.y=Math.max(-MAP,Math.min(MAP,P.y+dy*speed()*dt));
+  {const ox=P.x,oy=P.y;
+   P.x=Math.max(-MAP,Math.min(MAP,P.x+dx*speed()*dt));
+   P.y=Math.max(-MAP,Math.min(MAP,P.y+dy*speed()*dt));
+   const r=wallBlock({x:ox,y:oy},P.x,P.y);P.x=r.x;P.y=r.y;}
 
   chop+=dt;
   trees.forEach(t=>t.wait=Math.max(0,t.wait-dt));
@@ -276,7 +306,10 @@ function update(dt){
   if(b.done){if(near(b,45)) nextStage();}
   else if(near(b,50)&&S.carry>0&&give>.08){
     give=0;S.carry--;S.paid++;S.total++;
-    if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);save();}
+    if(S.paid>=need(b)){S.built++;S.paid=0;if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
+    if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 町が城壁に囲まれた! オオカミは外から入れない。遺物を手に入れた",6);}
+    else if(S.built===PLOTS.length) say("🧱 次は町の外周に城壁を築こう(オオカミは外側から来る)",6);
+    save();}
   }
   work+=dt*workers()*rate();
   const n=Math.floor(work); S.pile+=n; work-=n;
@@ -317,7 +350,8 @@ function combat(dt){
     spawn=Math.max(3,8-foeLv()*.15);
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
-    wolves.push({x:edge(P.x+Math.cos(a)*380),y:edge(P.y+Math.sin(a)*380),hp:life,max:life,atk:foeAtk()*(big?2:1),v:Math.min(130,(big?60:80)+S.stage*4),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});
+    const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
+    wolves.push({x:sp.x,y:sp.y,hp:life,max:life,atk:foeAtk()*(big?2:1),v:Math.min(130,(big?60:80)+S.stage*4),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});
   }
   hit-=dt;
   let foe=null, best=75+(C().range||0);
@@ -333,7 +367,7 @@ function combat(dt){
     if(w.dead){w.dead+=dt;if(w.dead>.7)wolves.splice(i,1);continue;}
     const dx=P.x-w.x,dy=P.y-w.y,d=Math.hypot(dx,dy)||1;
     w.moving=d>42;
-    if(w.moving){const v=(w.v||80)*dt;w.x+=dx/d*v;w.y+=dy/d*v;w.bite=Math.max(w.bite,.5);}
+    if(w.moving){const v=(w.v||80)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y);w.x=r.x;w.y=r.y;}w.bite=Math.max(w.bite,.5);}
     else{w.bite-=dt;if(w.bite<=0){w.bite=1.4;hp-=(w.atk||foeAtk())*Math.pow(.85,R_("armor"));}}
   }
   if(hp<=0){
@@ -668,7 +702,34 @@ const logs=n=>Array.from({length:n},()=>mesh(logGeo,0xa96d37));
 const back=logs(20), heap=logs(60);
 heap.forEach((m,i)=>{m.position.set(U(PILE.x)+(i%5-2)*.2*(i%2?1:-1)*.4+((i%3)-1)*.65,.1+Math.floor(i/15)*.18,U(PILE.y)+(Math.floor(i/3)%5-2)*.2);});
 
-function house(n){const b=site(n),i=b.type,o0=group(U(b.x),U(b.y)),o=group(0,0,o0);o.scale.setScalar(1.2);
+const wallMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,envMapIntensity:.45});
+const W_BOX=new THREE.BoxGeometry(1,1,1), W_CONE=new THREE.ConeGeometry(1,1,4), W_MOUND=new THREE.SphereGeometry(1,12,8);
+function wallSeg(n){
+  const b=site(n),o=group(U(b.x),U(b.y)),inner=group(0,0,o);inner.rotation.y=b.rot;
+  const L=10,list=[],q=new THREE.Quaternion(),e=new THREE.Euler(),m=new THREE.Matrix4();
+  const add=(g,c,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{m.compose(new THREE.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
+    const k=g.clone();k.deleteAttribute("uv");k.applyMatrix4(m);const col=new THREE.Color(c),cnt=k.attributes.position.count,a=new Float32Array(cnt*3);
+    for(let i=0;i<cnt;i++){a[i*3]=col.r;a[i*3+1]=col.g;a[i*3+2]=col.b;}k.setAttribute("color",new THREE.BufferAttribute(a,3));list.push(k);};
+  const Q=Math.PI/4;
+  for(let k=0;k<18;k++){const x=-4.95+k*.55,hh=1.7+((k*7)%4)*.12,lean=(((k*13)%5)-2)*.012,wood=k%2?0x8a5a33:0x7a4e2d;
+    add(W_BOX,wood,x,hh/2,0,0,0,lean,.34,hh,.34);
+    add(W_CONE,wood,x,hh+.2,0,0,Q,lean,.24,.45,.24);
+    add(W_CONE,TH.cap,x,hh+.3,0,0,Q,lean,.17,.22,.17);}
+  add(W_BOX,0x6b4426,0,.6,.2,0,0,0,L,.14,.1);add(W_BOX,0x6b4426,0,1.2,.2,0,0,0,L,.14,.1);
+  add(W_BOX,TH.cap,0,1.29,.2,0,0,0,L,.06,.14);
+  add(W_MOUND,TH.cap,0,.05,0,0,0,0,L/2,.18,.55);
+  for(const k of [3,9,15]){const x=-4.95+k*.55,hh=1.7+((k*7)%4)*.12;add(W_BOX,0x4a2f1d,x,hh+.35,.12,0,0,0,.06,.5,.06);
+    const f=mesh(new THREE.SphereGeometry(.12,10,8),0xffb347,x,hh+.68,.12,inner);f.castShadow=false;}
+  if(b.tower){const X=-5;
+    add(W_BOX,0x6b4426,X,1.15,0,0,0,0,1.5,2.3,1.5);add(W_BOX,0x4a2f1d,X,.12,0,0,0,0,1.65,.24,1.65);
+    add(W_BOX,0x7a4e2d,X,2.4,0,0,0,0,2.2,.16,2.2);
+    for(const sx of [-1,1]) for(const sz of [-1,1]){add(W_BOX,0x7a4e2d,X+sx*1,2.75,sz*1,0,0,0,.12,.7,.12);add(W_BOX,0x6b4426,X+sx*.9,3.05,sz*.9,0,0,0,.12,1.3,.12);}
+    add(W_CONE,0x8c4a3c,X,3.85,0,0,Q,0,1.45,1.1,1.45);add(W_CONE,TH.cap,X,4.05,0,0,Q,0,.95,.65,.95);
+    mesh(new THREE.BoxGeometry(.4,.4,.05),0xffd56b,X,1.5,.78,inner).castShadow=false;
+    mesh(new THREE.SphereGeometry(.14,10,8),0xffb347,X+.95,2.65,.95,inner).castShadow=false;}
+  const mm=new THREE.Mesh(FX.merge(list),wallMat);mm.castShadow=mm.receiveShadow=true;inner.add(mm);
+  o.userData.wall=1;return o;}
+function house(n){if(site(n).wall) return wallSeg(n);const b=site(n),i=b.type,o0=group(U(b.x),U(b.y)),o=group(0,0,o0);o.scale.setScalar(1.2);
   const stone=0x8d8f99, snowC=TH.cap;
   const prism=(w,hh,d,c,x,y,z,sx=1)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,hh);s.closePath();
     const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return mesh(g,c,x,y,z,o);};
@@ -771,7 +832,7 @@ function draw(now,dt){
   if(houses.length>S.built){houses.splice(0).forEach(h=>scene.remove(h));}
   while(houses.length<S.built){const h=house(houses.length);houses.push(h);if(T>.5){h.scale.setScalar(.01);pops.push({h,t:0});}}
   for(const p of pops){p.t=Math.min(1,p.t+dt*1.6);const k=p.t-1;p.h.scale.setScalar(Math.max(.01,1+2.7*k*k*k+1.7*k*k));}
-  houses.forEach((h,i)=>{if(i<S.built&&Math.random()<dt*(h.userData.smoke?5:.7)){const y=h.userData.smoke||2.9;fly(V(h.position.x,y,h.position.z),V(h.position.x+.8,y+2,h.position.z),0xd5dbe2,1.8,0);}});
+  houses.forEach((h,i)=>{if(i<S.built&&!h.userData.wall&&Math.random()<dt*(h.userData.smoke?5:.7)){const y=h.userData.smoke||2.9;fly(V(h.position.x,y,h.position.z),V(h.position.x+.8,y+2,h.position.z),0xd5dbe2,1.8,0);}});
 
   plot.position.set(at.x,0,at.z);stacked.forEach((m,i)=>m.visible=i<Math.ceil(12*S.paid/need(site_)));
   { const ax=site_.x-P.x, ay=site_.y-P.y, far=Math.hypot(ax,ay);
@@ -804,7 +865,7 @@ function draw(now,dt){
   composer.render(dt);
   $("toast").textContent=toastT>0?toast:"";
   const life=Math.max(0,Math.ceil(hp??maxHp()));
-  $("info").innerHTML="❤️ "+life+"/"+maxHp()+"<br>🪙 "+S.coins+"<br>🪵 "+S.carry+"/"+cap()+"<br>ステージ"+S.stage+" "+TH.n+"<br>建物 "+S.built+"/"+PLOTS.length+" ・ きこり "+workers()+"人<br>敵Lv "+foeLv()+" ・ 遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"<br>"+C().n;
+  $("info").innerHTML="❤️ "+life+"/"+maxHp()+"<br>🪙 "+S.coins+"<br>🪵 "+S.carry+"/"+cap()+"<br>ステージ"+S.stage+" "+TH.n+"<br>"+(S.built<PLOTS.length?"建物 "+S.built+"/"+PLOTS.length:S.built<TOTAL?"城壁 "+(S.built-PLOTS.length)+"/"+WALLS.length:"町は安全です")+" ・ きこり "+workers()+"人<br>敵Lv "+foeLv()+" ・ 遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"<br>"+C().n;
   drawShop();
 }
 let prevCam=false;
@@ -892,7 +953,7 @@ if(SUPABASE_URL&&SUPABASE_ANON_KEY){
   document.head.appendChild(s);
 }
 save();
-say("ステージ"+S.stage+"「"+TH.n+"」 町を"+PLOTS.length+"軒まで広げよう",4);
+say("ステージ"+S.stage+"「"+TH.n+"」 町を"+PLOTS.length+"軒まで広げて、城壁で囲もう",4);
 setInterval(save,10000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else offline();});
 
