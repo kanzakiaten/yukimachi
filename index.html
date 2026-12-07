@@ -11,16 +11,17 @@ canvas{display:block;touch-action:none}
 button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;background:#243447;color:var(--tx);font-size:14px;cursor:pointer}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:2}
 #top{display:flex;gap:8px;width:100%;max-width:460px;align-items:flex-start}
-#card{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:6px 10px 6px 6px;backdrop-filter:blur(6px);color:var(--tx)}
-#face{width:38px;height:38px;border-radius:50%;background:radial-gradient(#ffe7b0,#e2a24c);border:2px solid #fff7;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-#bars{flex:1;min-width:0}
-#hpbar{position:relative;height:22px;border-radius:10px;background:#0008;overflow:hidden;border:1px solid #fff3}
-#hpfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff9a9a,#e03b3b);transition:width .15s}
-#hpbar.low #hpfill{background:linear-gradient(#ffc27a,#ff3b3b);animation:blink .45s infinite alternate}
-#hptxt{position:absolute;inset:0;text-align:center;font:800 14px/22px system-ui;text-shadow:0 1px 2px #000}
-#chips{display:flex;gap:6px;margin-top:4px}
-#foechip,#relchip{display:none}
-.chip{background:#0006;border-radius:10px;padding:1px 9px;font:800 15px/20px system-ui;white-space:nowrap}
+#card{flex:1;display:flex;align-items:center;color:var(--tx)}
+#me{position:fixed;left:0;top:0;width:76px;margin-left:-38px;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;gap:36px;will-change:transform}
+#wood{background:#111c2ee6;color:#fff;border:1px solid #fff4;border-radius:10px;padding:0 8px;font:800 14px/20px system-ui;white-space:nowrap;transition:opacity .2s}
+#wood.full{background:#c0392b}
+#wood.none{opacity:0}
+#hpbar{position:relative;width:76px;height:14px;border-radius:7px;background:#000a;overflow:hidden;border:1.5px solid #fffb}
+#hpfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#7dff9a,#2fbf5a);transition:width .15s}
+#hpbar.mid #hpfill{background:linear-gradient(#ffe27a,#f0a020)}
+#hpbar.low #hpfill{background:linear-gradient(#ff9a9a,#e03b3b);animation:blink .45s infinite alternate}
+#hptxt{position:absolute;inset:0;text-align:center;font:800 11px/14px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.chip{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:3px 12px;font:800 17px/22px system-ui;white-space:nowrap;color:var(--tx)}
 #menu{pointer-events:auto;width:44px;height:44px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:20px;padding:0}
 #stage{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:4px 14px 5px;min-width:200px;max-width:330px;text-align:center;color:var(--tx);backdrop-filter:blur(6px)}
 #stagename{font:800 14px system-ui}
@@ -109,13 +110,14 @@ dialog button{margin-top:8px;width:100%;padding:11px}
 <div id="stick" hidden><i id="knob"></i></div>
 <div id="hud">
   <div id="top">
-    <div id="card"><div id="face">🧑‍🌾</div><div id="bars"><div id="hpbar"><i id="hpfill"></i><span id="hptxt"></span></div>
-      <div id="chips"><span class="chip">🪙 <b id="coinv">0</b></span><span class="chip">🪵 <b id="woodv">0</b></span><span class="chip" id="foechip">⚔ Lv1</span><span class="chip" id="relchip">🔮 0</span></div></div></div>
+    <div id="card"><span class="chip">🪙 <b id="coinv">0</b></span></div>
     <button id="menu" aria-label="メニュー">☰</button>
   </div>
   <div id="stage"><div id="stagename"></div><div id="prog"><i id="progfill"></i></div><div id="progtxt"></div></div>
   <div id="goal" hidden><span id="arrow">➤</span><span id="where"></span></div>
 </div>
+<div hidden><span id="face"></span><span id="foechip"></span><span id="relchip"></span></div>
+<div id="me"><div id="wood">🪵 <b id="woodv">0</b></div><div id="hpbar"><i id="hpfill"></i><span id="hptxt"></span></div></div>
 <div id="hint">画面をドラッグして移動</div>
 <div id="dock"><button id="who"><span class="ic">👤</span>キャラ</button><button id="open"><span class="ic">⚒️</span>強化<em id="openbadge" hidden>0</em></button><button id="bag"><span class="ic">🔮</span>遺物<em id="bagbadge" class="blue" hidden>0</em></button></div>
 <div id="modal" hidden></div>
@@ -1023,8 +1025,10 @@ const hc={};
 const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
 function hudUpdate(){
   const mh=maxHp(),life=Math.max(0,Math.ceil(hp??mh));
-  $("hpfill").style.width=Math.min(100,life/mh*100)+"%";$("hpbar").classList.toggle("low",life/mh<.3);
-  setT("hptxt",life+" / "+mh);setT("coinv",S.coins);setT("woodv",S.carry+"/"+cap());
+  $("hpfill").style.width=Math.min(100,life/mh*100)+"%";$("hpbar").classList.toggle("low",life/mh<.3);$("hpbar").classList.toggle("mid",life/mh>=.3&&life/mh<.6);
+  {const v=hero.o.position.clone();v.y=.5;v.project(cam);$("me").style.transform="translate("+((v.x*.5+.5)*innerWidth).toFixed(1)+"px,"+((-v.y*.5+.5)*innerHeight-36).toFixed(1)+"px)";
+   $("wood").className=S.carry>=cap()?"full":S.carry>0?"":"none";}
+  setT("hptxt",life+" / "+mh);setT("coinv",S.coins);setT("woodv",S.carry>=cap()?"MAX":S.carry+"/"+cap());
   setT("foechip","⚔ Lv"+Math.max(1,Math.round(foeHp()/25)));
   setT("relchip","🔮 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0));
   setT("face",C().icon||"🧑‍🌾");
