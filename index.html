@@ -205,7 +205,7 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 <div hidden><span id="face"></span><span id="foechip"></span><span id="relchip"></span></div>
 <div id="me"><div id="wood">🪵 <b id="woodv">0</b></div><div id="hpbar"><i id="hpfill"></i><span id="hptxt"></span></div></div>
 <div id="hint">画面をドラッグして移動</div>
-<div id="dock"><button id="who"><span class="ic">👤</span>キャラ<em id="whobadge" hidden>!</em></button><button id="open"><span class="ic">⚒️</span>強化<em id="openbadge" hidden>!</em></button><button id="bag"><span class="ic">🔮</span>道具<em id="bagbadge" hidden>!</em></button></div>
+<div id="dock"><button id="who"><span class="ic">👤</span>キャラ<em id="whobadge" hidden>!</em></button><button id="bag"><span class="ic">🔮</span>道具<em id="bagbadge" hidden>!</em></button></div>
 <div id="title" hidden>
   <div id="tmain">
     <div id="logo"><span class="l1">ゆきまち</span><span class="l2">開拓記</span><em id="splash"></em></div>
@@ -365,6 +365,7 @@ function outsideSpawn(x,y){
 }
 const count=t=>PLOTS.slice(0,S.built).filter(p=>p.type===t).length;
 const workers = () => roleCount("cut")+(S.extra||0); // きこりの人数
+const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5);
 const speed = () => (145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(blizzard>0?.7:1);
 const BASE_RATE = 0.18;
@@ -461,7 +462,7 @@ let SKIP=false;try{SKIP=sessionStorage.getItem("yk-skip")==="1";sessionStorage.r
 const mqCoarse=matchMedia("(pointer:coarse)");
 const isPC=()=>!mqCoarse.matches&&innerWidth>=860;
 function setDev(){const pc=isPC();document.documentElement.dataset.dev=pc?"pc":"mobile";
-  const hn=$("hint");if(hn)hn.textContent=pc?"WASD / 矢印キー(またはドラッグ)で移動  ・  E 強化  R 道具  C キャラ  Esc メニュー":"";
+  const hn=$("hint");if(hn)hn.textContent=pc?"WASD / 矢印キー(またはドラッグ)で移動  ・  C・E キャラ  R 道具  Esc メニュー":"";
   const td=$("tdev");if(td)td.textContent=pc?"🖥 PC表示":"📱 スマホ表示";}
 // ---- UI部品 ----
 const acctEl=$("acct");
@@ -636,11 +637,29 @@ function showOver(reached,kills,mins,rel,got){
 }
 $("ovmeta").onclick=()=>{$("over").hidden=true;openMeta(true);};
 $("ovtitle").onclick=()=>{location.reload();};
+// キャラクター画面: 能力・強化・守り・仲間のステータスをまとめて表示し、焚き火の近くならキャラ変更もできる
 function openChars(){
-  if(!near(FIRE,130)){say("キャラ変更は焚き火の近くでできます");return;}
-  modal("キャラクター変更","今の能力: "+C().n,[...Object.entries(CHARS).map(([id,c])=>{const un=S.meta.unl.includes(id);
-    return {n:c.n+(id===S.chara?"(使用中)":un?"":"(未解放)"),d:un?c.d:"遺産の間で 💎"+CHAR_COST[id]+" で解放できる",icon:c.icon,off:id===S.chara||!un,
-    go:async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();reloadGame();}};}),{n:"閉じる",icon:"✕"}]);
+  sheet("👤 キャラクター",(body)=>{
+    const c=C(),hd=mk("div","opt");hd.append(iconEl(c.icon));const tx=mk("span","tx");tx.append(mk("b",null,c.n),mk("small",null,c.d));hd.append(tx);body.append(hd);
+    const st=(ic,n,v)=>body.append(rowEl(ic,n,v,"",true,()=>{}));
+    body.append(mk("div","sec","能力"));
+    st("❤️","体力  "+Math.ceil(hp??maxHp())+" / "+maxHp(),"防寒着 Lv"+S.body);
+    st("⚔","攻撃力  "+Math.round(heroAtk()),"斧 Lv"+S.axe+(R_("fang")?" ・ 狼の牙":""));
+    st("🥾","移動の速さ  "+Math.round(speed()),"長靴 Lv"+S.boot);
+    st("🪵","持てる木  "+cap()+" 本","背負子 Lv"+S.bag);
+    body.append(mk("div","sec","強化(町の中の強化の場所で順番に上がる)"));
+    for(const p of PADS){const s=padState(p);if(p.dyn&&!PLOTS.some((q,i)=>i<S.built&&q.role==="barracks"))continue;
+      st(s.ic,"📍 "+p.where+" : "+s.name+(s.lv?"  "+s.lv:""),s.max?"完了":s.lock?"🔒 "+s.lock:"あと "+(s.coin?"🪙 ":"🪵 ")+Math.max(0,s.cost-(s.key?padPaid(s.key):0)));}
+    body.append(mk("div","sec","守り"));
+    st("🧱","柵の補強 Lv"+S.fort+"/5 ・ 2次強化 Lv"+(S.fort2||0)+"/3","やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人");
+    body.append(mk("div","sec","仲間"));
+    st("👥","きこり "+workers()+" ・ 運び手 "+roleCount("res")+" ・ 大工 "+roleCount("carp"),"衛兵 "+roleCount("guard")+" ・ 討伐隊 "+(S.squad||0)+" ・ 料理人 "+roleCount("cook"));
+    body.append(mk("div","sec","キャラ変更"+(near(FIRE,130)?"":"(焚き火の近くでできます)")));
+    const nearFire=near(FIRE,130);
+    for(const [id,ch] of Object.entries(CHARS)){const un=S.meta.unl.includes(id),cur=id===S.chara;
+      body.append(rowEl(ch.icon,ch.n+(cur?"(使用中)":""),un?ch.d:"遺産の間で 💎"+CHAR_COST[id]+" で解放",cur?"使用中":un?"変更":"🔒",cur||!un||!nearFire,
+        async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();reloadGame();},cur?1:0));}
+  });
 }
 
 let nextEvent=(S.mod==="caravan")?10:45, blizzard=0, harvest=0, chest=null, forcedMerchant=(S.mod==="caravan"), gateCool=0, popT=0, bossSpawned=false;
@@ -714,7 +733,7 @@ onkeydown=e=>{const k=kn(e);keys[k]=true;if(e.repeat||e.ctrlKey||e.metaKey||e.al
   if(titleOn){if(k==="Enter"||k===" ")$("tplay").click();return;}
   if(k==="Escape"){if(!$("modal").hidden&&$("modal").querySelector(".x"))closeSheet();else if(!paused)openMenu();return;}
   if(paused)return;
-  if(k==="e")openShop();else if(k==="r")openBag();else if(k==="c")openChars();};
+  if(k==="e")openChars();else if(k==="r")openBag();else if(k==="c")openChars();};
 
 let chop=0, give=0, take=0, work=0;
 // 住民: 資材置き場の木を担いで、建築現場(や壊れた柵)まで実際に歩いて届ける
@@ -1047,7 +1066,7 @@ function combat(dt){
   let foe=null, best=75+(C().range||0);
   for(const w of wolves){ if(w.dead) continue; const d=Math.hypot(P.x-w.x,P.y-w.y); if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
-    hit=.6; const dmg=(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk")); foe.hp-=dmg; foe.flash=.18; foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
+    hit=.6; const dmg=heroAtk(); foe.hp-=dmg; foe.flash=.18; foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
     const l=best||1; foe.x+=(foe.x-P.x)/l*18; foe.y+=(foe.y-P.y)/l*18;
     if(foe.hp<=0) killWolf(foe);
   }
@@ -1838,7 +1857,7 @@ function hudUpdate(){
   
   setT("stagename","ステージ"+S.stage+" "+TH.n);
   const aff=false;
-  $("openbadge").hidden=!aff;
+
   $("whobadge").hidden=!Object.keys(CHARS).some(id=>!S.meta.unl.includes(id)&&S.soul>=CHAR_COST[id]);
   $("bagbadge").hidden=!(S.picks>0);
 }
@@ -1896,10 +1915,10 @@ function openMenu(){
   });
 }
 $("log").onclick=()=>{if(!titleOn)openLog();};
-$("coinplus").onclick=()=>{if(!paused&&!titleOn)openShop();};$("gemplus").onclick=()=>{if(!paused&&!titleOn)openMeta(false);};
+$("coinplus").onclick=()=>{if(!paused&&!titleOn)openChars();};$("gemplus").onclick=()=>{if(!paused&&!titleOn)openMeta(false);};
 $("who").onclick=()=>{if(!paused)openChars();};
 $("bag").onclick=()=>{if(!paused)openBag();};
-$("open").onclick=()=>{if(!paused)openShop();};
+
 $("menu").onclick=()=>{if(!paused)openMenu();};
 $("modal").onclick=e=>{if(e.target.id==="modal"&&$("modal").querySelector(".x"))closeSheet();};
 
