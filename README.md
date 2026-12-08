@@ -27,4 +27,4 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 - キャラクター肖像: [DiceBear](https://www.dicebear.com) の Pixel Art スタイル (Plastic Hub, CC BY 4.0)
 - フォント: DotGothic16 (SIL OFL)
 
-- 3Dキャラクター: [KayKit Adventurers Character Pack](https://kaylousberg.itch.io/kaykit-adventurers) by Kay Lousberg (CC0)
+- 建物・やぐら・狼の3Dモデル: [Quaternius](https://quaternius.com) Ultimate Fantasy RTS / Ultimate Animated Animal Pack (CC0)
