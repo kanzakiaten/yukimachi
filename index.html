@@ -242,7 +242,7 @@ const TYPES=[
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const PLOTS=[];
 {
-  const count=15+S.stage,slots=[],RG=Math.floor((WL-90)/150);
+  const count=13+3*S.stage,slots=[],RG=Math.floor((WL-90)/150);
   for(let gx=-RG;gx<=RG;gx++) for(let gy=-RG;gy<=RG;gy++){
     const x=gx*150,y=gy*150;
     if(Math.abs(x)<=150&&Math.abs(y)<=150) continue;   // 中央の広場
@@ -255,7 +255,7 @@ const PLOTS=[];
   slots.slice(0,count).forEach(s=>PLOTS.push({x:s.x,y:s.y}));
   PLOTS.forEach((p,i)=>{
     const type=i<3?[0,1,2][i]:Math.floor(rand()*5);
-    Object.assign(p,TYPES[type],{type,cost:Math.round(10*Math.pow(1.15,i)*(1+.35*(S.stage-1)))});
+    Object.assign(p,TYPES[type],{type,cost:Math.round(10*Math.pow(1.15,Math.min(i,30))*(1+.08*Math.max(0,i-30))*(1+.35*(S.stage-1)))});
   });
 }
 const GATE={x:0,y:370,n:"次の土地へ",cost:1,done:true};
