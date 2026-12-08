@@ -335,14 +335,50 @@ function wallBlock(o,x,y,person){
 }
 function nearestPanel(x,y,pred){let best=null,bd=1e9;for(const f of FENCE){if(pred&&!pred(f))continue;const d=Math.hypot(x-f.x,y-f.y);if(d<bd){bd=d;best=f;}}return best;}
 function panelPoint(f,x,y,off){const al=f.hor?x:y,c=Math.max(f.al-WH+25,Math.min(f.al+WH-25,al)),line=f.hor?(f.y>0?WL:-WL):(f.x>0?WL:-WL),s=line>0?1:-1,o=line+s*off;return f.hor?{x:c,y:o}:{x:o,y:c};}
-// 歩く仲間の共通の移動(建物は避け、囲いは入口からしか出入りしない)
+// 歩く仲間の共通の移動
+// ・家や岩は手前で回り込んで避ける ・囲いをまたぐときは入口の真ん中を通る ・引っかかったら向きを変えて抜け出す
+function obstacleList(){
+  const L=[];for(const o of ROCKS)L.push([o.x,o.y,o.r]);
+  for(let i=0,n=Math.min(S.built,PLOTS.length);i<n;i++)L.push([PLOTS[i].x,PLOTS[i].y,HOUSE_R]);
+  L.push([SHOP.x,SHOP.y,34],[WEAP.x,WEAP.y,36],[PILE.x,PILE.y-85,150]); // 資材置き場は大きな1つの円として回り込む
+  for(const t of TOWERS)if(t.i<(S.tower||0))L.push([t.x,t.y,42]);return L;}
+let OBS=[],obsT=-1;
+function gateRoute(k,tx,ty){
+  const a=inn(k.x,k.y),b=inn(tx,ty);if(a===b)return null;
+  let best=null,bd=1e9;for(const g of GATEDIR){const gx=g[0]*WL,gy=g[1]*WL,d=Math.hypot(k.x-gx,k.y-gy)+Math.hypot(tx-gx,ty-gy);if(d<bd){bd=d;best=g;}}
+  const g=best,inP={x:g[0]*(WL-75),y:g[1]*(WL-75)},outP={x:g[0]*(WL+75),y:g[1]*(WL+75)},first=a?inP:outP,second=a?outP:inP;
+  // 入口の通路(柵の線の近く・入口の幅の中)にいれば、そのまま反対側へ
+  const along=g[0]?k.y:k.x,acr=g[0]?k.x*g[0]:k.y*g[1];
+  if((Math.abs(along)<GW-20&&Math.abs(acr-WL)<85)||Math.hypot(k.x-first.x,k.y-first.y)<28)return second;
+  return first;}
 function walkTo(k,tx,ty,spd,dt,arr){
-  const dx=tx-k.x,dy=ty-k.y,d=Math.hypot(dx,dy);
-  if(d<=arr){k.mv=false;return true;}
-  const v=spd*dt;let nx=k.x+dx/d*v,ny=k.y+dy/d*v,q=obstacleBlock(nx,ny,9);
-  if(Math.abs(q.x-nx)+Math.abs(q.y-ny)>.01){const sd=k.side||1,c=Math.cos(1.25*sd),s=Math.sin(1.25*sd),ux=dx/d,uy=dy/d;
+  if(obsT!==T){obsT=T;OBS=obstacleList();}
+  const fd=Math.hypot(tx-k.x,ty-k.y);
+  if(fd<=arr){k.mv=false;k.stuck=0;return true;}
+  const via=gateRoute(k,tx,ty);const gx=via?via.x:tx,gy=via?via.y:ty;
+  let dx=gx-k.x,dy=gy-k.y,d=Math.hypot(dx,dy)||1;let ux=dx/d,uy=dy/d;const v=spd*dt;
+  // 前方の障害物を見つけて回り込む
+  const look=Math.min(d,110);let hitO=null,ht=1e9;
+  for(const o of OBS){const cx=o[0]-k.x,cy=o[1]-k.y,t=cx*ux+cy*uy;if(t<0||t>look+o[2])continue;const px=cx-ux*t,py=cy-uy*t,r=o[2]+14;
+    if(px*px+py*py<r*r&&t<ht){if(Math.hypot(gx-o[0],gy-o[1])<o[2]+6)continue;ht=t;hitO=o;}}
+  if(hitO){const cx=hitO[0]-k.x,cy=hitO[1]-k.y,cr=ux*cy-uy*cx;
+    if(!k.avT||k.avO!==hitO){k.avSide=cr>0?-1:1;k.avO=hitO;}k.avT=.6;
+    const s=k.avSide,tx2=-cy*s,ty2=cx*s,tl=Math.hypot(tx2,ty2)||1,cl=Math.hypot(cx,cy)||1,close=Math.max(0,1-(cl-hitO[2])/70);
+    ux=ux*(1-close*.85)+tx2/tl*(.6+close*.6);uy=uy*(1-close*.85)+ty2/tl*(.6+close*.6);const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;}
+  else if(k.avT)k.avT=Math.max(0,k.avT-dt);
+  // 引っかかっている間は横へ抜け出す
+  if(k.esc>0){k.esc-=dt;ux=k.ex;uy=k.ey;}
+  let nx=k.x+ux*v,ny=k.y+uy*v,q=obstacleBlock(nx,ny,9);
+  if(Math.abs(q.x-nx)+Math.abs(q.y-ny)>.01){const sd=k.side||1,c=Math.cos(1.25*sd),s=Math.sin(1.25*sd);
     nx=k.x+(ux*c-uy*s)*v;ny=k.y+(ux*s+uy*c)*v;q=obstacleBlock(nx,ny,9);}
   q=wallBlock({x:k.x,y:k.y},q.x,q.y,true);
+  const moved=Math.hypot(q.x-k.x,q.y-k.y);
+  if(moved<v*.3){k.stuck=(k.stuck||0)+dt;
+    if(k.stuck>.5&&!(k.esc>0)){k.side=-(k.side||1);k.avSide=-(k.avSide||1);const a=Math.atan2(uy,ux)+(Math.random()<.5?1:-1)*(1.2+Math.random()*.9);k.ex=Math.cos(a);k.ey=Math.sin(a);k.esc=.45+Math.random()*.4;}
+    if(k.stuck>3.5){ // 最後の手段: 少し先の空いている場所へ移す
+      const px=k.x+(gx-k.x)/d*Math.min(d,60),py=k.y+(gy-k.y)/d*Math.min(d,60),f=obstacleBlock(px,py,12);
+      if(crossOK(k.x,k.y,f.x,f.y,true)){q={x:f.x,y:f.y};}k.stuck=0;}
+  } else k.stuck=Math.max(0,(k.stuck||0)-dt*2);
   k.dx=q.x-k.x;k.dy=q.y-k.y;k.x=q.x;k.y=q.y;k.mv=true;return false;
 }
 const roleCount=r=>PLOTS.slice(0,S.built).filter(p=>p.role===r).length*(r==="guard"?2:1);
