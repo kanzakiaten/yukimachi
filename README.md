@@ -26,3 +26,5 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 - アイコン: [Lucide](https://lucide.dev) (ISC License)
 - キャラクター肖像: [DiceBear](https://www.dicebear.com) の Pixel Art スタイル (Plastic Hub, CC BY 4.0)
 - フォント: DotGothic16 (SIL OFL)
+
+- 3Dキャラクター: [KayKit Adventurers Character Pack](https://kaylousberg.itch.io/kaykit-adventurers) by Kay Lousberg (CC0)
