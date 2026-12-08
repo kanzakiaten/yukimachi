@@ -20,3 +20,9 @@ Client Secret と service_role / secret キーは、リポジトリに置かな�
 ## メールアドレスでのログイン
 Supabaseの Authentication → Sign In / Providers で Email を有効にし、「Confirm email」をオフにする。
 オンのまま公開する場合は、独自のSMTP設定が必要(標準のメール送信は制限が厳しい)。
+
+
+## クレジット
+- アイコン: [Lucide](https://lucide.dev) (ISC License)
+- キャラクター肖像: [DiceBear](https://www.dicebear.com) の Pixel Art スタイル (Plastic Hub, CC BY 4.0)
+- フォント: DotGothic16 (SIL OFL)
