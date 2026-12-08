@@ -531,14 +531,9 @@ function events(dt){
 }
 
 const pileCap=()=>20+4*Math.min(10,S.stage-1)+3*roleCount("res");
-function offline(){
-  const sec=Math.min(8*3600,Math.max(0,(Date.now()-S.time)/1000));
-  const got=Math.floor(sec*workers()*rate());
-  const room=Math.max(0,pileCap()-S.pile),add=Math.min(got,room);
-  if(add>0){ S.pile+=add; if(sec>60) say("留守の間に木材が"+add+"本たまりました"+(add<got?"(置き場がいっぱいです)":""),5); }
-  S.time=Date.now();
-}
-offline();
+// 放置(オフライン)での木材・コインの蓄積はなし。セーブ内の木材は上限までに切り詰める
+function fixPile(){S.pile=Math.max(0,Math.min(Math.floor(S.pile||0),pileCap()));S.time=Date.now();}
+fixPile();
 
 const P={x:0,y:60};
 // 町の領域: 完成した建物・城壁の周りでは木が生えない(倒した木は再生せず、枯れた土地が草地に変わる)
@@ -639,6 +634,7 @@ function update(dt){
   work+=dt*workers()*rate()*(nightF>.5?.2:1);
   const n=Math.floor(work); if(S.pile>=pileCap()){work=Math.min(work,.99);} else {S.pile=Math.min(pileCap(),S.pile+n);work-=n;}
   dayUpdate(dt);combat(dt);
+  if(S.pile>pileCap())S.pile=pileCap();
   S.time=Date.now(); toastT-=dt;
 }
 
@@ -1557,7 +1553,7 @@ async function onUser(u){
   if(other) S=fresh();
   if(cloud&&(other||!S.owner&&cloud.total>=S.total||S.owner===u.id&&cloud.time>S.time)){S={...fresh(),...cloud};if(!cloud.meta)S.meta=fresh().meta;}
   S.owner=u.id;fixMeta();hp=null;if(!S.seed) S.seed=Number(WORLD.split(":")[0]);
-  offline();cloudReady=true;await save();
+  fixPile();cloudReady=true;await save();
   if(worldKey()!==WORLD) reloadGame();
 }
 $("login").onclick=async()=>{
@@ -1600,7 +1596,7 @@ if(SUPABASE_URL&&SUPABASE_ANON_KEY){
 save();
 say("ステージ"+S.stage+"「"+TH.n+"」 町を"+PLOTS.length+"軒まで広げて、城壁で囲もう",4);
 setInterval(save,10000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else offline();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else fixPile();});
 
 let prev=performance.now(), hiddenSkip;
 function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;update(dt);draw(now,dt);requestAnimationFrame(loop);}
