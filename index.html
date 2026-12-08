@@ -197,12 +197,12 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 <script type="module">
 try{
   const T=await import("three");
-  const [a,b,c,d,e,f,g]=await Promise.all([
+  const [a,b,c,d,e,f,g,sk]=await Promise.all([
     import("three/addons/postprocessing/EffectComposer.js"),import("three/addons/postprocessing/RenderPass.js"),
     import("three/addons/postprocessing/UnrealBloomPass.js"),import("three/addons/postprocessing/OutputPass.js"),
-    import("three/addons/environments/RoomEnvironment.js"),import("three/addons/utils/BufferGeometryUtils.js"),import("three/addons/loaders/GLTFLoader.js")]);
+    import("three/addons/environments/RoomEnvironment.js"),import("three/addons/utils/BufferGeometryUtils.js"),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js")]);
   window.THREE=Object.assign({},T);
-  window.FX={EffectComposer:a.EffectComposer,RenderPass:b.RenderPass,UnrealBloomPass:c.UnrealBloomPass,OutputPass:d.OutputPass,RoomEnvironment:e.RoomEnvironment,merge:f.mergeGeometries,GLTFLoader:g.GLTFLoader};
+  window.FX={EffectComposer:a.EffectComposer,RenderPass:b.RenderPass,UnrealBloomPass:c.UnrealBloomPass,OutputPass:d.OutputPass,RoomEnvironment:e.RoomEnvironment,merge:f.mergeGeometries,GLTFLoader:g.GLTFLoader,skClone:sk.clone};
   const s=document.createElement("script");s.textContent=document.getElementById("main").textContent;document.body.append(s);
   document.getElementById("boot").remove();
 }catch(err){document.getElementById("boot").textContent="読み込みに失敗しました。ネット接続を確認して、再読み込みしてください";console.error(err);}
@@ -721,7 +721,7 @@ function guarding(dt){
     walkTo(k,post.x,post.y,t?125:95,dt,t?70:12);k.cd-=dt;
     const td=t?Math.hypot(t.x-k.x,t.y-k.y):1e9;
     k.aim=t&&td<560?{x:t.x-k.x,y:t.y-k.y}:null;
-    if(t&&td<560&&k.cd<=0){k.cd=1.2;const dm=(foeHp()*.1+10)*(1+.12*(S.squad||0));t.hp-=dm;t.flash=.15;t.agro=Math.max(t.agro||0,2);pop(t.x,t.y,String(Math.round(dm)),"#cfe8ff");
+    if(t&&td<560&&k.cd<=0){k.cd=1.2;k.shot=.55;const dm=(foeHp()*.1+10)*(1+.12*(S.squad||0));t.hp-=dm;t.flash=.15;t.agro=Math.max(t.agro||0,2);pop(t.x,t.y,String(Math.round(dm)),"#cfe8ff");
       fly(V(U(k.x),1.3,U(k.y)),V(U(t.x),.7,U(t.y)),0xffe9a0,.22,.5);if(t.hp<=0&&!t.dead)killWolf(t);}
   });
 }
@@ -1180,15 +1180,36 @@ function face(o,dx,dz,dt){let d=Math.atan2(dx,dz)-o.rotation.y;d=Math.atan2(Math
 const hero=person(C().coat,C().hat,C().hair,C().style);
 hero.o.scale.setScalar(.82);heroRef=hero;
 // 3Dモデル: KayKit Adventurers (Kay Lousberg / CC0)。読み込めない間・失敗時は従来のモデルのまま
+// 共有の3Dモデル置き場(同じファイルは1回だけ読む)。仲間もこのモデルを複製して使う
+const KKLIB={},KKWAIT={};
+function kkGet(name,cb){
+  if(KKLIB[name]){cb(KKLIB[name]);return;}
+  if(KKWAIT[name]){KKWAIT[name].push(cb);return;}
+  KKWAIT[name]=[cb];
+  try{new FX.GLTFLoader().load("assets/char_"+name+".glb",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material){o.material.metalness=0;o.material.roughness=.85;o.material.envMapIntensity=.5;}}});
+    KKLIB[name]=g;for(const f of KKWAIT[name])f(g);KKWAIT[name]=null;},undefined,()=>{});}catch(e){}
+}
+// 人の見た目を3Dモデルに置き換える(c: person() の戻り値)。読み込み前・失敗時は従来の見た目のまま
+function kkAttach(c,name,h=1.3){
+  kkGet(name,g=>{
+    const m=FX.skClone(g.scene);m.updateMatrixWorld(true);let hy=1;m.traverse(n=>{if(n.isBone&&n.name==="head"){const v=new THREE.Vector3();n.getWorldPosition(v);hy=Math.max(.05,v.y);}});
+    m.scale.setScalar(h/hy);c.o.add(m);c.body.visible=false;
+    if(c.log){c.o.add(c.log);c.log.position.set(0,.78,-.32);}
+    const mixer=new THREE.AnimationMixer(m),acts={};for(const cl of g.animations)acts[cl.name]=mixer.clipAction(cl);
+    c.kk={mixer,acts,cur:null};kkSet(c.kk,"Idle",0);
+  });
+  return c;
+}
+function kkSet(K,n,fade=.15,once=false,ts=1){const a=K.acts[n];if(!a)return;if(K.cur===a){a.setEffectiveTimeScale(ts);return;}const p=K.cur;a.reset().setEffectiveTimeScale(ts).setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.fadeIn(fade).play();if(p)p.fadeOut(fade);K.cur=a;}
 const KK={mixer:null,acts:{},cur:null,hurt:0};
 function kkPlay(n,fade=.15,once=false,ts=1){const a=KK.acts[n];if(!a||KK.cur===a)return;const p=KK.cur;a.reset().setEffectiveTimeScale(ts).setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.fadeIn(fade).play();if(p)p.fadeOut(fade);KK.cur=a;}
-try{new FX.GLTFLoader().load("assets/char_"+(CHARS[S.chara]?S.chara:"wood")+".glb",g=>{
-  const m=g.scene;hero.o.updateMatrixWorld(true);let hy=1;m.traverse(n=>{if(n.isBone&&n.name==="head"){const v=new THREE.Vector3();n.getWorldPosition(v);hy=Math.max(.05,hero.o.worldToLocal(v).y);}});m.scale.setScalar(1.3/hy);
-  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material){o.material.metalness=0;o.material.roughness=.85;o.material.envMapIntensity=.5;}}});
+kkGet(CHARS[S.chara]?S.chara:"wood",g=>{
+  const m=FX.skClone(g.scene);
+  hero.o.updateMatrixWorld(true);m.updateMatrixWorld(true);let hy=1;m.traverse(n=>{if(n.isBone&&n.name==="head"){const v=new THREE.Vector3();n.getWorldPosition(v);hy=Math.max(.05,v.y);}});m.scale.setScalar(1.3/hy);
   hero.o.add(m);hero.body.visible=false;
   KK.mixer=new THREE.AnimationMixer(m);for(const c of g.animations)KK.acts[c.name]=KK.mixer.clipAction(c);
   kkPlay("Idle",0);
-},undefined,()=>{});}catch(e){}
+});
 function kkUpdate(dt,moving,fight,run){
   if(!KK.mixer)return;KK.hurt=Math.max(0,KK.hurt-dt);
   if(KK.hurt>0)kkPlay("Hit_A",.08,true,1.4);
@@ -1513,15 +1534,21 @@ function drawMini(tg,t){
 }
 const hviews=[],cutViews=[],carpViews=[],guardViews=[];
 const mkLog=c=>{c.o.scale.setScalar(.72);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.scale.set(1,1,1.6);c.log.visible=false;return c;};
-const mkCut=i=>mkLog(person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4));
-const mkRes=i=>mkLog(person(0xd9822b,0x9a5a18,0x3a2a22,i%4));
-const mkCarp=i=>{const c=person(0xc9a227,0xe8c33a,0x3a2a22,3);c.o.scale.setScalar(.72);return c;};
-const mkGuard=i=>{const c=person(0x7f93b0,0x4d5a70,0x2b2b33,2);c.o.scale.setScalar(.74);return c;};
+const mkCut=i=>kkAttach(mkLog(person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4)),"wood");
+const mkRes=i=>kkAttach(mkLog(person(0xd9822b,0x9a5a18,0x3a2a22,i%4)),"merc");
+const mkCarp=i=>{const c=person(0xc9a227,0xe8c33a,0x3a2a22,3);c.o.scale.setScalar(.72);c.role="carp";return kkAttach(c,"carp");};
+const mkGuard=i=>{const c=person(0x7f93b0,0x4d5a70,0x2b2b33,2);c.o.scale.setScalar(.74);c.role="guard";return kkAttach(c,"hunt");};
 function syncViews(arr,views,mk,dt){
   while(views.length<arr.length) views.push(mk(views.length));
   views.forEach((c,i)=>{const k=arr[i];c.o.visible=!!k&&!titleOn;if(!k)return;c.o.position.set(U(k.x),0,U(k.y));
     if(k.mv) face(c.o,k.dx,k.dy,dt); else if(k.work&&k.dx!==undefined&&(k.dx||k.dy)) face(c.o,k.dx,k.dy,dt); else if(k.aim) face(c.o,k.aim.x,k.aim.y,dt);
-    const ld=(k.load||0)>0;c.load=ld?.8:0;if(c.log)c.log.visible=ld;animate(c,dt,k.mv,!!k.work,null,ld,k.mv?.25:0);});
+    const ld=(k.load||0)>0;c.load=ld?.8:0;if(c.log)c.log.visible=ld;animate(c,dt,k.mv,!!k.work,null,ld,k.mv?.25:0);
+    if(c.kk){const K=c.kk;k.shot=Math.max(0,(k.shot||0)-dt);
+      if(k.shot>0)kkSet(K,"1H_Ranged_Shoot",.08,true,1.3);
+      else if(k.mv)kkSet(K,ld?"Walking_A":"Running_A",.15,false,ld?1.1:.7);
+      else if(k.work)kkSet(K,c.role==="carp"?"Interact":"1H_Melee_Attack_Chop",.12,false,c.role==="carp"?1.2:1.4);
+      else kkSet(K,"Idle",.2);
+      if(c.o.visible)K.mixer.update(dt);}});
 }
 const hc={};
 const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
