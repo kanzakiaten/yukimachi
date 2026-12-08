@@ -899,17 +899,28 @@ function barracksCheck(dt){
 // ---- 強化の場所(地面のパネル): 上に立ち止まると自動で木材やコインを納めて強化する ----
 const WEAP={x:-230,y:35};
 const WOOD_UP={fort:lv=>15+10*lv,fort2:lv=>35+20*lv,tower:lv=>50+25*lv};
+// 強化は場所ごとに「順番に」1つずつ現れる。終わると次の強化のパネルに切り替わる
+const FORT_ORDER=["fort","fort","fort","fort2","tower","fort","fort2","tower","fort","fort2","tower","tower"];
 const PADS=[
-  {k:"axe",x:-370,y:130,where:"武器屋"},{k:"bag",x:-275,y:130,where:"武器屋"},{k:"boot",x:-180,y:130,where:"武器屋"},{k:"body",x:-85,y:130,where:"武器屋"},
-  {k:"crew",x:135,y:130,where:"市場の集会所"},{k:"haul",x:230,y:130,where:"市場の集会所"},{k:"squad",x:325,y:130,where:"市場の集会所"},
-  {k:"fort",x:-120,y:WL-95,where:"南の入口",wood:true},{k:"fort2",x:120,y:WL-95,where:"南の入口",wood:true},{k:"tower",x:-120,y:WL-210,where:"南の入口",wood:true},
-  {k:"hire",x:0,y:0,where:"兵舎",dyn:true}
+  {slot:"smith",keys:["axe","bag","boot","body"],x:-230,y:135,where:"武器屋"},
+  {slot:"guild",keys:["crew","haul","squad"],x:230,y:135,where:"市場の集会所"},
+  {slot:"fence",order:FORT_ORDER,x:-120,y:WL-100,where:"南の入口",wood:true},
+  {slot:"hire",k:"hire",x:0,y:0,where:"兵舎",dyn:true}
 ];
+// 次に強化する項目を決める(順番どおり。最大・未解放は飛ばす)
+function padKey(p){
+  if(p.k==="hire")return "hire";
+  if(p.order){const cnt={};for(const k of p.order){cnt[k]=(cnt[k]||0)+1;const u=upOf(k);if((S[k]||0)<cnt[k]&&!upMax(u))return k;}return null;}
+  let best=null,bl=1e9;for(const k of p.keys){const u=upOf(k);if(upMax(u)||upLock(u))continue;const lv=S[k]||0;if(lv<bl){bl=lv;best=k;}}return best;
+}
+
 const upOf=k=>UP.find(u=>u.k===k);
 function padState(p){
-  if(p.k==="hire"){const n=Math.min(4,S.tower||0),room=n>(S.soldiers||0);return {ic:"🛡",name:"兵士を雇う",lv:"兵士 "+Math.min(4,S.soldiers||0)+"/"+n,cost:soldierCost(),coin:true,lock:!room?(n<4?"やぐらが必要":"満員"):null,max:false};}
-  const u=upOf(p.k),lv=S[p.k]||0;
-  return {ic:UPIC[p.k],name:u.n.replace(/^\S+\s/,""),lv:"Lv"+lv+(u.max?"/"+u.max:""),cost:p.wood?Math.round(WOOD_UP[p.k](lv)*(1+.15*(S.stage-1))):price(u),coin:!p.wood,lock:upLock(u)?u.lock:null,max:upMax(u)};
+  const key=padKey(p);
+  if(!key)return {ic:"🏆",name:"すべて強化済み",lv:"",cost:1,coin:!p.wood,lock:null,max:true,key:null};
+  if(key==="hire"){const n=Math.min(4,S.tower||0),room=n>(S.soldiers||0);return {ic:"🛡",name:"兵士を雇う",lv:"兵士 "+Math.min(4,S.soldiers||0)+"/"+n,cost:soldierCost(),coin:true,lock:!room?(n<4?"やぐらが必要":"満員"):null,max:false,key};}
+  const u=upOf(key),lv=S[key]||0;
+  return {ic:UPIC[key],name:u.n.replace(/^\S+\s/,""),lv:"Lv"+lv+" → "+(lv+1),cost:p.wood?Math.round(WOOD_UP[key](lv)*(1+.15*(S.stage-1))):price(u),coin:!p.wood,lock:upLock(u)?u.lock:null,max:upMax(u),key};
 }
 const padPaid=k=>((S.padPaid||(S.padPaid={}))[k]||0);
 let padT=0,padStill=0,padLast={x:0,y:0};
@@ -918,7 +929,7 @@ function padArt(p){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.44),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.06;m.renderOrder=2;scene.add(m);
   p.m=m;p.cv=x;p.tex=tex;p.key="";}
 function padDraw(p,on){
-  const s=padState(p),paid=padPaid(p.k),key=[s.name,s.lv,s.cost,paid,s.lock,s.max,on].join("|");if(key===p.key)return;p.key=key;
+  const s=padState(p),paid=s.key?padPaid(s.key):0,key=[s.name,s.lv,s.cost,paid,s.lock,s.max,on].join("|");if(key===p.key)return;p.key=key;
   const x=p.cv;x.clearRect(0,0,256,160);
   const r=(a,b,w,hh,rr)=>{x.beginPath();x.moveTo(a+rr,b);x.arcTo(a+w,b,a+w,b+hh,rr);x.arcTo(a+w,b+hh,a,b+hh,rr);x.arcTo(a,b+hh,a,b,rr);x.arcTo(a,b,a+w,b,rr);x.closePath();};
   r(6,6,244,148,22);x.fillStyle=s.lock?"#1a2233cc":on?"#3a2a08e0":"#132036d0";x.fill();x.lineWidth=7;x.setLineDash(s.max||s.lock?[]:[16,10]);x.strokeStyle=s.max?"#7dff9a":s.lock?"#7a8499":on?"#fff3b0":"#ffd36b";x.stroke();x.setLineDash([]);
@@ -939,14 +950,14 @@ function padsUpdate(dt){
     const on=Math.abs(P.x-p.x)<46&&Math.abs(P.y-p.y)<29;
     padDraw(p,on);
     if(!on||paused||padStill<.2||padT>0)continue;
-    const s=padState(p);if(s.max||s.lock)continue;
-    let paid=padPaid(p.k);
+    const s=padState(p);if(s.max||s.lock||!s.key)continue;
+    const k=s.key;let paid=padPaid(k);
     if(s.coin){if(S.coins<=0)continue;const a=Math.min(S.coins,Math.max(1,Math.ceil(s.cost/28)),s.cost-paid);S.coins-=a;paid+=a;padT=.06;}
     else{if(S.carry<=0)continue;S.carry--;paid++;padT=.07;fly(V(U(P.x),1,U(P.y)),V(U(p.x),.2,U(p.y)),0xc89a5a,.25,.3);}
-    S.padPaid[p.k]=paid;
-    if(paid>=s.cost){S.padPaid[p.k]=0;
-      if(p.k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
-      else{S[p.k]=(S[p.k]||0)+1;if(p.k==="body")hp+=25;say(upOf(p.k).n+" が Lv"+S[p.k]+" になった",3);}
+    S.padPaid[k]=paid;
+    if(paid>=s.cost){S.padPaid[k]=0;
+      if(k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
+      else{S[k]=(S[k]||0)+1;if(k==="body")hp+=25;const nx=padKey(p);say(upOf(k).n+" が Lv"+S[k]+" になった"+(nx&&nx!=="hire"?" → 次は「"+upOf(nx).n.replace(/^\S+\s/,"")+"」":""),3);}
       trig(heroRef,"power",.8);pop(p.x,p.y,"強化!","#7dff9a",true);save();}
   }
 }
@@ -1655,7 +1666,7 @@ for(const sx of [-.8,.8]) box(.12,1.8,.12,0x6b4426,sx,.9,-.4,smith);box(2,.14,1.
 const smithTag=label();smithTag.s.scale.set(2.2,.82,1);smithTag.s.position.set(U(WEAP.x),2.8,U(WEAP.y));smithTag.set("武器屋","🪙で強化");
 dressModel(smith,"b_workshop",2.9,smith.children.slice(),Math.PI);
 const guildTag=label();guildTag.s.scale.set(2,.75,1);guildTag.s.position.set(U(230),1.7,U(170));guildTag.set("集会所","🪙で仲間を強化");
-const fortTag=label();fortTag.s.scale.set(2,.75,1);fortTag.s.position.set(0,1.7,U(WL-150));fortTag.set("柵の強化","🪵で補強");
+const fortTag=label();fortTag.s.scale.set(2,.75,1);fortTag.s.position.set(U(-120),1.7,U(WL-165));fortTag.set("柵の強化","🪵で補強");
 const chestView=group(0,0);box(.8,.5,.55,0x9c5b2a,0,.25,0,chestView);box(.86,.2,.6,0xb86f33,0,.6,0,chestView);box(.14,.74,.62,0xffcf33,0,.37,0,chestView);
 const folk=[];
 const flakes=new THREE.BufferGeometry(), fp=new Float32Array(900);
@@ -1851,8 +1862,11 @@ const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷",haul:"🛷
 function openShop(){
   sheet("⚒️ 強化",(body)=>{
     body.append(mk("div","sub","強化は町の中の「強化の場所」(地面の光るパネル)で行います。\nパネルの上で立ち止まると、コインや木材が自動で納められます。"));
-    for(const p of PADS){const s=padState(p),u=upOf(p.k);
-      body.append(rowEl(s.ic,s.name+"  "+s.lv,(u?u.d:"雇った兵士がやぐらで敵を撃つ")+"\n📍 "+p.where,s.max?"最大":s.lock?"🔒":(s.coin?"🪙 ":"🪵 ")+s.cost,true,()=>{}));}
+    body.append(mk("div","sec","いまの強化(場所ごとに順番に1つずつ)"));
+    for(const p of PADS){const s=padState(p),u=s.key&&s.key!=="hire"?upOf(s.key):null;if(p.dyn&&!PLOTS.some((q,i)=>i<S.built&&q.role==="barracks"))continue;
+      body.append(rowEl(s.ic,"📍 "+p.where+" : "+s.name+"  "+s.lv,u?u.d:s.key==="hire"?"雇った兵士がやぐらで敵を撃つ":"",s.max?"完了":s.lock?"🔒":(s.coin?"🪙 ":"🪵 ")+s.cost,true,()=>{}));}
+    body.append(mk("div","sec","強化のレベル"));
+    for(const u of UP) body.append(rowEl(UPIC[u.k],u.n.replace(/^\S+\s/,"")+"  Lv"+(S[u.k]||0)+(u.max?"/"+u.max:""),u.d,"",true,()=>{}));
   });
 }
 function openBag(){
