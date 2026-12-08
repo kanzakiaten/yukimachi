@@ -215,7 +215,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const $ = id => document.getElementById(id);
 const cv = $("c");
 const KEY = "yukimachi-v1";
-const fresh = () => ({stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,haul:0,fb:[],diff:1,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
+const fresh = () => ({stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,haul:0,fort:0,squad:0,fb:[],diff:1,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
 let S = fresh();
 try { const v=JSON.parse(localStorage.getItem(KEY)); if(v) S={...fresh(),...v}; } catch(e){}
 // 永続データ(遺産・解放キャラ)の整え。既存のセーブは全キャラ解放済みにする
@@ -277,9 +277,11 @@ const site=i=>PLOTS[i]||WALLS[i-PLOTS.length]||GATE;
 // 柵(壁)のパネル。敵に壊されると穴があき、直さないと先へ進めない
 const FENCE=WALLS.map((w,i)=>({i,x:w.x,y:w.y,hor:w.hor,side:w.hor?(w.y>0?0:2):(w.x>0?1:3),al:w.hor?w.x:w.y,broken:(S.fb||[]).includes(i),hp:0,max:0,
   repair:true,done:false,n:"柵の修理",cost:Math.round(8*(1+.35*(S.stage-1))),flash:0}));
-const fmax=f=>Math.round(180*(1+.25*(S.stage-1))*(PLOTS.length+f.i<S.built?3:1));
+S.fort=S.fort||0;S.squad=S.squad||0;
+const fmax=f=>Math.round(260*(1+.25*(S.stage-1))*(1+.25*S.fort)*(PLOTS.length+f.i<S.built?3:1));
 function fixFence(){for(const f of FENCE){const m=fmax(f);if(!f.max){f.max=m;f.hp=f.broken?0:m;}else if(f.max!==m){const r=f.hp/f.max;f.max=m;f.hp=r*m;}}}
-const bmax=()=>Math.round(160*(1+.2*(S.stage-1)));
+const bmax=()=>Math.round(200*(1+.2*(S.stage-1))*(1+.25*S.fort));
+function fixBuildings(){const m=bmax();for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.hp===undefined)continue;if(p.max!==m){const r=p.hp/p.max;p.max=m;p.hp=r*m;}}}
 const bhp=p=>{if(p.hp===undefined){p.hp=p.max=bmax();}return p;};
 const cur=()=>FENCE.find(f=>f.broken)||site(S.built);   // 今やる仕事(壊れた柵の修理が最優先)
 // 町の囲いは通り抜けられない。人は4か所の入口から、壊れた柵の穴は誰でも通れる
@@ -634,7 +636,7 @@ function update(dt){
     give=0;S.carry--;S.paid++;S.total++;
     payCheck(b);
   }
-  fixFence();cutting(dt);hauling(dt);guarding(dt);carpentering(dt);
+  fixFence();fixBuildings();heroRepair(dt);cutting(dt);hauling(dt);guarding(dt);carpentering(dt);
   for(const f of FENCE) f.flash=Math.max(0,f.flash-dt);
   work+=dt*workers()*rate()*(nightF>.5?.2:1);
   const n=Math.floor(work); if(S.pile>=pileCap()){work=Math.min(work,.99);} else {S.pile=Math.min(pileCap(),S.pile+n);work-=n;}
@@ -650,9 +652,12 @@ const UP=[
   {k:"boot",n:"🥾 長靴",d:"移動が速くなる",base:20},
   {k:"body",n:"🧥 防寒着",d:"体力 +25",base:25},
   {k:"crew",n:"👷 きこり訓練",d:"集める速さ +20%",base:40},
-  {k:"haul",n:"🛷 運び手",d:"住民の運搬が速く多くなり、運び手も増える",base:35}
+  {k:"haul",n:"🛷 運び手",d:"住民の運搬が速く多くなり、運び手も増える",base:35},
+  {k:"fort",n:"🧱 柵の補強",d:"柵と建物の耐久 +25%",base:30},
+  {k:"squad",n:"🛡 討伐隊",d:"敵を追って戦う協力者が1人増える(最大6)",base:45,max:6}
 ];
-const price=u=>Math.round(u.base*Math.pow(1.35,S[u.k]));
+const price=u=>Math.round(u.base*Math.pow(1.35,S[u.k]||0));
+const upMax=u=>u.max&&(S[u.k]||0)>=u.max;
 const maxHp=()=>Math.round((100+S.body*25+(C().hp||0)+R_("heart")*40+(S.hpBonus||0)+perkLv("hp")*10)*Math.pow(.75,R_("blood")));
 const wolves=[];
 const power=()=>S.axe+S.body+(S.bag+S.boot+S.crew)/3;
@@ -677,6 +682,18 @@ function killWolf(foe){
   else if(foe.big||foe.boss) say((foe.boss?"森の主":"大オオカミ")+"を撃退! 🪙+"+c,2);
 }
 function breakFx(x,y){for(let k=0;k<14;k++)fly(V(U(x),.8,U(y)),V(U(x)+(Math.random()-.5)*5,.1,U(y)+(Math.random()-.5)*5),0x8a5a33,.9,2);}
+// 傷んだ(まだ壊れていない)柵・建物を探す。主人公は木を使って回復できる
+function findDamaged(x,y,maxD=1e9,ratio=1){let best=null,bd=maxD;
+  for(const f of FENCE){if(f.broken||f.hp>=f.max*ratio-.5)continue;const q=panelPoint(f,x,y,0),d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best={f,x:q.x,y:q.y,d};}}
+  for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.hp===undefined||p.hp>=p.max*ratio-.5)continue;const d=Math.hypot(p.x-x,p.y-y)-50;if(d<bd){bd=d;best={p,x:p.x,y:p.y,d};}}
+  return best;}
+let repT=0;
+function heroRepair(dt){
+  repT-=dt;if(repT>0||S.carry<=0||paused)return;
+  const site_=cur();if(!site_.repair&&site_.done!==true&&near(site_,130))return; // 建築予定地の近くでは建築を優先
+  const t=findDamaged(P.x,P.y,95);if(!t)return;
+  repT=.28;S.carry--;const o=t.f||t.p,add=o.max*.16;o.hp=Math.min(o.max,o.hp+add);if(t.f)t.f.flash=.15;
+  fly(V(U(P.x),1,U(P.y)),V(U(t.x),.8,U(t.y)),0xc89a5a,.3,.4);pop(t.x,t.y,"+"+Math.round(add),"#7dff9a",true);}
 function dmgFence(f,amt){
   if(f.broken) return; f.hp-=amt; f.flash=.2;
   if(f.hp<=0){f.hp=0;f.broken=true;S.fb=[...new Set([...(S.fb||[]),f.i])];breakFx(f.x,f.y);say("💥 柵が壊された! 敵が町に入ってくる。直さないと先へ進めない",5);save();}
@@ -693,14 +710,18 @@ function nearestBuilt(x,y){let b=null,bd=1e9;for(let i=0;i<S.built&&i<PLOTS.leng
 // 衛兵: 持ち場(柵の内側)から近くの敵を撃つ
 const GUARDS=[];
 function guarding(dt){
-  const n=roleCount("guard");
+  const n=roleCount("guard")+(S.squad||0);
   while(GUARDS.length<n) GUARDS.push({x:FIRE.x,y:FIRE.y,cd:Math.random(),mv:false,dx:0,dy:1,side:GUARDS.length%2?1:-1});
   GUARDS.length=n;
-  GUARDS.forEach((k,i)=>{const f=FENCE[(i*3)%FENCE.length],post=panelPoint(f,f.al+(i%2?60:-60),f.al,-50);
-    walkTo(k,post.x,post.y,95,dt,12);k.cd-=dt;
-    let t=null,bd=520;for(const w of wolves){if(w.dead)continue;const d=Math.hypot(w.x-k.x,w.y-k.y);if(d<bd){bd=d;t=w;}}
-    k.aim=t?{x:t.x-k.x,y:t.y-k.y}:null;
-    if(t&&k.cd<=0&&!k.mv){k.cd=1.4;const dm=foeHp()*.1+10;t.hp-=dm;t.flash=.15;pop(t.x,t.y,String(Math.round(dm)),"#cfe8ff");
+  GUARDS.forEach((k,i)=>{
+    // 近くに敵がいれば追って戦う(囲いの内側から)。いなければ持ち場に戻る
+    let t=null,bd=900;for(const w of wolves){if(w.dead)continue;const d=Math.hypot(w.x-k.x,w.y-k.y);if(d<bd){bd=d;t=w;}}
+    const f0=FENCE[(i*3)%FENCE.length];let post=panelPoint(f0,f0.al+(i%2?60:-60),f0.al,-50);
+    if(t){const q=nearestPanel(t.x,t.y);const inner=inn(t.x,t.y)?{x:t.x,y:t.y}:panelPoint(q,t.x+(i%3-1)*50,t.y+(i%3-1)*50,-70);post={x:inner.x,y:inner.y};}
+    walkTo(k,post.x,post.y,t?125:95,dt,t?70:12);k.cd-=dt;
+    const td=t?Math.hypot(t.x-k.x,t.y-k.y):1e9;
+    k.aim=t&&td<560?{x:t.x-k.x,y:t.y-k.y}:null;
+    if(t&&td<560&&k.cd<=0){k.cd=1.2;const dm=(foeHp()*.1+10)*(1+.12*(S.squad||0));t.hp-=dm;t.flash=.15;t.agro=Math.max(t.agro||0,2);pop(t.x,t.y,String(Math.round(dm)),"#cfe8ff");
       fly(V(U(k.x),1.3,U(k.y)),V(U(t.x),.7,U(t.y)),0xffe9a0,.22,.5);if(t.hp<=0&&!t.dead)killWolf(t);}
   });
 }
@@ -718,7 +739,10 @@ function carpentering(dt){
       for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.hp===undefined||p.hp>=p.max-.5)continue;const d=Math.hypot(k.x-p.x,k.y-p.y);if(d<bd){bd=d;best={p};}}
       k.tg=best;}
     if(k.tg){const f=k.tg.f,p=k.tg.p,pt=f?panelPoint(f,k.x,k.y,-45):{x:p.x,y:p.y+62};
-      if(walkTo(k,pt.x,pt.y,100,dt,22)){k.work=true;if(f){f.hp=Math.min(f.max,f.hp+9*dt);}else{p.hp=Math.min(p.max,p.hp+9*dt);}k.dx=(f?f.x:p.x)-k.x;k.dy=(f?f.y:p.y)-k.y;}}
+      if(walkTo(k,pt.x,pt.y,100,dt,22)){
+        if((k.mat||0)<=0&&S.pile>0){S.pile--;k.mat=24;} // 修理には資材置き場の木を使う
+        if((k.mat||0)>0){const hl=Math.min(k.mat,9*dt);k.mat-=hl;k.work=true;if(f){f.hp=Math.min(f.max,f.hp+hl);}else{p.hp=Math.min(p.max,p.hp+hl);}}
+        k.dx=(f?f.x:p.x)-k.x;k.dy=(f?f.y:p.y)-k.y;}}
     else walkTo(k,FIRE.x-40,FIRE.y+10,80,dt,30);
   }
 }
@@ -812,13 +836,20 @@ function combat(dt){
         else{tf=nearestPanel(w.x,w.y);const q=panelPoint(tf,w.x,w.y,26);tx=q.x;ty=q.y;mode="fence";}
       } else if(bp){tp=bp;tx=bp.x;ty=bp.y;mode="bldg";}
     }
+    // 動物らしい挙動: 傷つくと逃げる / 近づくと飛びかかる / 仲間と重ならない
+    w.flee=Math.max(0,(w.flee||0)-dt);
+    if(!w.boss&&!w.fled&&w.hp<w.max*.25){w.fled=true;w.flee=3.2;}
+    if(w.flee>0){const ax=w.x-P.x,ay=w.y-P.y,l=Math.hypot(ax,ay)||1;tx=w.x+ax/l*300;ty=w.y+ay/l*300;mode="flee";}
     const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy)||1;
-    const stop=mode==="hero"?42:mode==="fence"?16:mode==="bldg"?64:14;
+    const stop=mode==="flee"?14:mode==="hero"?42:mode==="fence"?16:mode==="bldg"?64:14;
     w.moving=d>stop;
-    if(w.moving){const v=(w.v||80)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;}w.bite=Math.max(w.bite,.5);}
+    if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;}}
+    if(w.moving){const v=(w.v||80)*(w.lunge>0?2.2:1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
+      for(const o of wolves){if(o===w||o.dead)continue;const sx=w.x-o.x,sy=w.y-o.y,sd=Math.hypot(sx,sy);if(sd<34&&sd>.1){const k=(34-sd)*.5*Math.min(1,dt*6);w.x+=sx/sd*k;w.y+=sy/sd*k;}}
+      const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}w.bite=Math.max(w.bite,.5);}
     else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*.6*dt);w.face={x:dx,y:dy};}
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
-    else if(wIn===hIn){w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    else if(mode!=="flee"&&wIn===hIn){w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
@@ -1429,6 +1460,7 @@ function draw(now,dt){
   { let tg=site_,msg,place;
     const boss=wolves.find(w=>w.gate&&!w.dead);
     if(site_.done){ if(gateLocked()){tg=boss||GATE;msg="城門の主を倒そう";place="城門の主";} else {msg="次の土地へ向かおう";place="城門";} }
+    else if(S.carry>0&&findDamaged(P.x,P.y,1e9,.7)){ const d=findDamaged(P.x,P.y,1e9,.7);tg={x:d.x,y:d.y};msg=d.f?"傷んだ柵を木で直そう":"傷んだ建物を木で直そう";place=d.f?"柵":"建物"; }
     else if(S.carry>0){ msg=site_.repair?"柵を直そう":site_.n+"に向かおう";place=site_.repair?"柵":site_.n; }
     else if(S.pile>0){ tg=PILE;msg="資材置き場へ向かおう";place="資材置き場"; }
     else { const ready=trees.filter(t=>!t.wait);if(ready.length)tg=ready.reduce((a,b)=>dist(a,P)<dist(b,P)?a:b);msg="森で木を集めよう";place="森"; }
@@ -1503,24 +1535,32 @@ function hudUpdate(){
   setT("relchip","🔮 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0));
   
   setT("stagename","ステージ"+S.stage+" "+TH.n);
-  const aff=UP.some(u=>S.coins>=price(u));
+  const aff=UP.some(u=>!upMax(u)&&S.coins>=price(u));
   $("openbadge").hidden=!aff;
   $("whobadge").hidden=!Object.keys(CHARS).some(id=>!S.meta.unl.includes(id)&&S.soul>=CHAR_COST[id]);
   $("bagbadge").hidden=!(S.picks>0);
 }
 let pr=Math.min(1.75,devicePixelRatio),frames=0,acc=0;
 // 重い端末では自動で画質を下げる
-function perf(dt){acc+=dt;if(++frames<150)return;const avg=acc/frames;frames=0;acc=0;
-  if(avg>.034&&fxLevel>0){fxLevel--;if(fxLevel===1){bloom.enabled=false;}else{pr=1;resize();}}}
+let perfWarm=0,goodFrames=0;
+function perf(dt){
+  perfWarm+=dt;if(perfWarm<12)return; // 起動直後(読み込み中)は計測しない
+  acc+=dt;if(++frames<240)return;const avg=acc/frames;frames=0;acc=0;
+  if(avg>.045&&fxLevel>0){ // 本当に重いときだけ、少しずつ下げる
+    fxLevel--;goodFrames=0;if(fxLevel===1){pr=Math.min(pr,1.25);resize();}else{bloom.enabled=false;pr=1;resize();}
+  } else if(avg<.024&&fxLevel<2){ // 余裕があれば戻す
+    if(++goodFrames>=3){goodFrames=0;fxLevel++;bloom.enabled=true;pr=fxLevel===2?Math.min(1.75,devicePixelRatio):Math.min(1.25,devicePixelRatio);resize();}
+  } else goodFrames=0;
+}
 function resize(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?44:36;cam.updateProjectionMatrix();}
 onresize=resize;resize();
 
 
-const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷",haul:"🛷"};
+const UPIC={axe:"🪓",bag:"🎒",boot:"👢",body:"🧥",crew:"👷",haul:"🛷",fort:"🧱",squad:"🛡"};
 function openShop(){
   sheet("⚒️ 強化",(body,redraw)=>{
     body.append(mk("div","sub","所持コイン 🪙 "+S.coins+"\nコインを使うと強くなる。ただし敵も一緒に強くなる。"));
-    for(const u of UP){const p=price(u);body.append(rowEl(UPIC[u.k],u.n.replace(/^\S+\s/,"")+"  Lv"+S[u.k],u.d,"🪙 "+p,S.coins<p,()=>{buy(u);redraw();}));}
+    for(const u of UP){const p=price(u),mx=upMax(u);body.append(rowEl(UPIC[u.k],u.n.replace(/^\S+\s/,"")+"  Lv"+(S[u.k]||0)+(u.max?"/"+u.max:""),u.d,mx?"最大":"🪙 "+p,mx||S.coins<p,()=>{buy(u);redraw();}));}
   });
 }
 function openBag(){
