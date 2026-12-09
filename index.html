@@ -263,6 +263,14 @@ body.ontitle #log{display:none}
 #wmap .spring{text-align:center;padding-top:16vh;animation:fade 1.2s}
 #wmap .sp1{font-size:120px;line-height:1;filter:drop-shadow(0 0 24px #9fe8ff)}
 #wmap .sp2{font:900 30px "DotGothic16",system-ui;color:#2a6a8a;text-shadow:0 2px 0 #fff;margin-top:8px}
+
+/* ログは小さく2行だけ。しばらく新しい知らせがなければ消える。過去ログは📜ボタンから */
+#log{bottom:calc(env(safe-area-inset-bottom) + 148px);left:56px;width:min(58vw,250px);max-height:none;padding:3px 8px;gap:1px;border:0;border-image:none;border-radius:10px;background:#1e1208a6;font-size:11px;line-height:15px;pointer-events:none;transition:opacity .8s}
+#log.idle{opacity:0}
+#logbtn{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 148px);width:38px;height:38px;border-radius:50%;padding:0;z-index:2;background:url(assets/ui/round_brown_dark.png) center/100% 100%;font-size:18px;box-shadow:0 2px 4px #0006}
+body.ontitle #logbtn{display:none}
+[data-dev=pc] #log{bottom:18px;left:62px}
+[data-dev=pc] #logbtn{bottom:18px;left:14px}
 </style>
 </head>
 <body class="ontitle">
@@ -276,7 +284,7 @@ body.ontitle #log{display:none}
 <button value="up">はじめての人(新規登録)</button>
 <button type="button" id="authclose">閉じる</button>
 </form></dialog>
-<div id="pops"></div><div id="toasts" hidden></div><div id="log" title="タップで過去のログ"></div><div id="banner"><b id="bantitle"></b><span id="bansub"></span></div>
+<div id="pops"></div><div id="toasts" hidden></div><div id="log"></div><button id="logbtn" aria-label="ログ">📜</button><div id="banner"><b id="bantitle"></b><span id="bansub"></span></div>
 <div id="stick"><b class="u">▲</b><b class="d">▼</b><b class="l">◀</b><b class="r">▶</b><i id="knob"></i></div>
 <div id="hud">
   <div id="tl">
@@ -612,7 +620,7 @@ function pushLog(t){
   LOG.push({t,at:Date.now(),hm:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")});if(LOG.length>150)LOG.shift();
   drawLog(true);}
 function drawLog(fresh){
-  const box=$("log");if(!box)return;box.innerHTML="";const shown=LOG.slice(-5);
+  const box=$("log");if(!box)return;box.innerHTML="";const shown=LOG.slice(-2);const lastAt=LOG.length?LOG[LOG.length-1].at:0;box.classList.toggle("idle",Date.now()-lastAt>6000);
   shown.forEach((e,i)=>{const d=document.createElement("div");d.textContent=e.t;const age=shown.length-1-i,old=(Date.now()-e.at)/1000;
     const f=Math.max(age,old>14?3:old>8?2:old>4?1:0);d.style.opacity=[1,.72,.48,.3,.18][Math.min(4,f)];d.style.filter="blur("+[0,.4,.9,1.4,1.9][Math.min(4,f)]+"px)";
     if(fresh&&i===shown.length-1)d.className="new";box.append(d);});}
@@ -2237,7 +2245,7 @@ function openMenu(){
     const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);
   });
 }
-$("log").onclick=()=>{if(!titleOn)openLog();};
+$("logbtn").onclick=()=>{if(!titleOn)openLog();};
 $("coinplus").onclick=()=>{if(!paused&&!titleOn)openChars();};$("gemplus").onclick=()=>{if(!paused&&!titleOn)openMeta(false);};
 $("who").onclick=()=>{if(!paused)openChars();};
 $("bag").onclick=()=>{if(!paused)openBag();};
