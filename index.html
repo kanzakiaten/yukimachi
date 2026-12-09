@@ -1600,8 +1600,9 @@ function combat(dt){
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
     // 噛みつき: 主人公のすぐそばにいれば、動いていても一定間隔で噛む(主人公が走り回っても当たる)
     const hd=Math.hypot(P.x-w.x,P.y-w.y);
-    if(mode!=="flee"&&wIn===hIn&&hd<58){w.bite-=dt;if(w.bite<=0){w.bite=1.5;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
-    else w.bite=Math.min(1,Math.max(w.bite,.6));
+    // 噛みつき: 主人公にふれた瞬間にかみつく(次は1.5秒後)。w.bite は口を開ける動きのタイマー
+    w.bcd=Math.max(0,(w.bcd||0)-dt);w.bite=Math.min(1,w.bite+dt);
+    if(mode!=="flee"&&wIn===hIn&&hd<58){if(w.bcd<=0){w.bcd=1.5;w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
@@ -1976,16 +1977,16 @@ function drawWolves(dt){
 
     v.legs.forEach((l,i)=>l.rotation.x=w.moving?Math.sin(v.phase+(i===1||i===2?Math.PI:0))*.7:0);
     v.tail.rotation.y=Math.sin(v.phase)*(w.moving?.5:.25);
-    {const mv=w.moving&&!w.dead,lunge=!w.moving&&w.bite<.25;v.age=(v.age||0)+dt;
+    {const mv=w.moving&&!w.dead,lunge=w.bite<.25;v.age=(v.age||0)+dt;
      v.body.position.y=mv?Math.abs(Math.sin(v.phase))*.1:Math.sin(v.phase*.5)*.012;v.body.rotation.x=mv?Math.sin(v.phase)*.07:(w.flash>0?-.3*w.flash/.18:0);
      const howl=v.age<1.1;v.head.rotation.x=howl?-.7*Math.sin(c01(v.age/1.1)*PI_):lunge?.3:mv?.12:Math.sin(v.phase*.5)*.04;v.head.position.z=.38+(lunge?.16:0);
      // まばたき・耳ぴくぴく・噛みつく口・しっぽふりふり
      v.blink-=dt;const shut=v.blink<0;if(v.blink<-.12)v.blink=2+Math.random()*3.5;for(const e of v.eyes)e.scale.y=w.dead?.15:shut?.12:1;
      v.twitch-=dt;if(v.twitch<0){v.twitch=2+Math.random()*4;v.tw=.25;}v.tw=Math.max(0,(v.tw||0)-dt);v.ears.forEach((e,i)=>e.rotation.x=v.tw>0&&i===0?Math.sin(v.tw*40)*.35:(mv?-.25:0));
-     v.mouth.scale.y=lunge||(w.bite<.35&&!w.moving)?1:.01;
+     v.mouth.scale.y=lunge||w.bite<.35?1:.01;
      v.tail.rotation.x=-.25+(mv?.15:Math.sin(v.age*2)*.05);v.tail.rotation.y=Math.sin(v.phase*(mv?1:2.2))*(mv?.5:.45);
      if(w.dead){v.body.rotation.z=Math.min(1.4,(v.body.rotation.z||0)+dt*4);}}
-    v.body.position.z=!w.moving&&w.bite<.25?.25:0;
+    v.body.position.z=w.bite<.25?.25:0;
     v.body.rotation.z=w.dead?Math.min(1.5,w.dead*6):0;
     const s=v.base*(1+w.flash)*(w.dead>.4?Math.max(.01,1-(w.dead-.4)*3):1);v.o.scale.setScalar(s);
     const k=Math.max(.001,w.hp/w.max);v.fill.scale.x=k;v.fill.position.x=-.45*(1-k);v.bar.visible=!w.dead&&w.hp<w.max;
