@@ -378,7 +378,7 @@ const PLOTS=[];
     if(Math.abs(x)<=150&&Math.abs(y)<=150) continue;   // 中央の広場
     if(x===0||y===0) continue;                         // 4つの入口へ続く道
     if(Math.hypot(x-230,y-35)<140) continue;           // 市場の周り
-    if(Math.hypot(x,y+195)<160) continue;              // 資材置き場の周り
+    if(Math.abs(x)<240&&y>-370&&y<-60) continue;       // 資材置き場の倉庫の周り(角を回れるように広めに空ける)
     if(Math.hypot(x+230,y-35)<140) continue;           // 武器屋の周り
     if(Math.abs(x)<=150&&y>=WL-260) continue;          // 柵の強化場所(南の入口の内側)
     slots.push({x:x+Math.round((rand()-.5)*20),y:y+Math.round((rand()-.5)*20),k:Math.hypot(x,y)+rand()*40});
@@ -438,7 +438,7 @@ function panelPoint(f,x,y,off){const al=f.hor?x:y,c=Math.max(f.al-WH+25,Math.min
 function obstacleList(){
   const L=[];for(const o of ROCKS)L.push([o.x,o.y,o.r]);
   for(let i=0,n=Math.min(S.built,PLOTS.length);i<n;i++)L.push([PLOTS[i].x,PLOTS[i].y,HOUSE_R]);
-  L.push([SHOP.x,SHOP.y,34],[WEAP.x,WEAP.y,36],[PILE.x,PILE.y-85,150]); // 資材置き場は大きな1つの円として回り込む
+  L.push([SHOP.x,SHOP.y,34],[WEAP.x,WEAP.y,36]); // 資材置き場(横長の建物)は角を回って避ける(storeDetour)
   for(const t of TOWERS)if(t.i<(S.tower||0))L.push([t.x,t.y,42]);return L;}
 let OBS=[],obsT=-1;
 function gateRoute(k,tx,ty){
@@ -449,18 +449,34 @@ function gateRoute(k,tx,ty){
   const along=g[0]?k.y:k.x,acr=g[0]?k.x*g[0]:k.y*g[1];
   if((Math.abs(along)<GW-20&&Math.abs(acr-WL)<85)||Math.hypot(k.x-first.x,k.y-first.y)<28)return second;
   return first;}
+// 資材置き場の倉庫(横長)をまっすぐ横切る道なら、近い角を回る
+const SBOX={x0:-150,x1:150,y0:-110-85-80,y1:-110-85+72}; // 資材置き場(PILE=0,-110)の倉庫
+function segBox(ax,ay,bx,by,B){let t0=0,t1=1;const dx=bx-ax,dy=by-ay;
+  for(const [p,q] of [[-dx,ax-B.x0],[dx,B.x1-ax],[-dy,ay-B.y0],[dy,B.y1-ay]]){if(p===0){if(q<0)return false;}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}}}
+  return t0<t1;}
+function storeDetour(k,gx,gy){
+  const inB=(x,y)=>x>SBOX.x0&&x<SBOX.x1&&y>SBOX.y0&&y<SBOX.y1;
+  if(inB(gx,gy)||inB(k.x,k.y)||!segBox(k.x,k.y,gx,gy,SBOX))return null;
+  const m=26,cs=[[SBOX.x0-m,SBOX.y0-m],[SBOX.x1+m,SBOX.y0-m],[SBOX.x0-m,SBOX.y1+m],[SBOX.x1+m,SBOX.y1+m]];
+  let best=null,bd=1e9;
+  for(const c of cs){if(Math.hypot(c[0]-k.x,c[1]-k.y)<20)continue;if(segBox(k.x,k.y,c[0],c[1],SBOX))continue;const d=Math.hypot(c[0]-k.x,c[1]-k.y)+Math.hypot(gx-c[0],gy-c[1])+(segBox(c[0],c[1],gx,gy,SBOX)?400:0);if(d<bd){bd=d;best=c;}}
+  return best?{x:best[0],y:best[1]}:null;}
 function walkTo(k,tx,ty,spd,dt,arr){
   if(obsT!==T){obsT=T;OBS=obstacleList();}
   const fd=Math.hypot(tx-k.x,ty-k.y);
   if(fd<=arr){k.mv=false;k.stuck=0;return true;}
-  const via=gateRoute(k,tx,ty);const gx=via?via.x:tx,gy=via?via.y:ty;
+  const via=gateRoute(k,tx,ty);let gx=via?via.x:tx,gy=via?via.y:ty;
+  // 倉庫の角を回る: 一度決めた角は着くまで変えない(行ったり来たりしない)
+  if(k.det&&(Math.hypot(k.x-k.det.x,k.y-k.det.y)<24||Math.hypot(k.det.gx-gx,k.det.gy-gy)>60||(k.det.t-=dt)<0))k.det=null;
+  if(!k.det){const sd=storeDetour(k,gx,gy);if(sd)k.det={x:sd.x,y:sd.y,gx,gy,t:6};}
+  if(k.det){gx=k.det.x;gy=k.det.y;}
   let dx=gx-k.x,dy=gy-k.y,d=Math.hypot(dx,dy)||1;let ux=dx/d,uy=dy/d;const v=spd*dt;
   // 前方の障害物を見つけて回り込む
   const look=Math.min(d,110);let hitO=null,ht=1e9;
   for(const o of OBS){const cx=o[0]-k.x,cy=o[1]-k.y,t=cx*ux+cy*uy;if(t<0||t>look+o[2])continue;const px=cx-ux*t,py=cy-uy*t,r=o[2]+14;
     if(px*px+py*py<r*r&&t<ht){if(Math.hypot(gx-o[0],gy-o[1])<o[2]+6)continue;ht=t;hitO=o;}}
   if(hitO){const cx=hitO[0]-k.x,cy=hitO[1]-k.y,cr=ux*cy-uy*cx;
-    if(!k.avT||k.avO!==hitO){k.avSide=cr>0?-1:1;k.avO=hitO;}k.avT=.6;
+    if(!(k.avT>0)){k.avSide=cr>0?-1:1;}k.avO=hitO;k.avT=.8; // 回る向きはしばらく固定(左右にぶれない)
     const s=k.avSide,tx2=-cy*s,ty2=cx*s,tl=Math.hypot(tx2,ty2)||1,cl=Math.hypot(cx,cy)||1,close=Math.max(0,1-(cl-hitO[2])/70);
     ux=ux*(1-close*.85)+tx2/tl*(.6+close*.6);uy=uy*(1-close*.85)+ty2/tl*(.6+close*.6);const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;}
   else if(k.avT)k.avT=Math.max(0,k.avT-dt);
@@ -1266,7 +1282,9 @@ function carpentering(dt){
       for(const f of FENCE){if(f.broken||f.hp>=f.max-.5)continue;const d=Math.hypot(k.x-f.x,k.y-f.y);if(d<bd){bd=d;best={f};}}
       for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.hp===undefined||p.hp>=p.max-.5)continue;const d=Math.hypot(k.x-p.x,k.y-p.y);if(d<bd){bd=d;best={p};}}
       k.tg=best;}
-    if(k.tg){const f=k.tg.f,p=k.tg.p,pt=f?panelPoint(f,k.x,k.y,-45):{x:p.x,y:p.y+62};
+    if(k.tg&&!k.tg.pt){const f=k.tg.f,p=k.tg.p,same=CARPS.filter(o=>o!==k&&o.tg&&(o.tg.f===f&&f||o.tg.p===p&&p)).length;
+      k.tg.pt=f?(o=>panelPoint(f,f.hor?f.al+o:0,f.hor?0:f.al+o,-45))((same%2?1:-1)*Math.ceil(same/2)*55):{x:p.x+(same%3-1)*40,y:p.y+62};}
+    if(k.tg){const f=k.tg.f,p=k.tg.p,pt=k.tg.pt;
       if(walkTo(k,pt.x,pt.y,100,dt,22)){
         if((k.mat||0)<=0&&S.pile>0){S.pile--;k.mat=24;} // 修理には資材置き場の木を使う
         if((k.mat||0)>0){const hl=Math.min(k.mat,9*dt);k.mat-=hl;k.work=true;if(f){f.hp=Math.min(f.max,f.hp+hl);}else{p.hp=Math.min(p.max,p.hp+hl);}}
@@ -1676,7 +1694,7 @@ function drawWolves(dt){
   for(const w of wolves){
     let v=wolfViews.get(w); if(!v){const kind=w.boss?"boss":w.big?"big":Math.random()<.3?"pup":"normal";v=wolfModel(w.big,kind);v.base=w.boss?1.9:w.big?1.1:kind==="pup"?.6:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
-    if(!w.dead){const fx=(w.tgx??P.x)-w.x,fy=(w.tgy??P.y)-w.y;face(v.o,fx,fy,dt);}
+    if(!w.dead){const mvx=w.x-(v.px??w.x),mvy=w.y-(v.py??w.y),mvl=Math.hypot(mvx,mvy);const fx=w.moving&&mvl>.4?mvx:(w.tgx??P.x)-w.x,fy=w.moving&&mvl>.4?mvy:(w.tgy??P.y)-w.y;face(v.o,fx,fy,dt);}v.px=w.x;v.py=w.y;
 
     v.legs.forEach((l,i)=>l.rotation.x=w.moving?Math.sin(v.phase+(i===1||i===2?Math.PI:0))*.7:0);
     v.tail.rotation.y=Math.sin(v.phase)*(w.moving?.5:.25);
