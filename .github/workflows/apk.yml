@@ -16,7 +16,12 @@ jobs:
           distribution: temurin
           java-version: "17"
       - id: sdk
-        uses: android-actions/setup-android@v3
+        name: Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - id: gradle
         uses: gradle/actions/setup-gradle@v4
         with:
