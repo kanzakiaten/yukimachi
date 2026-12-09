@@ -1186,9 +1186,19 @@ trees.sort((a,b)=>dist(a,PILE)-dist(b,PILE));
 let joy=null; const keys={};
 function knob(){if(!joy){$("knob").style.transform="";return;}const l=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,42/l);$("knob").style.transform="translate("+joy.dx*k+"px,"+joy.dy*k+"px)";}
 function stopStick(){joy=null;knob();}
-cv.onpointerdown=e=>{if(paused)return;joy={x:e.clientX,y:e.clientY,dx:0,dy:0,src:"cv"};cv.setPointerCapture(e.pointerId);$("hint").style.opacity=0;};
-cv.onpointermove=e=>{if(joy&&joy.src==="cv"){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;knob();}};
-cv.onpointerup=cv.onpointercancel=stopStick;
+// ピンチイン・ピンチアウト(2本指)とホイールで拡大・縮小。1本指は今まで通り移動
+let ZOOM=(()=>{try{const v=Number(localStorage.getItem("yukimachi-zoom"));return v>=.5&&v<=1.6?v:1;}catch(e){return 1;}})();
+function setZoom(z){ZOOM=Math.max(.5,Math.min(1.6,z));try{localStorage.setItem("yukimachi-zoom",ZOOM.toFixed(2));}catch(e){}}
+const touchP=new Map();let pinch=null;
+const pinchD=()=>{const [a,b]=[...touchP.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;};
+cv.onpointerdown=e=>{touchP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  if(touchP.size>=2){pinch={d:pinchD(),z:ZOOM};if(joy&&joy.src==="cv")stopStick();return;}
+  if(paused)return;joy={x:e.clientX,y:e.clientY,dx:0,dy:0,src:"cv"};$("hint").style.opacity=0;};
+cv.onpointermove=e=>{if(touchP.has(e.pointerId))touchP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&touchP.size>=2){setZoom(pinch.z*pinch.d/pinchD());return;}
+  if(joy&&joy.src==="cv"){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;knob();}};
+cv.onpointerup=cv.onpointercancel=e=>{touchP.delete(e.pointerId);if(touchP.size<2)pinch=null;if(joy&&joy.src==="cv")stopStick();};
+cv.addEventListener("wheel",e=>{e.preventDefault();setZoom(ZOOM*Math.exp(e.deltaY*.0012));},{passive:false});
 {const st=$("stick");
  const mv=e=>{const r=st.getBoundingClientRect();joy={x:r.left+r.width/2,y:r.top+r.height/2,dx:e.clientX-(r.left+r.width/2),dy:e.clientY-(r.top+r.height/2),src:"st"};knob();};
  st.onpointerdown=e=>{if(paused)return;st.setPointerCapture(e.pointerId);mv(e);$("hint").style.opacity=0;};
@@ -1417,21 +1427,21 @@ function padState(p){
 const padPaid=k=>((S.padPaid||(S.padPaid={}))[k]||0);
 let padT=0,padStill=0,padLast={x:0,y:0};
 function padArt(p){
-  const c=document.createElement("canvas");c.width=256;c.height=160;const x=c.getContext("2d"),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.44),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.06;m.renderOrder=2;scene.add(m);
+  const c=document.createElement("canvas");c.width=512;c.height=320;const x=c.getContext("2d"),tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.94),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2+.42;m.position.y=.06+Math.sin(.42)*.97;m.renderOrder=2;scene.add(m);
   p.m=m;p.cv=x;p.tex=tex;p.key="";}
 function padDraw(p,on){
-  const s=padState(p),paid=s.key?padPaid(s.key):0,key=[s.name,s.lv,s.cost,paid,s.lock,s.max,on].join("|");if(key===p.key)return;p.key=key;
-  const x=p.cv;x.clearRect(0,0,256,160);
+  const s=padState(p),paid=s.key?padPaid(s.key):0,key=[s.name,s.lv,s.cost,paid,s.lock,s.max,on,s.mat?s.mat.have:"",ICONV].join("|");if(key===p.key)return;p.key=key;
+  const x=p.cv;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,512,320);x.setTransform(2,0,0,2,0,0);x.__ol=5;
   const r=(a,b,w,hh,rr)=>{x.beginPath();x.moveTo(a+rr,b);x.arcTo(a+w,b,a+w,b+hh,rr);x.arcTo(a+w,b+hh,a,b+hh,rr);x.arcTo(a,b+hh,a,b,rr);x.arcTo(a,b,a+w,b,rr);x.closePath();};
-  r(6,6,244,148,22);x.fillStyle=s.lock?"#1a2233cc":on?"#3a2a08e0":"#132036d0";x.fill();x.lineWidth=7;x.setLineDash(s.max||s.lock?[]:[16,10]);x.strokeStyle=s.max?"#7dff9a":s.lock?"#7a8499":on?"#fff3b0":"#ffd36b";x.stroke();x.setLineDash([]);
-  richText(x,s.ic+" "+s.name,128,52,30,"#fff");
-  richText(x,s.lv+(s.mat&&!s.max&&!s.lock?"   "+MATS[s.mat.k].i+" "+Math.min(s.mat.have,s.mat.need)+"/"+s.mat.need:""),128,84,22,s.mat&&s.mat.have<s.mat.need&&!s.max&&!s.lock?"#ffb0a0":"#cfe0ff");
-  if(s.max) richText(x,"最大",128,128,30,"#7dff9a");
-  else if(s.lock) richText(x,"🔒 "+s.lock,128,126,19,"#c9d2e6");
-  else if(s.mat&&s.mat.have<s.mat.need) richText(x,MATS[s.mat.k].i+" "+MATS[s.mat.k].n+"があと "+(s.mat.need-s.mat.have)+" 必要",128,130,20,"#ffb0a0");
+  r(6,6,244,148,22);x.fillStyle=s.lock?"#1a2233e6":on?"#3a2a08f0":"#0e1a2eeb";x.fill();x.lineWidth=7;x.setLineDash(s.max||s.lock?[]:[16,10]);x.strokeStyle=s.max?"#7dff9a":s.lock?"#7a8499":on?"#fff3b0":"#ffd36b";x.stroke();x.setLineDash([]);
+  richText(x,s.ic+" "+s.name,128,50,s.name.length>9?28:35,"#fff");
+  richText(x,s.lv+(s.mat&&!s.max&&!s.lock?"   "+MATS[s.mat.k].i+" "+Math.min(s.mat.have,s.mat.need)+"/"+s.mat.need:""),128,88,28,s.mat&&s.mat.have<s.mat.need&&!s.max&&!s.lock?"#ffb0a0":"#cfe0ff");
+  if(s.max) richText(x,"最大",128,130,32,"#7dff9a");
+  else if(s.lock) richText(x,"🔒 "+s.lock,128,128,21,"#c9d2e6");
+  else if(s.mat&&s.mat.have<s.mat.need) richText(x,MATS[s.mat.k].i+" "+MATS[s.mat.k].n+" あと"+(s.mat.need-s.mat.have),128,136,29,"#ffb0a0");
   else{const k=Math.min(1,paid/s.cost);r(26,104,204,16,8);x.fillStyle="#0008";x.fill();if(k>0){r(26,104,Math.max(16,204*k),16,8);x.fillStyle=s.coin?"#ffd33d":"#c8925a";x.fill();}
-    richText(x,(s.coin?"🪙 ":"🪵 ")+paid+" / "+s.cost,128,146,22,"#ffe27a");}
+    richText(x,(s.coin?"🪙 ":"🪵 ")+paid+" / "+s.cost,128,148,29,"#ffe27a");}
   p.tex.needsUpdate=true;}
 function padsUpdate(dt){
   if(Math.hypot(P.x-padLast.x,P.y-padLast.y)>.5)padStill=0;else padStill+=dt;padLast={x:P.x,y:P.y};
@@ -1576,7 +1586,6 @@ function combat(dt){
     }
     // 動物らしい挙動: 傷つくと逃げる / 近づくと飛びかかる / 仲間と重ならない
     w.flee=Math.max(0,(w.flee||0)-dt);
-    if(!w.boss&&!w.fled&&w.hp<w.max*.25){w.fled=true;w.flee=3.2;}
     if(w.flee>0){const ax=w.x-P.x,ay=w.y-P.y,l=Math.hypot(ax,ay)||1;tx=w.x+ax/l*300;ty=w.y+ay/l*300;mode="flee";}
     w.tgx=tx;w.tgy=ty;w.mode=mode;
     const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy)||1;
@@ -2210,16 +2219,18 @@ const ICON_URI={"broken-bone_f1e6cc":"data:image/svg+xml,%3Csvg%20xmlns=%22http:
 const LBL=[];
 // キャンバス上のラベルでも絵文字をアイコンに置換して描く
 const ICON_IMG={};
+var ICONV=0; // 読み込めたアイコンの数(増えたら地面のパネルを描き直す)
 function iconImg(n,col){const k=n+col;let o=ICON_IMG[k];if(o)return o.ok?o.c:null;
   o=ICON_IMG[k]={ok:false,c:document.createElement("canvas")};o.c.width=o.c.height=64;
-  const im=new Image();im.onload=()=>{const g=o.c.getContext("2d");g.drawImage(im,0,0,64,64);o.ok=true;LBL.forEach(l=>l.reset());};im.src=ICON_URI[n];return null;}
+  const im=new Image();im.onload=()=>{const g=o.c.getContext("2d");g.drawImage(im,0,0,64,64);o.ok=true;ICONV++;LBL.forEach(l=>l.reset());};im.src=ICON_URI[n];return null;}
 function richText(x,t,cx,y,size,col){
   x.font='bold '+size+'px "DotGothic16",system-ui';x.fillStyle=col;x.textAlign="left";x.textBaseline="alphabetic";
   const RE=/[\u2630\u2715\u27A4]|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu,parts=[];let last=0,m;
   while((m=RE.exec(t))){const n=EMO_MAP[m[0]]||EMO_MAP[m[0].replace(/\uFE0F/g,"")];if(!n)continue;if(m.index>last)parts.push({s:t.slice(last,m.index)});parts.push({n});last=m.index+m[0].length;}
   if(last<t.length)parts.push({s:t.slice(last)});
+  const ol=x.__ol||0;
   const gap=size*.08;let w=0;for(const p of parts){p.w=p.n?size*.95:x.measureText(p.s).width;w+=p.w+gap;}w-=gap;
-  let px=cx-w/2;for(const p of parts){if(p.n){const c=iconImg(p.n,col);if(c)x.drawImage(c,px,y-size*.82,size*.95,size*.95);}else x.fillText(p.s,px,y);px+=p.w+gap;}
+  let px=cx-w/2;for(const p of parts){if(p.n){const c=iconImg(p.n,col);if(c)x.drawImage(c,px,y-size*.82,size*.95,size*.95);}else{if(ol){x.lineWidth=ol;x.lineJoin="round";x.strokeStyle="#120a04";x.strokeText(p.s,px,y);}x.fillText(p.s,px,y);}px+=p.w+gap;}
   x.textAlign="center";}
 function label(){const c=document.createElement("canvas");c.width=512;c.height=192;const x=c.getContext("2d"),tex=new THREE.CanvasTexture(c);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));s.scale.set(3.2,1.2,1);s.renderOrder=9;scene.add(s);let last,la,lb;
@@ -2361,7 +2372,8 @@ function draw(now,dt){
   flakes.attributes.position.needsUpdate=true;snow.position.set(px,0,pz);
 
   if(titleOn){const a=T*.1;cam.position.set(Math.sin(a)*13,21,1.5+Math.cos(a)*13);cam.lookAt(0,.4,1.5);prevCam=false;}
-  else{const ch=isPC()?25:27;cam.position.lerp(V(px,ch,pz+7.5),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4);}
+  else{const ch=(isPC()?25:27)*ZOOM;cam.position.lerp(V(px,ch,pz+7.5*ZOOM),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4*cam.position.y/ch);}
+  scene.fog.near=45*Math.max(1,ZOOM);scene.fog.far=90*Math.max(1,ZOOM);
   sun.position.set(px-8,14,pz+6);sun.target.position.set(px,0,pz);
   printT+=dt;
   if(moving&&printT>.2){printT=0;printSide=-printSide;const p=prints[printI++%prints.length],a=hero.o.rotation.y;
