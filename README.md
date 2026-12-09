@@ -23,7 +23,8 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 
 
 ## クレジット
-- アイコン: [Lucide](https://lucide.dev) (ISC License)
+- アイコン: [game-icons.net](https://game-icons.net) (Lorc, Delapouite ほか / CC BY 3.0)
+- UIの枠・ボタン・地図: [Kenney UI Pack - Adventure](https://kenney.nl/assets/ui-pack-adventure) (CC0)
 - キャラクター肖像: [DiceBear](https://www.dicebear.com) の Pixel Art スタイル (Plastic Hub, CC BY 4.0)
 - フォント: DotGothic16 (SIL OFL)
 
