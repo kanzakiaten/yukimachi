@@ -538,12 +538,12 @@ const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoa
 let toast="", toastT=0;
 const say = (t,s=3) => { toast=t; toastT=s; pushLog(t); };
 
-// ===== サウンド: 効果音は Kenney (CC0) の音源、BGM・ジングル・遠吠えは Web Audio でその場で合成 =====
+// ===== サウンド: 効果音・環境音・BGM・ジングルはすべて人が作ったCC0音源(出典はREADME) =====
 const SND=(()=>{
   let ctx=null,master,sfxG,bgmG,verb,ready=false,buf={},last={};
   const pref=(()=>{try{return JSON.parse(localStorage.getItem("yukimachi-audio")||"{}");}catch(e){return {};}})();
   const st={bgm:pref.bgm!==false,sfx:pref.sfx!==false};
-  const FILES=["chop","coin","coin2","door","creak","page","place","shot","step0","step1","step2","wood","repair","plank","breakw","hit0","hit1","hurt","die","click","switch","j_build","j_up","j_start","j_clear","j_night","j_dawn","j_over","j_pick"];
+  const FILES=["chop","coin","coin2","door","creak","page","place","shot","step0","step1","step2","wood","repair","plank","breakw","hit0","hit1","hurt","die","click","switch","j_build","j_up","j_start","j_clear","j_night","j_dawn","j_over","j_pick","w_bark0","w_bark1","w_yelp","w_growl","w_howl","amb_wind","amb_fire"];
   function savePref(){try{localStorage.setItem("yukimachi-audio",JSON.stringify(st));}catch(e){}}
   function init(){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -564,7 +564,20 @@ const SND=(()=>{
   const JING={build:"j_build",up:"j_up",start:"j_start",clear:"j_clear",night:"j_night",dawn:"j_dawn",death:"j_over",pick:"j_pick",boss:"j_boss",treasure:"j_treasure",end:"j_end"};
   function jingle(kind){const n=JING[kind];if(!n)return;if(!buf[n])loadSfx(n);play(n,{vol:kind==="build"||kind==="up"||kind==="pick"?.75:.85,gap:.3,vary:0});
     if(["clear","death","end","boss","night"].includes(kind))duck(3.5);}
-  function howl(){} // 合成の遠吠えはやめた(不自然なため)
+  // 位置つき効果音: 主人公から遠いほど小さく、遠すぎれば鳴らさない
+  function at(name,x,y,o={}){if(typeof P==="undefined")return;const d=Math.hypot(x-P.x,y-P.y),r=o.range||800;if(d>r)return;play(name,{...o,vol:(o.vol||1)*(1-d/r*.8)});}
+  function howl(v=.7){play("w_howl",{vol:v,gap:4,vary:.12});}
+  function bark(x,y,v=.5){at(Math.random()<.5?"w_bark0":"w_bark1",x,y,{vol:v,gap:.35,vary:.15});}
+  // 環境音: 風(夜・吹雪で強く)と焚き火のパチパチ(近いほど大きく)をずっとループ
+  let amb=null;
+  function ambLoop(n){const b=buf[n];if(!b)return null;const s=ctx.createBufferSource();s.buffer=b;s.loop=true;const g=ctx.createGain();g.gain.value=0;s.connect(g);g.connect(sfxG);s.start(0,Math.random()*b.duration);return {s,g};}
+  function ambUpdate(){if(!ctx||ctx.state!=="running")return;
+    if(!amb||!amb.wind||!amb.fire){amb=amb||{};amb.wind=amb.wind||ambLoop("amb_wind");amb.fire=amb.fire||ambLoop("amb_fire");}
+    const sc=pickScene(),t=ctx.currentTime;
+    let w=.16,f=0;if(sc==="map")w=.07;else if(sc!=="title"){w=.16+.18*(typeof nightF!=="undefined"?nightF:0)+(typeof blizzard!=="undefined"&&blizzard>0?.3:0);
+      if(typeof P!=="undefined"&&typeof FIRE!=="undefined"){const d=Math.hypot(P.x-FIRE.x,P.y-FIRE.y);f=Math.max(0,1-d/420)*.55;}}
+    if(amb.wind)amb.wind.g.gain.setTargetAtTime(w,t,.8);if(amb.fire)amb.fire.g.gain.setTargetAtTime(f,t,.4);}
+  setInterval(ambUpdate,300);
   // BGM: 人が作った曲(OpenGameArt・CC0)を場面で切り替え、つなぎ目はフェード
   const TRACKS={title:"title",day:"day",night:"night",map:"map",raid:"raid"};let musicOn=false,cur=null,curSrc=null,curG=null,want="title",tbuf={},ducking=0;
   function loadTrack(n,cb){if(tbuf[n]){cb&&cb(tbuf[n]);return;}if(tbuf[n]===0)return;tbuf[n]=0;
@@ -586,7 +599,7 @@ const SND=(()=>{
   function startMusic(){if(musicOn||!ctx)return;musicOn=true;for(const n of ["title","day"])loadTrack(n);setInterval(()=>{if(ctx.state==="running")switchTo(pickScene());},700);}
   function loadSfx(n){fetch("assets/sfx/"+n+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
   function set(kind,on){st[kind]=on;savePref();if(ctx){(kind==="bgm"?bgmG:sfxG).gain.setTargetAtTime(on?(kind==="bgm"?.5:.8):0,ctx.currentTime,.1);}}
-  return {play,jingle,howl,set,st,unlock,scene:()=>cur,loaded:()=>Object.keys(tbuf).filter(k=>tbuf[k])};
+  return {play,at,bark,jingle,howl,set,st,unlock,scene:()=>cur,amb:()=>amb&&[amb.wind&&+amb.wind.g.gain.value.toFixed(2),amb.fire&&+amb.fire.g.gain.value.toFixed(2)],has:n=>!!buf[n],loaded:()=>Object.keys(tbuf).filter(k=>tbuf[k])};
 })();
 // ボタンを押したときのカチッという音
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.disabled)SND.play("click",{vol:.5,gap:.03});},true);
@@ -953,7 +966,7 @@ function pack(n,boss){
 const EVENTS=[
   ()=>{blizzard=25;say("❄️ 吹雪だ! しばらく足が遅くなる",4);},
   ()=>{pack(4,false);say("🐺 オオカミの群れが現れた!",4);},
-  ()=>{pack(1,true);say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
+  ()=>{pack(1,true);SND.play("w_growl",{vol:.7,gap:1,rate:.9,vary:0});say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
   ()=>{const a=Math.random()*6.283;chest={x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*230)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*230)),life:30};say("🎁 近くに宝箱が現れた(30秒で消える)",4);},
   ()=>{harvest=25;say("🌲 豊作! しばらく伐採で木が2本取れる",4);},
   ()=>{const price_=40*S.stage, id=Object.keys(RELICS)[Math.floor(Math.random()*10)];
@@ -1115,7 +1128,7 @@ function buy(u){
   S.coins-=price(u); S[u.k]=(S[u.k]||0)+1; if(u.k==="body") hp+=25;
   say(u.n+" が Lv"+S[u.k]+" になった"); trig(heroRef,"power",.8); save();
 }
-function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.play("coin",{vol:.45,gap:.08});
+function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
   foe.dead=.01;const c=coins(foe.coin||foeCoin());S.coins+=c;hp=Math.min(maxHp(),hp+8*R_("leech"));if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
   if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
   else if(foe.big||foe.boss) say((foe.boss?"森の主":"大オオカミ")+"を撃退! 🪙+"+c,2);
@@ -1292,8 +1305,9 @@ function cutPlan(k,i){
 const DAY_LEN=240; let nightF=0, wasNight=false;
 function dayUpdate(dt){
   S.tod=((S.tod||0)+dt/DAY_LEN)%1; const t=S.tod;
+  if(nightF>.5&&!titleOn&&Math.random()<dt/28)SND.howl(.35+Math.random()*.25);
   nightF=t<.5?0:t<.6?(t-.5)/.1:t<.88?1:t<.98?1-(t-.88)/.1:0;
-  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt){nightRaid();}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
+  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt){nightRaid();setTimeout(()=>SND.howl(.8),1600);}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
 }
 function cutting(dt){
   const n=Math.min(12,workers());
@@ -1336,12 +1350,12 @@ function combat(dt){
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
     const bp=outsideSpawn((Math.random()<.5?-1:1)*(WL+400),-(WL+400));wolves.push({x:bp.x,y:bp.y,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
-    say("👑 城門の主が現れた! 入口から外に出て倒そう",6);}
+    say("👑 城門の主が現れた! 入口から外に出て倒そう",6);SND.play("w_growl",{vol:.8,gap:1,rate:.85,vary:0});setTimeout(()=>SND.howl(.9),900);}
   hit-=dt;
   let foe=null, best=75+(C().range||0);
   for(const w of wolves){ if(w.dead) continue; const d=Math.hypot(P.x-w.x,P.y-w.y); if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
-    hit=.6; const dmg=heroAtk(); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
+    hit=.6; const dmg=heroAtk(); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
     const l=best||1; foe.x+=(foe.x-P.x)/l*18; foe.y+=(foe.y-P.y)/l*18;
     if(foe.hp<=0) killWolf(foe);
   }
@@ -1374,13 +1388,13 @@ function combat(dt){
     const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy)||1;
     const stop=mode==="flee"?14:mode==="hero"?42:mode==="fence"?16:mode==="bldg"?64:14;
     w.moving=d>stop;
-    if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;}}
+    if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;SND.bark(w.x,w.y,w.big?.6:.45);}}
     if(w.moving){const v=(w.v||80)*(w.lunge>0?2.2:1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
       for(const o of wolves){if(o===w||o.dead)continue;const sx=w.x-o.x,sy=w.y-o.y,sd=Math.hypot(sx,sy);if(sd<34&&sd>.1){const k=(34-sd)*.5*Math.min(1,dt*6);w.x+=sx/sd*k;w.y+=sy/sd*k;}}
       const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}w.bite=Math.max(w.bite,.5);}
     else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*.6*dt);w.face={x:dx,y:dy};}
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
-    else if(mode!=="flee"&&wIn===hIn){w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    else if(mode!=="flee"&&wIn===hIn){w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
@@ -2206,7 +2220,7 @@ function openMenu(){
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
     body.append(mk("div","sec","クレジット"));
-    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: Kenney (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
+    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: Kenney (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","画質"));
     {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
      body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));}
@@ -2320,7 +2334,7 @@ $("tmeta").onclick=()=>openMeta(false);
 $("tacct").onclick=()=>openMenu();
 $("tcred").onclick=()=>sheet("📜 クレジット",body=>{
   body.append(mk("div","sub","このゲームは次の無料素材を使っています。作者の皆さんに感謝します。"));
-  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","Kenney RPG Audio・Impact Sounds・UI Audio (kenney.nl) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM","Snow Stage・Final Boss Battle (MintoDog) / land of snow (haruta) / Happy Town (Guy G. Gamerson) / Snow Theme (Cleyton Kauffman) — OpenGameArt / CC0"],["🔔","ジングル","Beatscribe / Kenney Music Jingles — CC0"],["🐺","キャラ・狼","ゲーム内で作成したオリジナル"]])
+  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","Kenney RPG Audio・Impact Sounds・UI Audio (kenney.nl) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM","Snow Stage・Final Boss Battle (MintoDog) / land of snow (haruta) / Happy Town (Guy G. Gamerson) / Snow Theme (Cleyton Kauffman) — OpenGameArt / CC0"],["🔔","ジングル","Beatscribe / Kenney Music Jingles — CC0"],["🌬️","狼の声・環境音","lavender.pet CC0 SFX (creature) / 風・焚き火: garsipal (Red Eclipse ambience) — CC0"],["🐺","キャラ・狼","ゲーム内で作成したオリジナル"]])
     body.append(rowEl(ic,n,d,"",true,()=>{}));});
 setDev();addEventListener("resize",setDev);mqCoarse.addEventListener&&mqCoarse.addEventListener("change",setDev);
 if(SKIP){startGame();}else showTitle();
