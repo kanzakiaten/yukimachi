@@ -2242,6 +2242,8 @@ function openMenu(){
     body.append(rowEl("👥","仲間","きこり "+workers()+" ・ 住民 "+roleCount("res")+" ・ 大工 "+roleCount("carp")+" ・ 衛兵 "+roleCount("guard")+" ・ 料理人 "+roleCount("cook")));
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
+    if(!/YukimachiApp/.test(navigator.userAgent)){body.append(mk("div","sec","アプリ"));
+      body.append(rowEl("📱","Android版アプリ","全画面で遊べるアプリ(APK)。セーブはログインでつながります","ダウンロード",false,()=>{location.href="https://github.com/kanzakiaten/yukimachi/releases/download/apk-latest/yukimachi.apk";}));}
     body.append(mk("div","sec","クレジット"));
     body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: lavender.pet CC0 SFX (100 CC0 wood/metal・RPG・breaking/falling/hit ほか) (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","画質"));
