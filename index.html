@@ -1471,7 +1471,7 @@ function wolfDress(v,w){
 }
 function drawWolves(dt){
   for(const w of wolves){
-    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?1.9:w.big?1.1:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));wolfDress(v,w);}
+    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?1.9:w.big?1.1:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
     if(!w.dead){const fx=(w.tgx??P.x)-w.x,fy=(w.tgy??P.y)-w.y;face(v.o,fx,fy,dt);}
     if(v.mx){const K=v.kk;let a,ts=1,once=false;
@@ -1996,7 +1996,7 @@ function openMenu(){
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
     body.append(mk("div","sec","クレジット"));
-    body.append(rowEl("📜","素材","建物・狼: Quaternius (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / キャラ肖像: DiceBear Pixel Art by Plastic Hub (CC BY 4.0) / フォント: DotGothic16 (OFL)"));
+    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / キャラ肖像: DiceBear Pixel Art by Plastic Hub (CC BY 4.0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","アカウント"));body.append(acctEl);
     body.append(mk("div","sec","冒険"));
     body.append(rowEl("🏛️","遺産の間","かけらで永続強化・キャラ解放 (💎"+S.soul+")","開く",0,()=>openMeta(false)));
