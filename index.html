@@ -543,7 +543,7 @@ const SND=(()=>{
   let ctx=null,master,sfxG,bgmG,verb,ready=false,buf={},last={};
   const pref=(()=>{try{return JSON.parse(localStorage.getItem("yukimachi-audio")||"{}");}catch(e){return {};}})();
   const st={bgm:pref.bgm!==false,sfx:pref.sfx!==false};
-  const FILES=["chop","coin","coin2","door","creak","page","place","shot","step0","step1","step2","wood","repair","plank","breakw","hit0","hit1","hurt","die","click","switch","j_build","j_up","j_start","j_clear","j_night","j_dawn","j_over","j_pick","w_bark0","w_bark1","w_yelp","w_growl","w_howl","amb_wind","amb_fire"];
+  const FILES=["chop","chop1","chop2","wood1","repair1","plank1","coin","coin2","door","creak","page","place","shot","step0","step1","step2","wood","repair","plank","breakw","hit0","hit1","hurt","die","click","switch","j_build","j_up","j_start","j_clear","j_night","j_dawn","j_over","j_pick","w_bark0","w_bark1","w_yelp","w_growl","w_howl","amb_wind","amb_fire"];
   function savePref(){try{localStorage.setItem("yukimachi-audio",JSON.stringify(st));}catch(e){}}
   function init(){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -555,10 +555,11 @@ const SND=(()=>{
   }
   function unlock(){init();if(ctx&&ctx.state==="suspended")ctx.resume();}
   ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,unlock,{passive:true}));
-  // 効果音(連打しすぎないよう間引き)
+  // 効果音(連打しすぎないよう間引き)。同じ音が続かないよう、いくつかは録音違いから選ぶ
+  const VAR={chop:3,wood:2,repair:2,plank:2};
   function play(name,{vol=1,rate=1,gap=.04,vary=.08}={}){
     if(!ctx||!st.sfx)return;const t=ctx.currentTime;if(last[name]&&t-last[name]<gap)return;last[name]=t;
-    const b=buf[name];if(!b)return;const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(1+(Math.random()-.5)*vary);
+    let b=buf[name];const nv=VAR[name];if(nv){const k=Math.floor(Math.random()*nv);if(k&&buf[name+k])b=buf[name+k];}if(!b)return;const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(1+(Math.random()-.5)*vary);
     const g=ctx.createGain();g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();}
   // ジングル: 人が作った短い曲(Beatscribe・Kenney / CC0)
   const JING={build:"j_build",up:"j_up",start:"j_start",clear:"j_clear",night:"j_night",dawn:"j_dawn",death:"j_over",pick:"j_pick",boss:"j_boss",treasure:"j_treasure",end:"j_end"};
@@ -2220,7 +2221,7 @@ function openMenu(){
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
     body.append(mk("div","sec","クレジット"));
-    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: Kenney (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
+    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: lavender.pet CC0 SFX (100 CC0 wood/metal・RPG・breaking/falling/hit ほか) (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","画質"));
     {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
      body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));}
@@ -2334,7 +2335,7 @@ $("tmeta").onclick=()=>openMeta(false);
 $("tacct").onclick=()=>openMenu();
 $("tcred").onclick=()=>sheet("📜 クレジット",body=>{
   body.append(mk("div","sub","このゲームは次の無料素材を使っています。作者の皆さんに感謝します。"));
-  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","Kenney RPG Audio・Impact Sounds・UI Audio (kenney.nl) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM","Snow Stage・Final Boss Battle (MintoDog) / land of snow (haruta) / Happy Town (Guy G. Gamerson) / Snow Theme (Cleyton Kauffman) — OpenGameArt / CC0"],["🔔","ジングル","Beatscribe / Kenney Music Jingles — CC0"],["🌬️","狼の声・環境音","lavender.pet CC0 SFX (creature) / 風・焚き火: garsipal (Red Eclipse ambience) — CC0"],["🐺","キャラ・狼","ゲーム内で作成したオリジナル"]])
+  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","lavender.pet CC0 SFX (100 CC0 wood/metal SFX・80 CC0 RPG SFX・100 CC0 SFX 2・breaking/falling/hit) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM","Snow Stage・Final Boss Battle (MintoDog) / land of snow (haruta) / Happy Town (Guy G. Gamerson) / Snow Theme (Cleyton Kauffman) — OpenGameArt / CC0"],["🔔","ジングル","Beatscribe / Kenney Music Jingles — CC0"],["🌬️","狼の声・環境音","lavender.pet CC0 SFX (creature) / 風・焚き火: garsipal (Red Eclipse ambience) — CC0"],["🐺","キャラ・狼","ゲーム内で作成したオリジナル"]])
     body.append(rowEl(ic,n,d,"",true,()=>{}));});
 setDev();addEventListener("resize",setDev);mqCoarse.addEventListener&&mqCoarse.addEventListener("change",setDev);
 if(SKIP){startGame();}else showTitle();
