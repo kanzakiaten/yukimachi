@@ -81,13 +81,21 @@ public class MainActivity extends Activity {
             w.setDecorFitsSystemWindows(true);
             WindowInsetsController c = w.getInsetsController();
             if (c != null) {
-                c.hide(WindowInsets.Type.navigationBars());
+                boolean land = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+                // 横画面のときは上のステータスバーも隠して広く使う
+                if (land) c.hide(WindowInsets.Type.systemBars());
+                else { c.show(WindowInsets.Type.statusBars()); c.hide(WindowInsets.Type.navigationBars()); }
                 c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             }
         } else {
-            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            boolean land = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | (land ? View.SYSTEM_UI_FLAG_FULLSCREEN : 0));
         }
     }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); immersive(); }
 
     @Override
     public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }

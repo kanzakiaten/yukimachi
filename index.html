@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ゆきまち開拓記</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -290,10 +290,46 @@ body.ontitle #logbtn{display:none}
 .stat{display:flex;align-items:center;gap:6px;border:10px solid transparent;border-image:url(assets/ui/button_brown.png) 20 fill / 10px stretch;padding:0 2px;color:var(--ink)}
 .stat .ic{width:38px;height:38px;font-size:23px;border:0;border-radius:50%;background:url(assets/ui/round_brown_dark.png) center/100% 100% no-repeat;flex:none}
 .stat .tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.stat small{font-size:11px;opacity:.8}.stat b{font-size:17px}.stat i{font-style:normal;font-size:10px;opacity:.75;white-space:nowrap}
+.stat small{font-size:11px;opacity:.8}.stat b{font-size:17px}.stat .tx>i{font-style:normal;font-size:10px;opacity:.75;white-space:nowrap}
 .card .opt.slim{border-width:8px;padding:0 2px;margin-bottom:4px;gap:8px}
 .card .opt.slim .ic{width:32px;height:32px;font-size:17px}
 .card .opt.slim b{font-size:13px}.card .opt.slim small{font-size:11px}
+
+/* ===== 横画面(スマホを横にしたとき)用のUI ===== */
+@media (orientation:landscape) and (max-height:600px){
+  /* タイトル: ロゴは左、ボタンは右に並べる */
+  #tmain{flex-direction:row;justify-content:center;gap:5vw;margin-top:0;padding:0 calc(env(safe-area-inset-right) + 20px) 0 calc(env(safe-area-inset-left) + 20px)}
+  #logo{margin-bottom:0}
+  #logo .l1{font-size:clamp(34px,9vh,64px)!important}
+  #logo .l2{font-size:clamp(30px,13vh,70px)!important}
+  .mcbtns{width:min(330px,42vw);gap:8px}
+  .mc{padding-top:9px;padding-bottom:10px;font-size:16px}
+  .mc.big{font-size:19px}
+  /* 遊ぶ画面: 上は左右の端にまとめ、真ん中を広く見せる */
+  #tl{left:calc(env(safe-area-inset-left) + 10px);top:8px;max-width:min(330px,40vw)}
+  #tr{right:calc(env(safe-area-inset-right) + 8px);top:6px;width:92px;height:92px}
+  #mini{width:78px;height:78px;margin:7px}
+  #stick{left:calc(env(safe-area-inset-left) + 18px);bottom:12px;width:112px;height:112px}
+  #dock{right:calc(env(safe-area-inset-right) + 10px);bottom:8px}
+  /* ログは下の真ん中(スティックとボタンの間) */
+  #log{left:50%;transform:translateX(-50%);bottom:10px;width:min(40vw,320px)}
+  #logbtn{left:auto;right:calc(env(safe-area-inset-right) + 12px);bottom:auto;top:108px}
+  #banner{top:20%}
+  /* 画面(キャラ・道具・メニューなど): 横に広げ、行は2列に並べる */
+  #modal{padding:8px 14px}
+  .card{max-width:min(760px,94vw);max-height:96vh}
+  .card .hd{padding-top:12px;padding-bottom:10px;font-size:16px}
+  .card .bd{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+  .card .bd>.sec,.card .bd>.sub,.card .bd>.stats,.card .bd>.logrow,.card .bd>:only-child{grid-column:1/-1}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  /* 語り: 下に細長く */
+  #story{padding-bottom:10px}
+  #story .sbox{width:min(680px,100%);min-height:84px;font-size:15px}
+  #wmap .top{padding-top:6px}
+  #wmap .mhelp{padding-bottom:2px}
+  #wmap .legend{padding:4px 8px 6px}
+  #wmap .area{max-width:560px}
+}
 </style>
 </head>
 <body class="ontitle">
@@ -1145,7 +1181,7 @@ const diffM=()=>S.diff||1;
 const foeHp=()=>(25+S.built*1.2)*(1+.18*S.axe)*(1+.25*(S.stage-1))*foeMul()*diffM();
 const foeAtk=()=>9*(1+.08*S.body)*(1+.12*(S.stage-1))*foeMul()/loopMul()*(1+.25*LOOP())*Math.sqrt(diffM());
 const foeCoin=()=>Math.round(5*(1+.3*(S.stage-1))*(.8+.2*diffM())*(curse("poor")?.75:1)*(1+.15*LOOP()));
-let hp=null, hit=0, spawn=12, sell=0;
+let hp=null, hit=0, spawn=12, sell=0, hurtT=0;
 function buy(u){
   if(S.coins<price(u)||upMax(u)||upLock(u)) return;
   S.coins-=price(u); S[u.k]=(S[u.k]||0)+1; if(u.k==="body") hp+=25;
@@ -1361,7 +1397,8 @@ function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
   sell+=dt;
   if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;SND.play("coin2",{vol:.3,gap:.15});const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
-  if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else hp=Math.min(maxHp(),hp+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
+  hurtT=Math.max(0,hurtT-dt);
+  if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else if(hurtT<=0) hp=Math.min(maxHp(),hp+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
   // 小屋が建つまではオオカミは出ない
   if(S.built>=(S.stage===1?2:0)||S.stage>1) spawn-=dt; // 敵は町の外から来る(ステージ1は2軒目から)
   if(spawn<=0&&wolves.filter(w=>!w.dead).length<Math.min(7,Math.floor(1+S.built/(S.stage===1?9:6)+(S.stage-1)/2))*(1+.6*nightF)){
@@ -1379,7 +1416,7 @@ function combat(dt){
   for(const w of wolves){ if(w.dead) continue; const d=Math.hypot(P.x-w.x,P.y-w.y); if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
     hit=.6; const dmg=heroAtk(); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
-    const l=best||1; foe.x+=(foe.x-P.x)/l*18; foe.y+=(foe.y-P.y)/l*18;
+    const l=best||1; foe.x+=(foe.x-P.x)/l*8; foe.y+=(foe.y-P.y)/l*8;
     if(foe.hp<=0) killWolf(foe);
   }
   for(let i=wolves.length-1;i>=0;i--){
@@ -1395,7 +1432,9 @@ function combat(dt){
         if(br){const q=panelPoint(br,w.x,w.y,45);tx=q.x;ty=q.y;mode="breach";if(Math.hypot(w.x-q.x,w.y-q.y)<50){tx=P.x;ty=P.y;mode="hero";}}
         else{tf=nearestPanel(w.x,w.y);const q=panelPoint(tf,w.x,w.y,26);tx=q.x;ty=q.y;mode="fence";}
       }
-    } else { // ふだんは主人公より「壊すこと」を優先する
+    } else if(!hIn&&!wIn&&Math.hypot(P.x-w.x,P.y-w.y)<900){ // 主人公が町の外にいるときは、外の敵は主人公を狙う
+      mode="hero";
+    } else { // 主人公が町の中にいるときは、主人公より「壊すこと」を優先する
       const bp=nearestBuilt(w.x,w.y);
       if(!wIn){
         const br=nearestPanel(w.x,w.y,f=>f.broken);
@@ -1414,10 +1453,13 @@ function combat(dt){
     if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;SND.bark(w.x,w.y,w.big?.6:.45);}}
     if(w.moving){const v=(w.v||80)*(w.lunge>0?2.2:1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
       for(const o of wolves){if(o===w||o.dead)continue;const sx=w.x-o.x,sy=w.y-o.y,sd=Math.hypot(sx,sy);if(sd<34&&sd>.1){const k=(34-sd)*.5*Math.min(1,dt*6);w.x+=sx/sd*k;w.y+=sy/sd*k;}}
-      const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}w.bite=Math.max(w.bite,.5);}
+      const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}}
     else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*.6*dt);w.face={x:dx,y:dy};}
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
-    else if(mode!=="flee"&&wIn===hIn){w.bite-=dt;if(w.bite<=0){w.bite=1.4;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    // 噛みつき: 主人公のすぐそばにいれば、動いていても一定間隔で噛む(主人公が走り回っても当たる)
+    const hd=Math.hypot(P.x-w.x,P.y-w.y);
+    if(mode!=="flee"&&wIn===hIn&&hd<58){w.bite-=dt;if(w.bite<=0){w.bite=1.5;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;hurtT=2.5;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    else w.bite=Math.min(1,Math.max(w.bite,.6));
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
