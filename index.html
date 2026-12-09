@@ -343,7 +343,7 @@ const PLOTS=[];
   slots.slice(0,count).forEach(s=>PLOTS.push({x:s.x,y:s.y}));
   PLOTS.forEach((p,i)=>{
     const type=i<3?[0,1,2][i]:i===5?5:rand()<.08?5:Math.floor(rand()*5);
-    Object.assign(p,TYPES[type],{type,cost:Math.round(10*Math.pow(1.15,Math.min(i,30))*(1+.08*Math.max(0,i-30))*(1+.35*(S.stage-1)))});
+    Object.assign(p,TYPES[type],{type,cost:Math.round(5*Math.pow(1.12,Math.min(i,22))*(1+.06*Math.max(0,i-22))*(1+.45*(S.stage-1)))});
   });
 }
 const GATE={x:0,y:370,n:"次の土地へ",cost:1,done:true};
@@ -351,7 +351,7 @@ const WC=(WL+GW)/2; // 柵1枚の中心位置
 const WALLS=[];
 {
   const mk=(x,y,hor,rot)=>{const k=WALLS.length;WALLS.push({x,y,hor,rot,wall:true,tower:k%2===0,n:"城壁"+(k+1),e:"🧱",d:"柵を城壁に作り変える",w:0,type:-1,
-    cost:Math.round(20*Math.pow(1.06,k)*(1+.35*(S.stage-1)))});};
+    cost:Math.round(12*Math.pow(1.06,k)*(1+.45*(S.stage-1)))});};
   for(const c of [-WC,WC]) mk(c,WL,true,0);                 // 南(中央が入口)
   for(const c of [-WC,WC]) mk(WL,c,false,Math.PI/2);        // 東
   for(const c of [WC,-WC]) mk(c,-WL,true,Math.PI);          // 北
@@ -363,7 +363,7 @@ S.built=Math.min(S.built,TOTAL);
 const site=i=>PLOTS[i]||WALLS[i-PLOTS.length]||GATE;
 // 柵(壁)のパネル。敵に壊されると穴があき、直さないと先へ進めない
 const FENCE=WALLS.map((w,i)=>({i,x:w.x,y:w.y,hor:w.hor,side:w.hor?(w.y>0?0:2):(w.x>0?1:3),al:w.hor?w.x:w.y,broken:(S.fb||[]).includes(i),hp:0,max:0,
-  repair:true,done:false,n:"柵の修理",cost:Math.round(8*(1+.35*(S.stage-1))),flash:0}));
+  repair:true,done:false,n:"柵の修理",cost:Math.round(8*(1+.25*(S.stage-1))),flash:0}));
 S.fort=S.fort||0;S.squad=S.squad||0;S.fort2=S.fort2||0;S.tower=S.tower||0;S.soldiers=S.soldiers||0;
 const fmax=f=>Math.round(260*(1+.25*(S.stage-1))*(1+.25*S.fort)*(1+.6*(S.fort2||0))*(PLOTS.length+f.i<S.built?3:1));
 function fixFence(){for(const f of FENCE){const m=fmax(f);if(!f.max){f.max=m;f.hp=f.broken?0:m;}else if(f.max!==m){const r=f.hp/f.max;f.max=m;f.hp=r*m;}}}
@@ -458,7 +458,7 @@ const workers = () => roleCount("cut")+(S.extra||0); // きこりの人数
 const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5);
 const speed = () => (145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(blizzard>0?.7:1);
-const BASE_RATE = 0.18;
+const BASE_RATE = 0.24;
 const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard")); // きこり1人あたり 本/秒
 let toast="", toastT=0;
 const say = (t,s=3) => { toast=t; toastT=s; pushLog(t); };
@@ -845,7 +845,7 @@ function hauling(dt){
 }
 function payCheck(b){
   if(b.repair){ if(S.paid>=need(b)){S.paid=0;b.broken=false;b.hp=b.max;S.fb=(S.fb||[]).filter(i=>i!==b.i);say("🔧 柵を修理した!",3);save();} return; }
-    if(S.paid>=need(b)){S.built++;S.paid=0;{const pp=PLOTS[S.built-1];if(pp)pp.hp=pp.max=bmax();}if(S.built%5===0)S.picks++;const r=coins(10+S.built*5);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
+    if(S.paid>=need(b)){S.built++;S.paid=0;{const pp=PLOTS[S.built-1];if(pp)pp.hp=pp.max=bmax();}if(S.built%5===0)S.picks++;const r=coins(8+S.built*3);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
     if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 城壁が完成! 町は安全だ。遺物を手に入れた",6);}
     else if(S.built===PLOTS.length) say("🧱 次は町の囲いを城壁にしよう(オオカミは外側から来る)",6);
     save();}
@@ -868,7 +868,7 @@ function update(dt){
   chop+=dt;
   for(const t of trees){if(t.wait>0&&!t.gone){t.wait=Math.max(0,t.wait-dt);if(t.wait===0&&inTown(t)){t.gone=true;t.wait=Infinity;}}}
   const t=trees.find(t=>!t.wait&&near(t,45));
-  if(t&&S.carry<cap()&&chop>Math.max(.07,.35/(1+S.axe*.15)/(C().chop||1))){chop=0;S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=4){t.hits=0;t.wait=REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
+  if(t&&S.carry<cap()&&chop>Math.max(.07,.3/(1+S.axe*.15)/(C().chop||1))){chop=0;S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=4){t.hits=0;t.wait=REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
 
   take+=dt;
   if(near(PILE,45)&&S.pile>0&&S.carry<cap()&&take>.06){take=0;S.pile--;S.carry++;}
@@ -894,7 +894,7 @@ const UP=[
   {k:"axe",n:"🪓 斧",d:"攻撃力と伐採の速さ",base:20},
   {k:"bag",n:"🎒 背負子",d:"持てる木 +5",base:15},
   {k:"boot",n:"🥾 長靴",d:"移動が速くなる",base:20},
-  {k:"body",n:"🧥 防寒着",d:"体力 +25",base:25},
+  {k:"body",n:"🧥 防寒着",d:"体力 +30",base:25},
   {k:"crew",n:"👷 きこり訓練",d:"集める速さ +20%",base:40},
   {k:"haul",n:"🛷 運び手",d:"住民の運搬が速く多くなり、運び手も増える",base:35},
   {k:"fort",n:"🧱 柵の補強",d:"柵と建物の耐久 +25%",base:30,max:5},
@@ -902,10 +902,10 @@ const UP=[
   {k:"tower",n:"🏯 やぐら(3次強化)",d:"町の角にやぐらを建てる。兵舎で雇った兵士が上から敵を撃つ",base:260,max:4,req:()=>(S.fort2||0)>=1,lock:"柵の2次強化 Lv1 で解放"},
   {k:"squad",n:"🛡 討伐隊",d:"敵を追って戦う協力者が1人増える(最大6)",base:45,max:6}
 ];
-const price=u=>Math.round(u.base*Math.pow(1.35,S[u.k]||0));
+const price=u=>Math.round(u.base*Math.pow(1.5,S[u.k]||0)*(1+.1*(S[u.k]||0)));
 const upMax=u=>u.max&&(S[u.k]||0)>=u.max;
 const upLock=u=>u.req&&!u.req();
-const maxHp=()=>Math.round((100+S.body*25+(C().hp||0)+R_("heart")*40+(S.hpBonus||0)+perkLv("hp")*10)*Math.pow(.75,R_("blood")));
+const maxHp=()=>Math.round((100+S.body*30+(C().hp||0)+R_("heart")*40+(S.hpBonus||0)+perkLv("hp")*10)*Math.pow(.75,R_("blood")));
 const wolves=[];
 const power=()=>S.axe+S.body+(S.bag+S.boot+S.crew)/3;
 const foeLv=()=>Math.floor(1+power()+(S.stage-1)*3);
@@ -914,9 +914,9 @@ const strength=()=>S.axe+S.body+S.crew+S.bag+S.boot+S.haul+Object.values(S.relic
 const diffFor=()=>Math.max(.85,Math.min(2.4,.85+strength()*.028));
 const diffStars=d=>"★".repeat(Math.max(1,Math.min(5,Math.round((d-.7)/.34))))+"☆".repeat(5-Math.max(1,Math.min(5,Math.round((d-.7)/.34))));
 const diffM=()=>S.diff||1;
-const foeHp=()=>(25+S.built*1.5)*(1+.35*S.axe)*(1+.2*(S.stage-1))*foeMul()*diffM();
-const foeAtk=()=>10*(1+.18*S.body)*(1+.12*(S.stage-1))*foeMul()*Math.sqrt(diffM());
-const foeCoin=()=>Math.round(8*(1+power()*.12)*(1+.2*(S.stage-1))*(.8+.2*diffM()));
+const foeHp=()=>(25+S.built*1.2)*(1+.18*S.axe)*(1+.25*(S.stage-1))*foeMul()*diffM();
+const foeAtk=()=>9*(1+.08*S.body)*(1+.12*(S.stage-1))*foeMul()*Math.sqrt(diffM());
+const foeCoin=()=>Math.round(5*(1+.3*(S.stage-1))*(.8+.2*diffM()));
 let hp=null, hit=0, spawn=12, sell=0;
 function buy(u){
   if(S.coins<price(u)||upMax(u)||upLock(u)) return;
@@ -968,7 +968,7 @@ function guarding(dt){
     walkTo(k,post.x,post.y,t?125:95,dt,t?70:12);k.cd-=dt;
     const td=t?Math.hypot(t.x-k.x,t.y-k.y):1e9;
     k.aim=t&&td<560?{x:t.x-k.x,y:t.y-k.y}:null;
-    if(t&&td<560&&k.cd<=0){k.cd=1.2;k.shot=.55;const dm=(foeHp()*.1+10)*(1+.12*(S.squad||0));t.hp-=dm;t.flash=.15;t.agro=Math.max(t.agro||0,2);pop(t.x,t.y,String(Math.round(dm)),"#cfe8ff");
+    if(t&&td<560&&k.cd<=0){k.cd=1.5;k.shot=.55;const dm=(foeHp()*.06+6)*(1+.08*(S.squad||0));t.hp-=dm;t.flash=.15;t.agro=Math.max(t.agro||0,2);pop(t.x,t.y,String(Math.round(dm)),"#cfe8ff");
       fly(V(U(k.x),1.3,U(k.y)),V(U(t.x),.7,U(t.y)),0xffe9a0,.22,.5);if(t.hp<=0&&!t.dead)killWolf(t);}
   });
 }
@@ -1066,7 +1066,7 @@ function padsUpdate(dt){
     S.padPaid[k]=paid;
     if(paid>=s.cost){S.padPaid[k]=0;
       if(k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
-      else{S[k]=(S[k]||0)+1;if(k==="body")hp+=25;const nx=padKey(p);say(upOf(k).n+" が Lv"+S[k]+" になった"+(nx&&nx!=="hire"?" → 次は「"+upOf(nx).n.replace(/^\S+\s/,"")+"」":""),3);}
+      else{S[k]=(S[k]||0)+1;if(k==="body")hp+=30;const nx=padKey(p);say(upOf(k).n+" が Lv"+S[k]+" になった"+(nx&&nx!=="hire"?" → 次は「"+upOf(nx).n.replace(/^\S+\s/,"")+"」":""),3);}
       trig(heroRef,"power",.8);pop(p.x,p.y,"強化!","#7dff9a",true);save();}
   }
 }
@@ -1139,11 +1139,11 @@ function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
   sell+=dt;
   if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
-  if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else hp=Math.min(maxHp(),hp+(2+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
+  if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else hp=Math.min(maxHp(),hp+(maxHp()*.012+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
   // 小屋が建つまではオオカミは出ない
   if(S.built>0||S.stage>1) spawn-=dt; // 敵は町の外から来る
-  if(spawn<=0&&wolves.filter(w=>!w.dead).length<Math.min(8,Math.floor(1+S.built/5+(S.stage-1)/2+power()/8))*(1+.6*nightF)){
-    spawn=Math.max(3,8-foeLv()*.15)*(1-.4*nightF);
+  if(spawn<=0&&wolves.filter(w=>!w.dead).length<Math.min(7,Math.floor(1+S.built/(S.stage===1?9:6)+(S.stage-1)/2))*(1+.6*nightF)){
+    spawn=Math.max(5,13-S.stage*.6-S.built*.08)*(1-.4*nightF);
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
