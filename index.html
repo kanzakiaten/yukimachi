@@ -233,6 +233,24 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 @keyframes mhop{from{transform:translateY(0);filter:drop-shadow(0 3px 0 #0006) drop-shadow(0 0 0 #fff0)}to{transform:translateY(-4px);filter:drop-shadow(0 6px 0 #0005) drop-shadow(0 0 8px #fff)}}
 .mnode small{color:var(--ink);text-shadow:0 1px 0 #fff8;font-weight:800;opacity:1}
 #mme{border:3px solid #fff;border-radius:50%;box-shadow:0 3px 0 #3a200c}
+
+/* タイトル・死亡画面も木と羊皮紙のUIにそろえる */
+.mc{background:url(assets/ui/button_brown.png) center/100% 100% no-repeat;outline:0;box-shadow:none;color:#4a2a10;text-shadow:0 1px 0 #fff8;padding:14px 10px 15px}
+.mc:hover,.mc:focus-visible{background:url(assets/ui/button_brown.png) center/100% 100% no-repeat;filter:brightness(1.06);color:#2a1606;box-shadow:none}
+.mc:active{box-shadow:none;transform:translateY(2px)}
+.mc:disabled{background:url(assets/ui/button_grey.png) center/100% 100% no-repeat;color:#e6e9ee;text-shadow:0 1px 0 #0006;box-shadow:none;filter:none}
+.mc.big{background:url(assets/ui/button_red.png) center/100% 100% no-repeat;color:#fff;text-shadow:0 2px 0 #6b1d14;box-shadow:none}
+.mc.big:hover{background:url(assets/ui/button_red.png) center/100% 100% no-repeat;color:#fff;filter:brightness(1.08)}
+.mc.small{padding:8px 10px 9px;font-size:15px}
+#over{background:radial-gradient(ellipse at 50% 40%,#5a1a10dd,#1a0703f2 80%)}
+#over h1{color:#fff;background:url(assets/ui/banner_hanging.png) center/100% 100% no-repeat;padding:18px 40px 22px;font-size:clamp(26px,7vw,44px);text-shadow:0 3px 0 #6b1d14}
+#ovst{background:none;border:18px solid transparent;border-image:url(assets/ui/panel_brown_corners_a.png) 44 fill / 18px stretch;color:#4a2a10;text-shadow:none;padding:2px 6px}
+
+body.ontitle #log{display:none}
+#where{white-space:normal;line-height:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+#tl{max-width:calc(100vw - 140px)}
+#tc{top:calc(env(safe-area-inset-top) + 104px)}
+[data-dev=pc] #tc{top:12px}
 </style>
 </head>
 <body class="ontitle">
@@ -263,7 +281,7 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 <div id="title" hidden>
   <div id="tmain">
     <div id="logo"><span class="l1">ゆきまち</span><span class="l2">開拓記</span><em id="splash"></em></div>
-    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button></div>
+    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button><button class="mc small" id="tcred">📜 クレジット</button></div>
   </div>
   <div id="tfoot"><span id="tver"></span><span id="tdev"></span></div>
   <div id="tgrass"></div>
@@ -281,12 +299,12 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 <script type="module">
 try{
   const T=await import("three");
-  const [a,b,c,d,e,f,g,sk]=await Promise.all([
+  const [a,b,c,d,e,f,g]=await Promise.all([
     import("three/addons/postprocessing/EffectComposer.js"),import("three/addons/postprocessing/RenderPass.js"),
     import("three/addons/postprocessing/UnrealBloomPass.js"),import("three/addons/postprocessing/OutputPass.js"),
-    import("three/addons/environments/RoomEnvironment.js"),import("three/addons/utils/BufferGeometryUtils.js"),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js")]);
+    import("three/addons/environments/RoomEnvironment.js"),import("three/addons/utils/BufferGeometryUtils.js"),import("three/addons/loaders/GLTFLoader.js")]);
   window.THREE=Object.assign({},T);
-  window.FX={EffectComposer:a.EffectComposer,RenderPass:b.RenderPass,UnrealBloomPass:c.UnrealBloomPass,OutputPass:d.OutputPass,RoomEnvironment:e.RoomEnvironment,merge:f.mergeGeometries,GLTFLoader:g.GLTFLoader,skClone:sk.clone};
+  window.FX={EffectComposer:a.EffectComposer,RenderPass:b.RenderPass,UnrealBloomPass:c.UnrealBloomPass,OutputPass:d.OutputPass,RoomEnvironment:e.RoomEnvironment,merge:f.mergeGeometries,GLTFLoader:g.GLTFLoader};
   const s=document.createElement("script");s.textContent=document.getElementById("main").textContent;document.body.append(s);
   document.getElementById("boot").remove();
 }catch(err){document.getElementById("boot").textContent="読み込みに失敗しました。ネット接続を確認して、再読み込みしてください";console.error(err);}
@@ -328,7 +346,7 @@ const TYPES=[
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const PLOTS=[];
 {
-  const count=13+3*S.stage,slots=[],RG=Math.floor((WL-90)/150);
+  const count=S.stage===1?14:13+3*S.stage,slots=[],RG=Math.floor((WL-90)/150);
   for(let gx=-RG;gx<=RG;gx++) for(let gy=-RG;gy<=RG;gy++){
     const x=gx*150,y=gy*150;
     if(Math.abs(x)<=150&&Math.abs(y)<=150) continue;   // 中央の広場
@@ -448,6 +466,13 @@ function obstacleBlock(x,y,rad){
   return {x,y};
 }
 const HOUSE_R=50;
+function makeWolf(x,y,big){const life=(big?3:1)*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*(big?2:1)*(1+.25*nightF),v:Math.min(130,(big?60:80)+S.stage*4)*(1+.1*nightF),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});}
+function nightRaid(){
+  if(S.stage<2||S.built<3||titleOn||gateLocked())return; // 城門の主がいるステージは夜襲なし
+  const dirs=[["南",0,1],["東",1,0],["北",0,-1],["西",-1,0]],d=dirs[Math.floor(Math.random()*4)],n=Math.min(8,1+Math.floor(S.stage*.6));
+  for(let i=0;i<n;i++){const s=(i-(n-1)/2)*70;makeWolf(d[1]*(WL+260)+d[2]*s,d[2]*(WL+260)+d[1]*s,i%4===3);}
+  banner("🌕 夜襲!",d[0]+"から狼の群れが柵をねらってくる");say("🌕 夜襲! "+d[0]+"から狼の群れ("+n+"匹)。柵の強化・やぐら・兵士が役に立つ",5);
+}
 function outsideSpawn(x,y){
   const m=WL+160;
   if(Math.max(Math.abs(x),Math.abs(y))<m){ if(Math.abs(x)>Math.abs(y)) x=(x<0?-1:1)*m; else y=(y<0?-1:1)*m; }
@@ -675,11 +700,6 @@ function openPick(){
   modal("遺物を1つ選ぶ","この冒険の間だけ効果が続きます。赤い枠は強力だが代償のある「呪い」の遺物です。",
     threeRelics().map(id=>({n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r||0]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r||0,go:()=>{S.picks--;gain(id);}})));
 }
-function openRoute(){
-  const r=rng((S.seed+S.stage*53)|0),ids=Object.keys(MODS),pick=[];
-  while(pick.length<3) pick.push(ids.splice(Math.floor(r()*ids.length),1)[0]);
-  modal("進む道を選ぶ","現在の強さ "+Math.round(strength())+" をもとに、次の土地の難度が決まります。\n次の難度: "+diffStars(diffFor())+"  (敵 ×"+diffFor().toFixed(2)+")\n環境も選べます。",[...pick.map(id=>({n:MODS[id].n,d:MODS[id].d,icon:MODS[id].icon,go:()=>nextStage(id)})),{n:"まだ行かない",icon:"🏠"}]);
-}
 // ---- 旅の地図: 町が完成すると強制的に開き、分岐を選んで進む ----
 const MAP_ROWS=10, ROW_H=100;
 const NODE_INFO={stage:{i:"⛺",n:"次の町"},event:{i:"❓",n:"出来事"},treasure:{i:"🎁",n:"宝"},bandit:{i:"⚔",n:"盗賊"},shop:{i:"🛒",n:"行商"},rest:{i:"🔥",n:"休息"},here:{i:"🏠",n:"いまの町"}};
@@ -764,7 +784,17 @@ function mapEvent(t){
       {icon:"🚶",n:"そっとしておく",go:back}]);},
     ()=>{const g=coins(15+10*st),n=Math.round(S.coins*.1);modal("❓ 狼の群れ","遠くで狼の遠吠え…",[
       {icon:"🏃",n:"荷物を捨てて逃げる",d:"🪙 -"+n,go:()=>{S.coins-=n;back();}},
-      {icon:"⚔",n:"迎え撃つ",d:"体力 -"+Math.round(maxHp()*.25)+" ・ 🪙 +"+g,off:hp<=maxHp()*.25,go:()=>{hp-=Math.round(maxHp()*.25);S.coins+=g;back();}}]);}
+      {icon:"⚔",n:"迎え撃つ",d:"体力 -"+Math.round(maxHp()*.25)+" ・ 🪙 +"+g,off:hp<=maxHp()*.25,go:()=>{hp-=Math.round(maxHp()*.25);S.coins+=g;back();}}]);},
+    ()=>{const g=coins(20+10*st);modal("❓ 迷子の子狼","雪の中で子狼が震えている。",[
+      {icon:"❤️",n:"抱っこして温める",d:"少し体力を使う",go:()=>{hp=Math.max(1,hp-Math.round(maxHp()*.1));if(Math.random()<.6){S.soul++;modal("❓ 親狼がやってきた","子狼の親が、お礼に光るかけらを置いていった。\n💎 記憶のかけら +1",[{icon:"💎",n:"ありがとう",go:back}]);}else modal("❓ 元気になった","子狼はうれしそうに森へ帰っていった。",[{icon:"🐺",n:"またね",go:back}]);}},
+      {icon:"🚶",n:"そっとしておく",go:back}]);},
+    ()=>{const n=Math.round(S.coins*.12);modal("❓ 雪崩","山から雪崩が来た!",[
+      {icon:"🏃",n:"荷物を捨てて走る",d:"🪙 -"+n,go:()=>{S.coins-=n;back();}},
+      {icon:"🛡",n:"岩かげで耐える",d:"体力 -"+Math.round(maxHp()*.3),off:hp<=maxHp()*.3,go:()=>{hp-=Math.round(maxHp()*.3);back();}}]);},
+    ()=>{const c=Math.round(15*st);modal("❓ 旅の吟遊詩人","「一曲いかが? お代は気持ちで」",[
+      {icon:"🎵",n:"聞いていく",d:"🪙 -"+c,off:S.coins<c,go:()=>{S.coins-=c;if(Math.random()<.45){const cc=Object.keys(RELICS).filter(id=>RELICS[id].r===0),id=cc[Math.floor(Math.random()*cc.length)];gain(id);modal("❓ 心に響く歌","歌に勇気をもらった。遺物「"+RELICS[id].n+"」を手に入れた",[{icon:RELICS[id].icon,n:"出発する",go:back}]);}else{hp=maxHp();modal("❓ やさしい歌","体の疲れが取れた。体力が全回復",[{icon:"❤️",n:"出発する",go:back}]);}}},
+      {icon:"🚶",n:"先を急ぐ",go:back}]);},
+    ()=>{const r1=Math.random();const g=r1<.5?coins(10+5*st):r1<.85?coins(30+15*st):coins(80+30*st);modal("❓ 氷上の穴釣り","凍った湖で釣りをしてみた。",[{icon:"💧",n:"釣り上げる",d:"何が釣れるかな",go:()=>{S.coins+=g;modal("❓ 釣れた!",(g>coins(60+20*st)?"大物の金のマス! ":"魚と、なぜか小銭 ")+"🪙 +"+g,[{icon:"🪙",n:"やった",go:back}]);}}]);}
   ];
   ev[Math.floor(Math.random()*ev.length)]();
 }
@@ -1066,19 +1096,7 @@ function towering(dt){
   }
 }
 // 兵舎: 近づくとコインで兵士を雇える
-let nearBarracks=false,stillT=0,lastBP={x:0,y:0};
 const soldierCost=()=>Math.round(80*Math.pow(1.45,S.soldiers||0)*(1+.25*(S.stage-1)));
-function barracksCheck(dt){
-  if(Math.hypot(P.x-lastBP.x,P.y-lastBP.y)>.5)stillT=0;else stillT+=dt;lastBP={x:P.x,y:P.y};
-  let b=null;for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.role==="barracks"&&Math.hypot(P.x-p.x,P.y-p.y)<115){b=p;break;}}
-  if(!b){nearBarracks=false;return;}
-  if(nearBarracks||paused||titleOn||stillT<.8)return;nearBarracks=true;
-  const n=Math.min(4,S.tower||0),c=soldierCost(),room=n>(S.soldiers||0);
-  if(n===0){say("🏰 兵舎: 強化の「やぐら(3次強化)」でやぐらを建てると、ここで兵士を雇える",4);return;}
-  modal("🏰 兵舎","雇った兵士はやぐらに登り、近づく敵を撃ちます。\nやぐら "+n+"基 ・ 兵士 "+Math.min(S.soldiers||0,4)+"人"+(room?"":"\n\n"+(n<4?"空いているやぐらがありません。強化の「やぐら(3次強化)」で建てよう":"すべてのやぐらに兵士がいます")),[
-    {icon:"🛡",n:"兵士を雇う",d:room?"🪙 "+c:"やぐらが足りない",off:!room||S.coins<c,go:()=>{S.coins-=c;S.soldiers=(S.soldiers||0)+1;say("🛡 兵士がやぐらに着いた!",3);save();}},
-    {icon:"✕",n:"やめる",go:()=>{}}]);
-}
 // ---- 強化の場所(地面のパネル): 上に立ち止まると自動で木材やコインを納めて強化する ----
 const WEAP={x:-230,y:35};
 const WOOD_UP={fort:lv=>15+10*lv,fort2:lv=>35+20*lv,tower:lv=>50+25*lv};
@@ -1088,11 +1106,12 @@ const PADS=[
   {slot:"smith",keys:["axe","bag","boot","body"],x:-230,y:135,where:"武器屋"},
   {slot:"guild",keys:["crew","haul","squad"],x:230,y:135,where:"市場の集会所"},
   {slot:"fence",order:FORT_ORDER,x:-120,y:WL-100,where:"南の入口",wood:true},
-  {slot:"hire",k:"hire",x:0,y:0,where:"兵舎",dyn:true}
+  {slot:"hire",k:"hire",x:0,y:0,where:"兵舎",dyn:true},
+  {slot:"trade",k:"trade",x:335,y:135,where:"市場の両替所"}
 ];
 // 次に強化する項目を決める(順番どおり。最大・未解放は飛ばす)
 function padKey(p){
-  if(p.k==="hire")return "hire";
+  if(p.k==="hire")return "hire";if(p.k==="trade")return "trade";
   if(p.order){const cnt={};for(const k of p.order){cnt[k]=(cnt[k]||0)+1;const u=upOf(k);if((S[k]||0)<cnt[k]&&!upMax(u))return k;}return null;}
   let best=null,bl=1e9;for(const k of p.keys){const u=upOf(k);if(upMax(u)||upLock(u))continue;const lv=S[k]||0;if(lv<bl){bl=lv;best=k;}}return best;
 }
@@ -1101,6 +1120,7 @@ const upOf=k=>UP.find(u=>u.k===k);
 function padState(p){
   const key=padKey(p);
   if(!key)return {ic:"🏆",name:"すべて強化済み",lv:"",cost:1,coin:!p.wood,lock:null,max:true,key:null};
+  if(key==="trade")return {ic:"💎",name:"記憶のかけらと交換",lv:"交換 "+(S.traded||0)+"回",cost:Math.round(300*(1+.5*(S.stage-1))*(1+.3*(S.traded||0))),coin:true,lock:null,max:false,key};
   if(key==="hire"){const n=Math.min(4,S.tower||0),room=n>(S.soldiers||0);return {ic:"🛡",name:"兵士を雇う",lv:"兵士 "+Math.min(4,S.soldiers||0)+"/"+n,cost:soldierCost(),coin:true,lock:!room?(n<4?"やぐらが必要":"満員"):null,max:false,key};}
   const u=upOf(key),lv=S[key]||0;
   return {ic:UPIC[key],name:u.n.replace(/^\S+\s/,""),lv:"Lv"+lv+" → "+(lv+1),cost:p.wood?Math.round(WOOD_UP[key](lv)*(1+.15*(S.stage-1))):price(u),coin:!p.wood,lock:upLock(u)?u.lock:null,max:upMax(u),key};
@@ -1140,6 +1160,7 @@ function padsUpdate(dt){
     S.padPaid[k]=paid;
     if(paid>=s.cost){S.padPaid[k]=0;
       if(k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
+      else if(k==="trade"){S.soul++;S.traded=(S.traded||0)+1;say("💎 記憶のかけらを1つ手に入れた(遺産の間で使える)",3);}
       else{S[k]=(S[k]||0)+1;if(k==="body")hp+=30;const nx=padKey(p);say(upOf(k).n+" が Lv"+S[k]+" になった"+(nx&&nx!=="hire"?" → 次は「"+upOf(nx).n.replace(/^\S+\s/,"")+"」":""),3);}
       SND.jingle("up");trig(heroRef,"power",.8);pop(p.x,p.y,"強化!","#7dff9a",true);save();}
   }
@@ -1182,7 +1203,7 @@ const DAY_LEN=240; let nightF=0, wasNight=false;
 function dayUpdate(dt){
   S.tod=((S.tod||0)+dt/DAY_LEN)%1; const t=S.tod;
   nightF=t<.5?0:t<.6?(t-.5)/.1:t<.88?1:t<.98?1-(t-.88)/.1:0;
-  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt)setTimeout(()=>SND.howl(1),900);if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
+  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt){setTimeout(()=>SND.howl(1),900);nightRaid();}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
 }
 function cutting(dt){
   const n=Math.min(12,workers());
@@ -1215,13 +1236,13 @@ function combat(dt){
   if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;SND.play("coin2",{vol:.3,gap:.15});const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
   if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else hp=Math.min(maxHp(),hp+(maxHp()*.012+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
   // 小屋が建つまではオオカミは出ない
-  if(S.built>0||S.stage>1) spawn-=dt; // 敵は町の外から来る
+  if(S.built>=(S.stage===1?2:0)||S.stage>1) spawn-=dt; // 敵は町の外から来る(ステージ1は2軒目から)
   if(spawn<=0&&wolves.filter(w=>!w.dead).length<Math.min(7,Math.floor(1+S.built/(S.stage===1?9:6)+(S.stage-1)/2))*(1+.6*nightF)){
     spawn=Math.max(5,13-S.stage*.6-S.built*.08)*(1-.4*nightF);
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
-    wolves.push({x:sp.x,y:sp.y,hp:life,max:life,atk:foeAtk()*(big?2:1)*(1+.25*nightF),v:Math.min(130,(big?60:80)+S.stage*4)*(1+.1*nightF),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});
+    makeWolf(sp.x,sp.y,big);
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
     const bp=outsideSpawn((Math.random()<.5?-1:1)*(WL+400),-(WL+400));wolves.push({x:bp.x,y:bp.y,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
@@ -1388,11 +1409,11 @@ grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const toons={}, TM=c=>toons[c]||(toons[c]=new THREE.MeshToonMaterial({color:c,gradientMap:grad}));
 const lineMat=new THREE.MeshBasicMaterial({color:0x2a2030,side:THREE.BackSide});
 // なめらかな部品+輪郭線
-function part(geo,c,x,y,z,p,line=true){const m=new THREE.Mesh(geo,TM(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);
+function part(geo,c,x,y,z,p,line=true){const m=new THREE.Mesh(geo,TM(c));m.position.set(x,y,z);m.castShadow=line;p.add(m);
   if(line){geo.computeBoundingBox();const s=geo.boundingBox.getSize(new THREE.Vector3()),mid=geo.boundingBox.getCenter(new THREE.Vector3());
     const o=new THREE.Mesh(geo,lineMat),k=[s.x,s.y,s.z].map(v=>1+.05/Math.max(v,.05));o.scale.set(...k);o.position.set(mid.x*(1-k[0]),mid.y*(1-k[1]),mid.z*(1-k[2]));m.add(o);}
   return m;}
-const orb=(r,c,x,y,z,p,line,sx=1,sy=1,sz=1)=>{const g=new THREE.SphereGeometry(r,24,18);g.scale(sx,sy,sz);return part(g,c,x,y,z,p,line);};
+const orb=(r,c,x,y,z,p,line,sx=1,sy=1,sz=1)=>{const g=new THREE.SphereGeometry(r,r<.07?10:18,r<.07?8:13);g.scale(sx,sy,sz);return part(g,c,x,y,z,p,line);};
 const pill=(r,l,c,x,y,z,p,line)=>part(new THREE.CapsuleGeometry(r,l,6,16),c,x,y,z,p,line);
 // ---- キャラクター(部位ごとに形状をまとめて描画する。顔・髪・服を作り込んだ版) ----
 const grad4=new THREE.DataTexture(new Uint8Array([105,105,105,255,165,165,165,255,218,218,218,255,255,255,255,255]),4,1);
@@ -1561,11 +1582,6 @@ function wolfModel(big,kind="normal"){
   o.scale.setScalar(big?1.1:.75);
   return {o,body,head,legs,tail,bar,fill,big,phase:Math.random()*6,eyes,ears,mouth,blink:1+Math.random()*3,twitch:2+Math.random()*4,kind};}
 const wolfViews=new Map();
-function wolfDress(v,w){
-  glb("wolf",g=>{if(!wolfViews.has(w))return;const m=FX.skClone(g.scene);m.scale.setScalar(.44);v.o.add(m);v.body.visible=false;
-    if(w.big||w.boss)m.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiplyScalar(.55);}});
-    v.mx=new THREE.AnimationMixer(m);const acts={};for(const c of g.animations)acts[c.name]=v.mx.clipAction(c);v.kk={acts,cur:null};kkSet(v.kk,"Walk",0);});
-}
 let howlT=8;
 function drawWolves(dt){
   howlT-=dt;if(howlT<0){howlT=14+Math.random()*18;const w=wolves.find(w=>!w.dead);if(w){const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<900)SND.howl(Math.max(.25,1-d/900));}}
@@ -1573,9 +1589,7 @@ function drawWolves(dt){
     let v=wolfViews.get(w); if(!v){const kind=w.boss?"boss":w.big?"big":Math.random()<.3?"pup":"normal";v=wolfModel(w.big,kind);v.base=w.boss?1.9:w.big?1.1:kind==="pup"?.6:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
     if(!w.dead){const fx=(w.tgx??P.x)-w.x,fy=(w.tgy??P.y)-w.y;face(v.o,fx,fy,dt);}
-    if(v.mx){const K=v.kk;let a,ts=1,once=false;
-      if(w.dead){a="Death";once=true;}else if(w.flash>.1&&!w.moving){a="Idle_HitReact_Left";once=true;}else if(w.moving){a=(w.lunge>0||w.mode==="flee"||(w.v||80)>95)?"Gallop":"Walk";ts=a==="Walk"?1.4:1.1;}else if(w.mode==="fence"||w.mode==="bldg"||w.bite<.6){a="Attack";ts=1.2;}else a="Idle";
-      kkSet(K,a,.12,once,ts);v.mx.update(dt);}
+
     v.legs.forEach((l,i)=>l.rotation.x=w.moving?Math.sin(v.phase+(i===1||i===2?Math.PI:0))*.7:0);
     v.tail.rotation.y=Math.sin(v.phase)*(w.moving?.5:.25);
     {const mv=w.moving&&!w.dead,lunge=!w.moving&&w.bite<.25;v.age=(v.age||0)+dt;
@@ -1652,32 +1666,7 @@ const hero=person(C().coat,C().hat,C().hair,C().style);
   }catch(e){}
 })();
 hero.o.scale.setScalar(.82);heroRef=hero;
-// 3Dモデル: KayKit Adventurers (Kay Lousberg / CC0)。読み込めない間・失敗時は従来のモデルのまま
-// 共有の3Dモデル置き場(同じファイルは1回だけ読む)。仲間もこのモデルを複製して使う
-const USE_CHAR_MODELS=false;
-const KKLIB={},KKWAIT={};
-function kkGet(name,cb){
-  if(!USE_CHAR_MODELS) return; // キャラは元の長袖・登山家風のモデルを使う
-  if(KKLIB[name]){cb(KKLIB[name]);return;}
-  if(KKWAIT[name]){KKWAIT[name].push(cb);return;}
-  KKWAIT[name]=[cb];
-  try{new FX.GLTFLoader().load("assets/char_"+name+".glb",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material){o.material.metalness=0;o.material.roughness=.85;o.material.envMapIntensity=.5;}}});
-    KKLIB[name]=g;for(const f of KKWAIT[name])f(g);KKWAIT[name]=null;},undefined,()=>{});}catch(e){}
-}
-// 人の見た目を3Dモデルに置き換える(c: person() の戻り値)。読み込み前・失敗時は従来の見た目のまま
-function kkAttach(c,name,h=1.3){
-  kkGet(name,g=>{
-    const m=FX.skClone(g.scene);m.updateMatrixWorld(true);let hy=1;m.traverse(n=>{if(n.isBone&&n.name==="head"){const v=new THREE.Vector3();n.getWorldPosition(v);hy=Math.max(.05,v.y);}});
-    m.scale.setScalar(h/hy);c.o.add(m);c.body.visible=false;
-    if(c.log){c.o.add(c.log);c.log.position.set(0,.78,-.32);}
-    const mixer=new THREE.AnimationMixer(m),acts={};for(const cl of g.animations)acts[cl.name]=mixer.clipAction(cl);
-    c.kk={mixer,acts,cur:null};kkSet(c.kk,"Idle",0);
-  });
-  return c;
-}
-function kkSet(K,n,fade=.15,once=false,ts=1){const a=K.acts[n];if(!a)return;if(K.cur===a){a.setEffectiveTimeScale(ts);return;}const p=K.cur;a.reset().setEffectiveTimeScale(ts).setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.fadeIn(fade).play();if(p)p.fadeOut(fade);K.cur=a;}
-const KK={mixer:null,acts:{},cur:null,hurt:0};
-// 建物・狼の3Dモデル(Quaternius / CC0)。読み込めない間・失敗時は従来の見た目のまま
+// 建物の3Dモデル(Quaternius / CC0)。読み込めない間・失敗時は従来の見た目のまま
 const GLB={},GLBW={};
 function glb(name,cb){
   if(GLB[name]){cb(GLB[name]);return;}
@@ -1690,23 +1679,10 @@ function glb(name,cb){
 function dressModel(group,name,foot,hide,rot=0){
   glb(name,g=>{const m=g.scene.clone(true);m.rotation.y=rot;m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
     const s=foot/Math.max(.01,sz.x,sz.z);m.scale.multiplyScalar(s);m.position.set(-c.x*s,-bb.min.y*s+.02,-c.z*s);
+    if(!/market/.test(name)){const snow=new THREE.Color(0xeef4fb);m.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.lerp(snow,.16);}});
+      const top=bb.max.y*s,sm=TM(0xf4f8fc);for(let i=0;i<5;i++){const lump=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),sm);lump.scale.set(1.6,.35,1.2);lump.position.set((Math.random()-.5)*foot*.55,top*.86+Math.random()*.1,(Math.random()-.5)*foot*.45);lump.castShadow=false;m.parent;group.add(lump);}}
     const w=new THREE.Group();w.add(m);group.add(w);for(const o of hide)o.visible=false;group.userData.model=w;group.userData.mh=sz.y*s;});
 }
-function kkPlay(n,fade=.15,once=false,ts=1){const a=KK.acts[n];if(!a||KK.cur===a)return;const p=KK.cur;a.reset().setEffectiveTimeScale(ts).setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.fadeIn(fade).play();if(p)p.fadeOut(fade);KK.cur=a;}
-kkGet(CHARS[S.chara]?S.chara:"wood",g=>{
-  const m=FX.skClone(g.scene);
-  hero.o.updateMatrixWorld(true);m.updateMatrixWorld(true);let hy=1;m.traverse(n=>{if(n.isBone&&n.name==="head"){const v=new THREE.Vector3();n.getWorldPosition(v);hy=Math.max(.05,v.y);}});m.scale.setScalar(1.3/hy);
-  hero.o.add(m);hero.body.visible=false;
-  KK.mixer=new THREE.AnimationMixer(m);for(const c of g.animations)KK.acts[c.name]=KK.mixer.clipAction(c);
-  kkPlay("Idle",0);
-});
-function kkUpdate(dt,moving,fight,run){
-  if(!KK.mixer)return;KK.hurt=Math.max(0,KK.hurt-dt);
-  if(KK.hurt>0)kkPlay("Hit_A",.08,true,1.4);
-  else if(fight)kkPlay("1H_Melee_Attack_Chop",.1,false,1.7);
-  else if(moving)kkPlay("Running_A",.15,false,.55+.55*run);
-  else kkPlay("Idle",.2);
-  KK.mixer.update(dt);}
 box(.06,.6,.06,0x7a4e2d,0,-.55,.12,hero.arms[1]).rotation.x=Math.PI/2.3;box(.08,.22,.3,0x9aa6b2,0,-.58,.4,hero.arms[1]);
 
 const logGeo=new THREE.CylinderGeometry(.09,.09,.62,7);logGeo.rotateZ(Math.PI/2);
@@ -1872,7 +1848,7 @@ function richText(x,t,cx,y,size,col){
   x.textAlign="center";}
 function label(){const c=document.createElement("canvas");c.width=512;c.height=192;const x=c.getContext("2d"),tex=new THREE.CanvasTexture(c);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));s.scale.set(3.2,1.2,1);s.renderOrder=9;scene.add(s);let last,la,lb;
-  const o={s,reset(){last=null;if(la!==undefined)o.set(la,lb);},set(a,b){la=a;lb=b;if(last===a+b)return;last=a+b;x.clearRect(0,0,512,192);x.fillStyle="#17263aee";x.beginPath();x.roundRect(40,8,432,176,36);x.fill();
+  const o={s,reset(){last=null;if(la!==undefined)o.set(la,lb);},set(a,b){la=a;lb=b;if(last===a+b)return;last=a+b;x.clearRect(0,0,512,192);x.fillStyle="#3a210c";x.beginPath();x.roundRect(40,8,432,176,30);x.fill();x.fillStyle="#7a4a1c";x.beginPath();x.roundRect(50,18,412,156,24);x.fill();x.strokeStyle="#b8854a";x.lineWidth=5;x.beginPath();x.roundRect(58,26,396,140,20);x.stroke();x.fillStyle="#0002";for(let i=0;i<3;i++){x.fillRect(70,60+i*38,372,3);}
     richText(x,a,256,76,54,"#fff");richText(x,b,256,156,70,"#ffd27a");tex.needsUpdate=true;}};LBL.push(o);return o;}
 const plotTag=label(), pileTag=label();
 try{document.fonts.load('bold 54px "DotGothic16"').then(()=>LBL.forEach(l=>l.reset()));}catch(_){}pileTag.s.scale.set(3,1.1,1);pileTag.s.position.set(U(PILE.x),4.4,U(PILE.y-85));
@@ -1935,8 +1911,8 @@ function draw(now,dt){
    let u=null;
    if(attacking) u=hit>0?c01(1-hit/.6):1; else if(chopping) u=c01(chop/Math.max(.07,.35/(1+S.axe*.15)/(C().chop||1)));
    hero.load=S.carry/cap();hero.big=attacking;
-   if(hp!==null&&prevHp!==null&&hp<prevHp-1.5){trig(hero,"hurt",.4);SND.play("hurt",{vol:.6,gap:.25});KK.hurt=.45;} prevHp=hp;
-   animate(hero,dt,moving,false,u,false,run);kkUpdate(dt,moving,attacking||chopping,run);
+   if(hp!==null&&prevHp!==null&&hp<prevHp-1.5){trig(hero,"hurt",.4);SND.play("hurt",{vol:.6,gap:.25});} prevHp=hp;
+   animate(hero,dt,moving,false,u,false,run);
    if(moving&&run>.35&&Math.random()<dt*9) fly(V(px+Math.random()*.3-.15,.06,pz+Math.random()*.3-.15),V(px+Math.random()*.9-.45,.5,pz+Math.random()*.9-.45),0xe8f0f8,.5,.1).m.scale.setScalar(.5);}
 
   const site_=cur(), at=V(U(site_.x),.4,U(site_.y)), me=V(px,1.2,pz);
@@ -1984,12 +1960,16 @@ function draw(now,dt){
       for(const l of d.leaves) l.g.rotation.y=d.gz===0?d.gx*l.sg*a:-d.gz*l.sg*a;} }
   plot.position.set(at.x,0,at.z);stacked.forEach((m,i)=>m.visible=i<Math.ceil(12*S.paid/need(site_)));
   { let tg=site_,msg,place;
+    const tut=tutStep();
     const boss=wolves.find(w=>w.gate&&!w.dead);
     if(site_.done){ if(gateLocked()){tg=boss||GATE;msg="城門の主を倒そう";place="城門の主";} else {tg=P;msg="町が完成! 旅の地図へ…";place="地図";} }
     else if(S.carry>0&&findDamaged(P.x,P.y,1e9,.7)){ const d=findDamaged(P.x,P.y,1e9,.7);tg={x:d.x,y:d.y};msg=d.f?"傷んだ柵を木で直そう":"傷んだ建物を木で直そう";place=d.f?"柵":"建物"; }
     else if(S.carry>0){ msg=site_.repair?"柵を直そう":site_.n+"に向かおう";place=site_.repair?"柵":site_.n; }
+    else if(padHint()){ const p=padHint();tg=p;msg=p.where+"で強化できる!";place=p.where; }
     else if(S.pile>0){ tg=PILE;msg="資材置き場へ向かおう";place="資材置き場"; }
     else { const ready=trees.filter(t=>!t.wait);if(ready.length)tg=ready.reduce((a,b)=>dist(a,P)<dist(b,P)?a:b);msg="森で木を集めよう";place="森"; }
+    if(tut){tg=tut.tg;msg="📘 "+tut.msg;place=tut.place;}
+    tutArrow(tut?tut.tg:null,T);
     const ax=tg.x-P.x, ay=tg.y-P.y, far=Math.hypot(ax,ay);
     setT("where",msg);$("arrow").style.transform="rotate("+Math.atan2(ay,ax)+"rad)";
     setT("dist",place+"まで "+Math.round(far/40)+"m");
@@ -2016,6 +1996,22 @@ function draw(now,dt){
   hudUpdate();
 }
 let prevCam=false,stepT=0;
+// 強化できる場所の案内(コインが足りていて、他にやることが少ないとき)
+function padHint(){if(S.carry>0)return null;for(const p of PADS){if(p.k==="trade"||p.wood)continue;if(p.m&&!p.m.visible)continue;const s=padState(p);if(!s.key||s.max||s.lock)continue;if(S.coins>=s.cost-padPaid(s.key))return p;}return null;}
+// はじめての人向けの案内(ステージ1の最初だけ。1度終わればもう出ない)
+function tutStep(){
+  const m=S.meta||(S.meta={});const st=m.tut||0;if(st>=4||S.stage>1)return null;
+  if(st===0){if(S.carry>=5||S.built>0){m.tut=1;say("📘 いいね! 木は背中に積まれていく",3);save();return tutStep();}
+    const r=trees.filter(t=>!t.wait);const n=r.length?r.reduce((a,b)=>dist(a,P)<dist(b,P)?a:b):P;return {tg:n,msg:"木のそばで立ち止まって木を切ろう",place:"木"};}
+  if(st===1){if(S.built>0){m.tut=2;say("📘 小屋が建った! 建物が増えると仲間がふえる",3);save();return tutStep();}const s=cur();return {tg:s,msg:"木を"+s.n+"の予定地まで運ぼう",place:s.n};}
+  if(st===2){const u=S.axe+S.bag+S.boot+S.body;if(u>0){m.tut=3;say("📘 強化した! 強化は場所ごとに順番に上がる",3);save();return tutStep();}
+    const p=PADS[0],s=padState(p);if(S.coins<s.cost-padPaid(s.key))return null;return {tg:p,msg:"武器屋の光るパネルで立ち止まって強化",place:"武器屋"};}
+  if(st===3){m.tut=4;say("📘 夜は狼が増える。柵が壊れたら木で直そう。町が完成すると旅の地図へ進める",6);save();}
+  return null;}
+let tArrow=null;
+function tutArrow(tg,t){
+  if(!tArrow){tArrow=new THREE.Mesh(new THREE.ConeGeometry(.35,.7,4),new THREE.MeshBasicMaterial({color:0xffd33d}));tArrow.rotation.x=Math.PI;scene.add(tArrow);}
+  tArrow.visible=!!tg&&!titleOn;if(tg){tArrow.position.set(U(tg.x),2.4+Math.sin(t*5)*.25,U(tg.y));tArrow.rotation.y=t*2;}}
 const miniC=$("mini").getContext("2d");let miniT=0;
 function drawMini(tg,t){
   const nw=performance.now(); if(nw-miniT<100) return; miniT=nw;
@@ -2028,6 +2024,7 @@ function drawMini(tg,t){
   for(const t of trees){if(t.gone)continue;const x=X(t.x),y=Y(t.y);if(x<-4||y<-4||x>W+4||y>W+4)continue;c.fillStyle=t.wait?"#9ec7a0":"#2f8f4a";c.beginPath();c.arc(x,y,3.4,0,7);c.fill();}
   for(let i=0;i<S.built&&i<PLOTS.length;i++){c.fillStyle="#f2d9a8";c.fillRect(X(PLOTS[i].x)-3,Y(PLOTS[i].y)-3,6,6);}
   c.fillStyle="#d9822b";c.fillRect(X(PILE.x)-6,Y(PILE.y-85)-4,12,8);c.fillStyle="#e05a5a";c.fillRect(X(SHOP.x)-3,Y(SHOP.y)-3,6,6);
+  for(const p of PADS){if(p.m&&!p.m.visible)continue;const col={smith:"#ffcf33",guild:"#7fd46a",fence:"#c98a4b",hire:"#6fc3ff",trade:"#c58cff"}[p.slot];const x=X(p.x),y=Y(p.y);if(x<0||y<0||x>W||y>W)continue;c.fillStyle=col;c.strokeStyle="#241307";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+6,y);c.lineTo(x,y+6);c.lineTo(x-6,y);c.closePath();c.fill();c.stroke();}
   for(const w of wolves){if(w.dead)continue;c.fillStyle="#e23b3b";c.beginPath();c.arc(X(w.x),Y(w.y),w.boss?5:3,0,7);c.fill();}
   // 目的地
   let tx=X(tg.x),ty=Y(tg.y);const out=tx<8||ty<8||tx>W-8||ty>W-8;
@@ -2039,21 +2036,17 @@ function drawMini(tg,t){
 }
 const hviews=[],cutViews=[],carpViews=[],guardViews=[];
 const mkLog=c=>{c.o.scale.setScalar(.72);c.log=mesh(logGeo,0xa96d37,0,.82,.36,c.body);c.log.scale.set(1,1,1.6);c.log.visible=false;return c;};
-const mkCut=i=>kkAttach(mkLog(person([0x3d7fc4,0x4c9a5b,0xc98a2e,0x8a62b5][i%4],[0x2f5f94,0x35764a,0x9a6a1e,0x6a4890][i%4],[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4)),"wood");
-const mkRes=i=>kkAttach(mkLog(person(0xd9822b,0x9a5a18,0x3a2a22,i%4)),"merc");
-const mkCarp=i=>{const c=person(0xc9a227,0xe8c33a,0x3a2a22,3);c.o.scale.setScalar(.72);c.role="carp";return kkAttach(c,"carp");};
-const mkGuard=i=>{const c=person(0x7f93b0,0x4d5a70,0x2b2b33,2);c.o.scale.setScalar(.74);c.role="guard";return kkAttach(c,"hunt");};
+// 仲間は役割ごとに同じ服の色: きこり=オレンジ / 運び手=青緑 / 大工=黄 / 衛兵=灰青
+const mkCut=i=>mkLog(person(0xe8892e,0x7a4a22,[0x3a2a22,0xc98a4a,0x7a5a3a,0x2b2b33][(i*3)%4],(i+1)%4));
+const mkRes=i=>mkLog(person(0x2f9a8f,0x1f6a63,[0x3a2a22,0x7a5a3a,0xc98a4a][i%3],i%4));
+const mkCarp=i=>{const c=person(0xc9a227,0xe8c33a,0x3a2a22,3);c.o.scale.setScalar(.72);c.role="carp";return c;};
+const mkGuard=i=>{const c=person(0x7f93b0,0x4d5a70,0x2b2b33,2);c.o.scale.setScalar(.74);c.role="guard";return c;};
 function syncViews(arr,views,mk,dt){
   while(views.length<arr.length) views.push(mk(views.length));
   views.forEach((c,i)=>{const k=arr[i];c.o.visible=!!k&&!titleOn;if(!k)return;c.o.position.set(U(k.x),0,U(k.y));
     if(k.mv) face(c.o,k.dx,k.dy,dt); else if(k.work&&k.dx!==undefined&&(k.dx||k.dy)) face(c.o,k.dx,k.dy,dt); else if(k.aim) face(c.o,k.aim.x,k.aim.y,dt);
     const ld=(k.load||0)>0;c.load=ld?.8:0;if(c.log)c.log.visible=ld;animate(c,dt,k.mv,!!k.work,null,ld,k.mv?.25:0);
-    if(c.kk){const K=c.kk;k.shot=Math.max(0,(k.shot||0)-dt);
-      if(k.shot>0)kkSet(K,"1H_Ranged_Shoot",.08,true,1.3);
-      else if(k.mv)kkSet(K,ld?"Walking_A":"Running_A",.15,false,ld?1.1:.7);
-      else if(k.work)kkSet(K,c.role==="carp"?"Interact":"1H_Melee_Attack_Chop",.12,false,c.role==="carp"?1.2:1.4);
-      else kkSet(K,"Idle",.2);
-      if(c.o.visible)K.mixer.update(dt);}});
+    k.shot=Math.max(0,(k.shot||0)-dt);});
 }
 const hc={};
 const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
@@ -2072,10 +2065,17 @@ function hudUpdate(){
   $("whobadge").hidden=!Object.keys(CHARS).some(id=>!S.meta.unl.includes(id)&&S.soul>=CHAR_COST[id]);
   $("bagbadge").hidden=!(S.picks>0);
 }
-let pr=Math.min(1.75,devicePixelRatio),frames=0,acc=0;
+let QUAL=(()=>{try{return localStorage.getItem("yukimachi-qual")||"auto";}catch(e){return "auto";}})();
+let pr=Math.min(QUAL==="low"?1:QUAL==="mid"?1.3:1.75,devicePixelRatio),frames=0,acc=0;
+function applyQual(q){QUAL=q;try{localStorage.setItem("yukimachi-qual",q);}catch(e){}
+  if(q==="low"){fxLevel=0;pr=1;if(bloom)bloom.enabled=false;R.shadowMap.enabled=false;}
+  else if(q==="mid"){fxLevel=1;pr=Math.min(1.3,devicePixelRatio);if(bloom)bloom.enabled=true;R.shadowMap.enabled=true;}
+  else{fxLevel=2;pr=Math.min(1.75,devicePixelRatio);if(bloom)bloom.enabled=true;R.shadowMap.enabled=true;}
+  scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});resize();}
 // 重い端末では自動で画質を下げる
 let perfWarm=0,goodFrames=0;
 function perf(dt){
+  if(QUAL!=="auto")return; // 画質を自分で選んだときは自動調整しない
   perfWarm+=dt;if(perfWarm<12)return; // 起動直後(読み込み中)は計測しない
   acc+=dt;if(++frames<240)return;const avg=acc/frames;frames=0;acc=0;
   if(avg>.045&&fxLevel>0){ // 本当に重いときだけ、少しずつ下げる
@@ -2118,6 +2118,9 @@ function openMenu(){
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
     body.append(mk("div","sec","クレジット"));
     body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: Kenney RPG Audio・Impact Sounds・UI Audio (CC0) / BGM: オリジナル(合成) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
+    body.append(mk("div","sec","画質"));
+    {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
+     body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));}
     body.append(mk("div","sec","サウンド"));
     body.append(rowEl("🎵","BGM",SND.st.bgm?"オルゴールの音楽と雪の風の音":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
     body.append(rowEl("🔔","効果音",SND.st.sfx?"伐採・足音・コイン・戦闘など":"オフ",SND.st.sfx?"オン":"オフ",false,()=>{SND.unlock();SND.set("sfx",!SND.st.sfx);redraw();}));
@@ -2223,6 +2226,10 @@ function showTitle(){
 $("tplay").onclick=startGame;
 $("tmeta").onclick=()=>openMeta(false);
 $("tacct").onclick=()=>openMenu();
+$("tcred").onclick=()=>sheet("📜 クレジット",body=>{
+  body.append(mk("div","sub","このゲームは次の無料素材を使っています。作者の皆さんに感謝します。"));
+  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","Kenney RPG Audio・Impact Sounds・UI Audio (kenney.nl) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM・ジングル・キャラ・狼","ゲーム内で作成したオリジナル"]])
+    body.append(rowEl(ic,n,d,"",true,()=>{}));});
 setDev();addEventListener("resize",setDev);mqCoarse.addEventListener&&mqCoarse.addEventListener("change",setDev);
 if(SKIP){startGame();}else showTitle();
 </script>
