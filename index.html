@@ -1451,18 +1451,41 @@ function person(coat,hat,hair=0x5a3a28,style=0){
 
   o.scale.setScalar(1.05);
   return {o,body,legs,arms,head,eyes,sway:sw,phase:Math.random()*6,bt:Math.random()*4};}
-function wolfModel(big){const o=group(0,0),body=group(0,0,o),c=big?0x4b4e63:0x8d93a6;
-  orb(.34,c,0,.55,-.05,body,true,.9,.85,1.55);orb(.2,0xe8ebf2,0,.45,.22,body,false,1,1,1.2);
-  const head=group(0,.28,body);head.position.set(0,.82,.48);
-  orb(.28,c,0,0,0,head);orb(.14,0xe8ebf2,0,-.07,.24,head,true,1,.85,1.35);orb(.055,0x1d1a22,0,-.03,.43,head,false);
-  for(const s of [-1,1]){part(new THREE.ConeGeometry(.1,.24,12),c,s*.17,.27,-.03,head);orb(.045,big?0xff3b30:0xffd024,s*.11,.05,.25,head,false);}
-  const tail=group(0,-.5,body);tail.position.set(0,.65,-.5);pill(.1,.35,c,0,.08,-.2,tail).rotation.x=-1;
-  const legs=[[-.18,.28],[.18,.28],[-.18,-.35],[.18,-.35]].map(([x,z])=>{const j=group(x,z,body);j.position.y=.42;pill(.08,.22,c,0,-.18,0,j);return j;});
+// 狼: ちびキャラ風に作り込んだ自作モデル(大きな頭・丸い目・ほっぺ・ふさふさのしっぽ)
+function wolfModel(big,kind="normal"){
+  const o=group(0,0),body=group(0,0,o);
+  const pal={pup:[0xb4bccd,0xfff6ea],normal:[0x97a1b8,0xf3f1ec],big:[0x5c6380,0xe3e0da],boss:[0x3b3550,0xf0e6ff]}[kind],c=pal[0],cr=pal[1];
+  const pupil={pup:0x2b2030,normal:0x2b2030,big:0x7a1e12,boss:0xd4122a}[kind];
+  // からだ
+  orb(.32,c,0,.5,-.04,body,true,.95,.86,1.22);orb(.2,cr,0,.5,.24,body,false,1.05,1,.9);
+  // しっぽ(ふさふさ)
+  const tail=group(0,0,body);tail.position.set(0,.6,-.42);
+  orb(.13,c,0,.06,-.08,tail,true);orb(.15,c,0,.18,-.22,tail,true);orb(.115,cr,0,.31,-.31,tail,false);
+  // あし(短め+白い足先)
+  const legs=[[-.17,.22],[.17,.22],[-.17,-.3],[.17,-.3]].map(([x,z])=>{const j=group(x,z,body);j.position.y=.36;pill(.085,.1,c,0,-.12,0,j);orb(.085,cr,0,-.22,.03,j,false,1,.7,1.15);return j;});
+  // あたま(大きめ)
+  const head=group(0,0,body);head.position.set(0,.88,.38);
+  orb(.34,c,0,0,0,head,true,1.05,.95,1);
+  for(const s of [-1,1]) orb(.12,cr,s*.24,-.13,.1,head,false,1,.85,1);
+  orb(.15,cr,0,-.1,.26,head,true,1.1,.82,1);orb(.05,0x2a2430,0,-.04,.41,head,false,1.2,.9,1);
+  const mouth=orb(.065,0x8a2433,0,-.19,.34,head,false,1.1,1,.6);mouth.scale.y=.01;
+  const eyes=[],ears=[];
+  for(const s of [-1,1]){
+    const e=group(0,0,head);e.position.set(s*.135,.06,.27);
+    orb(.088,0xffffff,0,0,0,e,true,1,1.1,.55);orb(.062,pupil,0,-.008,.035,e,false,1,1.1,.5);orb(.022,0xffffff,s*-.022,.025,.068,e,false);eyes.push(e);
+    orb(.05,0xff9fb2,s*.235,-.07,.22,head,false,1.2,.6,.4); // ほっぺ
+    const ear=group(0,0,head);ear.position.set(s*.2,.27,-.04);ear.rotation.z=s*-.28;
+    part(new THREE.ConeGeometry(.12,.27,12),c,0,.08,0,ear);part(new THREE.ConeGeometry(.065,.16,10),0xff9fb2,0,.06,.045,ear,false);ears.push(ear);
+    if(kind==="big"||kind==="boss"){const br=box(.13,.035,.03,0x2a2430,s*.135,.17,.29,head);br.rotation.z=s*.35;}
+  }
+  // 大型・ボスは首まわりのふさふさ、ボスは小さな王冠
+  if(kind==="big"||kind==="boss")for(let i=0;i<9;i++){const a=i/9*Math.PI*2;orb(.11,kind==="boss"?0x6b5aa0:cr,Math.cos(a)*.27,.68+Math.sin(a)*.12,.2+Math.sin(a)*.05,body,false);}
+  if(kind==="boss"){const cw=group(0,0,head);cw.position.set(0,.36,-.02);for(let i=0;i<5;i++){const a=(i-2)*.32;part(new THREE.ConeGeometry(.045,.14,6),0xffcf33,Math.sin(a)*.14,.04,Math.cos(a)*.06-.02,cw,false);}part(new THREE.CylinderGeometry(.15,.15,.06,14),0xffcf33,0,-.02,0,cw,false);}
   const bar=group(0,0,o);bar.position.y=1.5;
   const flat=(col,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.11),new THREE.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=z;bar.add(m);return m;};
   flat(0x222233,7);const fill=flat(0xff4d4d,8);
   o.scale.setScalar(big?1.1:.75);
-  return {o,body,head,legs,tail,bar,fill,big,phase:0};}
+  return {o,body,head,legs,tail,bar,fill,big,phase:Math.random()*6,eyes,ears,mouth,blink:1+Math.random()*3,twitch:2+Math.random()*4,kind};}
 const wolfViews=new Map();
 function wolfDress(v,w){
   glb("wolf",g=>{if(!wolfViews.has(w))return;const m=FX.skClone(g.scene);m.scale.setScalar(.44);v.o.add(m);v.body.visible=false;
@@ -1471,7 +1494,7 @@ function wolfDress(v,w){
 }
 function drawWolves(dt){
   for(const w of wolves){
-    let v=wolfViews.get(w); if(!v){v=wolfModel(w.big);v.base=w.boss?1.9:w.big?1.1:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
+    let v=wolfViews.get(w); if(!v){const kind=w.boss?"boss":w.big?"big":Math.random()<.3?"pup":"normal";v=wolfModel(w.big,kind);v.base=w.boss?1.9:w.big?1.1:kind==="pup"?.6:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
     if(!w.dead){const fx=(w.tgx??P.x)-w.x,fy=(w.tgy??P.y)-w.y;face(v.o,fx,fy,dt);}
     if(v.mx){const K=v.kk;let a,ts=1,once=false;
@@ -1481,7 +1504,13 @@ function drawWolves(dt){
     v.tail.rotation.y=Math.sin(v.phase)*(w.moving?.5:.25);
     {const mv=w.moving&&!w.dead,lunge=!w.moving&&w.bite<.25;v.age=(v.age||0)+dt;
      v.body.position.y=mv?Math.abs(Math.sin(v.phase))*.1:Math.sin(v.phase*.5)*.012;v.body.rotation.x=mv?Math.sin(v.phase)*.07:(w.flash>0?-.3*w.flash/.18:0);
-     const howl=v.age<1.1;v.head.rotation.x=howl?-.7*Math.sin(c01(v.age/1.1)*PI_):lunge?.3:mv?.12:Math.sin(v.phase*.5)*.04;v.head.position.z=.48+(lunge?.2:0);}
+     const howl=v.age<1.1;v.head.rotation.x=howl?-.7*Math.sin(c01(v.age/1.1)*PI_):lunge?.3:mv?.12:Math.sin(v.phase*.5)*.04;v.head.position.z=.38+(lunge?.16:0);
+     // まばたき・耳ぴくぴく・噛みつく口・しっぽふりふり
+     v.blink-=dt;const shut=v.blink<0;if(v.blink<-.12)v.blink=2+Math.random()*3.5;for(const e of v.eyes)e.scale.y=w.dead?.15:shut?.12:1;
+     v.twitch-=dt;if(v.twitch<0){v.twitch=2+Math.random()*4;v.tw=.25;}v.tw=Math.max(0,(v.tw||0)-dt);v.ears.forEach((e,i)=>e.rotation.x=v.tw>0&&i===0?Math.sin(v.tw*40)*.35:(mv?-.25:0));
+     v.mouth.scale.y=lunge||(w.bite<.35&&!w.moving)?1:.01;
+     v.tail.rotation.x=-.25+(mv?.15:Math.sin(v.age*2)*.05);v.tail.rotation.y=Math.sin(v.phase*(mv?1:2.2))*(mv?.5:.45);
+     if(w.dead){v.body.rotation.z=Math.min(1.4,(v.body.rotation.z||0)+dt*4);}}
     v.body.position.z=!w.moving&&w.bite<.25?.25:0;
     v.body.rotation.z=w.dead?Math.min(1.5,w.dead*6):0;
     const s=v.base*(1+w.flash)*(w.dead>.4?Math.max(.01,1-(w.dead-.4)*3):1);v.o.scale.setScalar(s);
