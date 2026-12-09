@@ -432,7 +432,7 @@ const TYPES=[
   {n:"作業場",e:"🪚",d:"持てる木+5・大工が1人増える(柵と建物を修理)",w:0,role:"carp"},
   {n:"民家",e:"🏠",d:"住民が1人増える(資材置き場から現場へ木を運ぶ)",w:0,role:"res"},
   {n:"かまど",e:"🔥",d:"足が速くなる・料理人が町で体力を回復させる",w:0,role:"cook"},
-  {n:"宿屋",e:"🏨",d:"衛兵が2人増える(町に入ってきた敵を撃つ)",w:0,role:"guard"},
+  {n:"宿屋",e:"🏨",d:"衛兵が2人増える(町に入った敵・柵を攻撃中の敵を撃つ)",w:0,role:"guard"},
   {n:"兵舎",e:"🏰",d:"コインで兵士を雇える。兵士はやぐらに登って敵を撃つ",w:0,role:"barracks"}
 ];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -1226,13 +1226,14 @@ function guarding(dt){
   GUARDS.length=n;
   GUARDS.forEach((k,i)=>{
     // 近くに敵がいれば追って戦う(囲いの内側から)。いなければ持ち場に戻る
-    // 柵ごしには攻撃しない(柵の外を撃てるのはやぐらだけ)。
-    // 衛兵(宿屋)は町の中に入ってきた敵だけを狙う。討伐隊は入口から外に出て、敵を追って戦う
+    // 柵ごしに撃てるのは柵をかじっている敵だけ(離れた外の敵を撃てるのはやぐらだけ)。
+    // 衛兵(宿屋)は町に入ってきた敵と柵を攻撃中の敵を狙う。討伐隊は入口から外に出て、敵を追って戦う
     const hunter=i>=roleCount("guard"),kIn=inn(k.x,k.y);let t=null,bd=hunter?1100:900;
-    for(const w of wolves){if(w.dead||(!hunter&&!inn(w.x,w.y)))continue;const d=Math.hypot(w.x-k.x,w.y-k.y)+(inn(w.x,w.y)!==kIn?300:0);if(d<bd){bd=d;t=w;}}
+    for(const w of wolves){if(w.dead||(!hunter&&!inn(w.x,w.y)&&!(w.gnaw>0)))continue;const d=Math.hypot(w.x-k.x,w.y-k.y)+(inn(w.x,w.y)!==kIn?300:0);if(d<bd){bd=d;t=w;}}
     const f0=FENCE[(i*3)%FENCE.length];let post=hunter?{x:FIRE.x+(i%3-1)*50,y:FIRE.y+40+Math.floor(i/3)*30}:panelPoint(f0,f0.al+(i%2?60:-60),f0.al,-50);
-    if(t)post={x:t.x,y:t.y};
-    const same=t&&inn(t.x,t.y)===kIn,rng=hunter?170:560;
+    const gnaw=t&&!hunter&&!inn(t.x,t.y)&&t.gnaw>0; // 柵をかじっている敵へは柵の内側から
+    if(t)post=gnaw?panelPoint(nearestPanel(t.x,t.y),t.x,t.y,-60):{x:t.x,y:t.y};
+    const same=t&&(inn(t.x,t.y)===kIn||t.gnaw>0),rng=hunter?170:560;
     walkTo(k,post.x,post.y,t?(hunter?135:125):95,dt,t?(same?rng*.6:20):12);k.cd-=dt;
     const td=t?Math.hypot(t.x-k.x,t.y-k.y):1e9;
     k.aim=t&&same&&td<rng?{x:t.x-k.x,y:t.y-k.y}:null;
@@ -1417,11 +1418,11 @@ function combat(dt){
     say("👑 城門の主が現れた! 入口から外に出て倒そう",6);SND.play("w_growl",{vol:.8,gap:1,rate:.85,vary:0});setTimeout(()=>SND.howl(.9),900);}
   hit-=dt;
   let foe=null, best=75+(C().range||0);
-  const pIn=inn(P.x,P.y); // 主人公も柵ごしには攻撃できない(外の敵は外に出て倒す)
-  for(const w of wolves){ if(w.dead||inn(w.x,w.y)!==pIn) continue; const d=Math.hypot(P.x-w.x,P.y-w.y); if(d<best){best=d;foe=w;} }
+  const pIn=inn(P.x,P.y); // 柵ごしに攻撃できるのは、柵をかじっている敵だけ(それ以外の外の敵は外に出て倒す)
+  for(const w of wolves){ if(w.dead||(inn(w.x,w.y)!==pIn&&!(w.gnaw>0))) continue; const d=Math.hypot(P.x-w.x,P.y-w.y)-(inn(w.x,w.y)!==pIn?35:0); /* 柵の厚みのぶん少し遠くまで届く */ if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
     hit=.6; const dmg=heroAtk(); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
-    const l=best||1; foe.x+=(foe.x-P.x)/l*8; foe.y+=(foe.y-P.y)/l*8;
+    const l=Math.max(1,Math.hypot(foe.x-P.x,foe.y-P.y)); foe.x+=(foe.x-P.x)/l*8; foe.y+=(foe.y-P.y)/l*8;
     if(foe.hp<=0) killWolf(foe);
   }
   for(let i=wolves.length-1;i>=0;i--){
@@ -1456,10 +1457,11 @@ function combat(dt){
     const stop=mode==="flee"?14:mode==="hero"?42:mode==="fence"?16:mode==="bldg"?64:14;
     w.moving=d>stop;
     if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;SND.bark(w.x,w.y,w.big?.6:.45);}}
+    w.gnaw=Math.max(0,(w.gnaw||0)-dt);
     if(w.moving){const v=(w.v||80)*(w.lunge>0?2.2:1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
       for(const o of wolves){if(o===w||o.dead)continue;const sx=w.x-o.x,sy=w.y-o.y,sd=Math.hypot(sx,sy);if(sd<34&&sd>.1){const k=(34-sd)*.5*Math.min(1,dt*6);w.x+=sx/sd*k;w.y+=sy/sd*k;}}
       const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}}
-    else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*.6*dt);w.face={x:dx,y:dy};}
+    else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*.6*dt);w.face={x:dx,y:dy};w.gnaw=.4;}
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
     // 噛みつき: 主人公のすぐそばにいれば、動いていても一定間隔で噛む(主人公が走り回っても当たる)
     const hd=Math.hypot(P.x-w.x,P.y-w.y);
