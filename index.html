@@ -543,15 +543,13 @@ const SND=(()=>{
   let ctx=null,master,sfxG,bgmG,verb,ready=false,buf={},last={};
   const pref=(()=>{try{return JSON.parse(localStorage.getItem("yukimachi-audio")||"{}");}catch(e){return {};}})();
   const st={bgm:pref.bgm!==false,sfx:pref.sfx!==false};
-  const FILES=["chop","coin","coin2","door","creak","page","place","shot","step0","step1","step2","wood","repair","plank","breakw","hit0","hit1","hurt","die","click","switch"];
+  const FILES=["chop","coin","coin2","door","creak","page","place","shot","step0","step1","step2","wood","repair","plank","breakw","hit0","hit1","hurt","die","click","switch","j_build","j_up","j_start","j_clear","j_night","j_dawn","j_over","j_pick"];
   function savePref(){try{localStorage.setItem("yukimachi-audio",JSON.stringify(st));}catch(e){}}
-  function impulse(sec){const n=ctx.sampleRate*sec,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}return b;}
   function init(){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
     sfxG=ctx.createGain();sfxG.gain.value=st.sfx?.8:0;sfxG.connect(master);
     bgmG=ctx.createGain();bgmG.gain.value=st.bgm?.5:0;bgmG.connect(master);
-    verb=ctx.createConvolver();verb.buffer=impulse(2.4);const vg=ctx.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(bgmG);
     for(const f of FILES)fetch("assets/sfx/"+f+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;}).catch(()=>{});
     ready=true;startMusic();
   }
@@ -562,55 +560,33 @@ const SND=(()=>{
     if(!ctx||!st.sfx)return;const t=ctx.currentTime;if(last[name]&&t-last[name]<gap)return;last[name]=t;
     const b=buf[name];if(!b)return;const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(1+(Math.random()-.5)*vary);
     const g=ctx.createGain();g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();}
-  function tone(f,t0,dur,{type="sine",vol=.2,to=null,out=null,attack=.005}={}){
-    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
-    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+attack);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);o.connect(g);g.connect(out||sfxG);o.start(t0);o.stop(t0+dur+.05);}
-  const N=m=>440*Math.pow(2,(m-69)/12);
-  // 短いジングル(合成)
-  function jingle(kind){
-    if(!ctx||!st.sfx)return;const t=ctx.currentTime+.02;
-    const seqs={build:[72,76,79,84],up:[67,72,76,79,84],start:[60,64,67,72,76,79],clear:[72,76,79,84,79,84,88],night:[69,65,62,57],dawn:[62,66,69,74],death:[67,63,60,55],pick:[79,84]};
-    const s=seqs[kind]||seqs.build,sp=kind==="night"||kind==="death"?.2:.09;
-    s.forEach((m,i)=>{tone(N(m),t+i*sp,kind==="night"||kind==="death"?.9:.45,{type:"triangle",vol:.16});tone(N(m+12),t+i*sp,.3,{type:"sine",vol:.05});});}
-  // かわいい遠吠え(合成)
-  function howl(dist=1){if(!ctx||!st.sfx)return;const t=ctx.currentTime+.02,v=.07*dist;
-    const o=ctx.createOscillator(),g=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();o.type="triangle";
-    o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(880,t+.35);o.frequency.linearRampToValueAtTime(820,t+1.1);o.frequency.linearRampToValueAtTime(560,t+1.6);
-    lfo.frequency.value=6;lg.gain.value=14;lfo.connect(lg);lg.connect(o.frequency);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+1.1);g.gain.exponentialRampToValueAtTime(.0005,t+1.7);
-    o.connect(g);g.connect(sfxG);const vs=ctx.createGain();vs.gain.value=.5;g.connect(vs);vs.connect(verb);o.start(t);lfo.start(t);o.stop(t+1.8);lfo.stop(t+1.8);}
-  // BGM: オルゴール風の旋律+やわらかい和音+雪の風の音。夜は短調でゆっくり
-  let musicOn=false,nextBar=0,bar=0,windN=null;
-  const DAY={prog:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],scale:[72,74,76,79,81,84,86,88],bpm:84},
-        NIGHT={prog:[[57,60,64],[53,57,60],[50,53,57],[52,55,59]],scale:[69,71,72,76,77,81,83,84],bpm:66};
-  let rs=1;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647;};
-  function startMusic(){
-    if(musicOn||!ctx)return;musicOn=true;nextBar=ctx.currentTime+.3;
-    // 風の音(ノイズを細く鳴らす)
-    const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let lp=0;for(let i=0;i<n;i++){lp=lp*.985+(Math.random()*2-1)*.015;d[i]=lp*4;}
-    const src=ctx.createBufferSource();src.buffer=b;src.loop=true;const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=500;f.Q.value=.6;
-    windN=ctx.createGain();windN.gain.value=.05;src.connect(f);f.connect(windN);windN.connect(bgmG);src.start();
-    setInterval(schedule,200);}
-  function schedule(){
-    if(!ctx||ctx.state!=="running")return;
-    while(nextBar<ctx.currentTime+1.2){
-      const night=typeof nightF!=="undefined"&&nightF>.5,K=night?NIGHT:DAY,beat=60/K.bpm,t0=nextBar,ch=K.prog[bar%4];
-      if(bar%8===0)rs=1+((typeof S!=="undefined"?S.stage:1)*7+(bar>>3)%2)*97;
-      // 和音(パッド)
-      for(const m of ch){tone(N(m-12),t0,beat*4.2,{type:"sine",vol:.035,attack:.4,out:bgmG});}
-      tone(N(ch[0]-24),t0,beat*2,{type:"triangle",vol:.05,attack:.02,out:bgmG});tone(N(ch[0]-24+7),t0+beat*2,beat*2,{type:"triangle",vol:.04,attack:.02,out:bgmG});
-      // オルゴールの旋律
-      let idx=Math.floor(rnd()*4)+1;
-      for(let i=0;i<8;i++){if(rnd()<(night?.45:.3))continue;idx=Math.max(0,Math.min(K.scale.length-1,idx+Math.round((rnd()-.5)*3)));
-        const tt=t0+i*beat/2,m=K.scale[idx];
-        const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=N(m);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.06,tt+.004);g.gain.exponentialRampToValueAtTime(.0006,tt+1.3);
-        const o2=ctx.createOscillator();o2.type="sine";o2.frequency.value=N(m)*3.01;const g2=ctx.createGain();g2.gain.setValueAtTime(.012,tt);g2.gain.exponentialRampToValueAtTime(.0004,tt+.4);
-        o.connect(g);o2.connect(g2);g.connect(bgmG);g2.connect(bgmG);g.connect(verb);o.start(tt);o2.start(tt);o.stop(tt+1.4);o2.stop(tt+.5);}
-      if(windN)windN.gain.setTargetAtTime(night?.09:(typeof blizzard!=="undefined"&&blizzard>0?.16:.045),t0,1.5);
-      nextBar+=beat*4;bar++;}
-  }
+  // ジングル: 人が作った短い曲(Beatscribe・Kenney / CC0)
+  const JING={build:"j_build",up:"j_up",start:"j_start",clear:"j_clear",night:"j_night",dawn:"j_dawn",death:"j_over",pick:"j_pick",boss:"j_boss",treasure:"j_treasure",end:"j_end"};
+  function jingle(kind){const n=JING[kind];if(!n)return;if(!buf[n])loadSfx(n);play(n,{vol:kind==="build"||kind==="up"||kind==="pick"?.75:.85,gap:.3,vary:0});
+    if(["clear","death","end","boss","night"].includes(kind))duck(3.5);}
+  function howl(){} // 合成の遠吠えはやめた(不自然なため)
+  // BGM: 人が作った曲(OpenGameArt・CC0)を場面で切り替え、つなぎ目はフェード
+  const TRACKS={title:"title",day:"day",night:"night",map:"map",raid:"raid"};let musicOn=false,cur=null,curSrc=null,curG=null,want="title",tbuf={},ducking=0;
+  function loadTrack(n,cb){if(tbuf[n]){cb&&cb(tbuf[n]);return;}if(tbuf[n]===0)return;tbuf[n]=0;
+    fetch("assets/bgm/"+n+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{
+      // mp3の前後の無音を除いて、ループのつなぎ目を自然に
+      const d=b.getChannelData(0);let s=0,e=d.length-1;while(s<d.length&&Math.abs(d[s])<.002)s++;while(e>s&&Math.abs(d[e])<.002)e--;
+      tbuf[n]={b,ls:s/b.sampleRate,le:(e+1)/b.sampleRate};cb&&cb(tbuf[n]);}).catch(()=>{tbuf[n]=undefined;});}
+  function switchTo(n){if(!ctx||n===cur)return;cur=n;
+    loadTrack(n,T=>{if(cur!==n)return;const src=ctx.createBufferSource();src.buffer=T.b;src.loop=true;src.loopStart=T.ls;src.loopEnd=T.le;
+      const g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(n==="raid"?.85:.7,ctx.currentTime+1.4);src.connect(g);g.connect(bgmG);src.start(0,T.ls);
+      if(curSrc){const os=curSrc,og=curG;og.gain.cancelScheduledValues(ctx.currentTime);og.gain.setValueAtTime(og.gain.value,ctx.currentTime);og.gain.linearRampToValueAtTime(0,ctx.currentTime+1.2);setTimeout(()=>{try{os.stop();}catch(e){}},1400);}
+      curSrc=src;curG=g;});}
+  function duck(sec){if(!ctx||!bgmG)return;const t=ctx.currentTime,v=st.bgm?.5:0;bgmG.gain.cancelScheduledValues(t);bgmG.gain.setValueAtTime(bgmG.gain.value,t);bgmG.gain.linearRampToValueAtTime(v*.25,t+.15);bgmG.gain.linearRampToValueAtTime(v,t+sec);}
+  function pickScene(){
+    if(typeof titleOn==="undefined")return "title";if(titleOn)return "title";
+    if(typeof mapOpen!=="undefined"&&mapOpen)return "map";if(!$("story").hidden)return "map";
+    const raid=typeof wolves!=="undefined"&&(wolves.some(w=>!w.dead&&w.boss)||(nightF>.5&&wolves.filter(w=>!w.dead).length>=4));
+    if(raid)return "raid";return nightF>.5?"night":"day";}
+  function startMusic(){if(musicOn||!ctx)return;musicOn=true;for(const n of ["title","day"])loadTrack(n);setInterval(()=>{if(ctx.state==="running")switchTo(pickScene());},700);}
+  function loadSfx(n){fetch("assets/sfx/"+n+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
   function set(kind,on){st[kind]=on;savePref();if(ctx){(kind==="bgm"?bgmG:sfxG).gain.setTargetAtTime(on?(kind==="bgm"?.5:.8):0,ctx.currentTime,.1);}}
-  return {play,jingle,howl,set,st,unlock};
+  return {play,jingle,howl,set,st,unlock,scene:()=>cur,loaded:()=>Object.keys(tbuf).filter(k=>tbuf[k])};
 })();
 // ボタンを押したときのカチッという音
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.disabled)SND.play("click",{vol:.5,gap:.03});},true);
@@ -787,7 +763,7 @@ function isFinalClear(){const M=S.map;if(!M||!M.rows)return false;const left=M.r
 function endingFlow(){
   closeMap();paused=true;lockInput();
   const W=$("wmap");W.hidden=false;$("marea").innerHTML='<div class="spring"><div class="sp1">⛲</div><div class="sp2">春の泉</div></div>';$("marea").style.height="";$("mact").textContent="終章 春の泉";$("mhelp").textContent="";
-  storyBox(ENDING,()=>{W.hidden=true;
+  SND.jingle("end");storyBox(ENDING,()=>{W.hidden=true;
     const lp=LOOP(),rest=Object.keys(CURSES).filter(k=>!curse(k)),nk=rest[Math.floor(Math.random()*rest.length)],bonus=10+lp*5;
     modal("🌸 春の泉にたどり着いた!",(lp?(lp+1)+"周目":"")+"旅を終えた!\n到達ステージ "+S.stage+"\n\nごほうび: 💎 記憶のかけら +"+bonus+"\n\n次の周回は、敵がさらに強くなり、新しいマイナス要素が1つ加わります。"+(nk?"\n次の呪い: "+CURSES[nk].n+" — "+CURSES[nk].d:""),[
       {icon:"🔁",n:(lp+2)+"周目へ",d:"難易度アップ+呪い「"+(nk?CURSES[nk].n:"なし")+"」",go:()=>newLoop(nk,bonus)}]);});
@@ -869,7 +845,7 @@ function pickNode(j){SND.play("place",{vol:.7});
 function mapEvent(t){
   const back=()=>setTimeout(openMap,60),st=S.stage,r=Math.random();
   const lose=f=>{const n=Math.round(S.coins*f);S.coins-=n;return n;};
-  if(t==="treasure"){const g=coins(40+20*st);S.coins+=g;let rel="";if(r<.3){const c=Object.keys(RELICS).filter(id=>RELICS[id].r===0),id=c[Math.floor(Math.random()*c.length)];gain(id);rel="\n遺物「"+RELICS[id].n+"」も見つけた!";}
+  if(t==="treasure"){SND.jingle("treasure");const g=coins(40+20*st);S.coins+=g;let rel="";if(r<.3){const c=Object.keys(RELICS).filter(id=>RELICS[id].r===0),id=c[Math.floor(Math.random()*c.length)];gain(id);rel="\n遺物「"+RELICS[id].n+"」も見つけた!";}
     modal("🎁 雪に埋もれた宝箱","中には金貨が詰まっていた。\n🪙 +"+g+rel,[{icon:"🪙",n:"受け取る",go:back}]);return;}
   if(t==="rest"){hp=maxHp();const g=coins(10);S.coins+=g;modal("🔥 山小屋で休息","暖炉で体を休めた。体力が全回復した。\n宿の主人がお駄賃をくれた 🪙 +"+g,[{icon:"❤️",n:"出発する",go:back}]);return;}
   if(t==="bandit"){const f=.25,c=Math.round(S.coins*f),fight=Math.round(maxHp()*.35);
@@ -1317,7 +1293,7 @@ const DAY_LEN=240; let nightF=0, wasNight=false;
 function dayUpdate(dt){
   S.tod=((S.tod||0)+dt/DAY_LEN)%1; const t=S.tod;
   nightF=t<.5?0:t<.6?(t-.5)/.1:t<.88?1:t<.98?1-(t-.88)/.1:0;
-  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt){setTimeout(()=>SND.howl(1),900);nightRaid();}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
+  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt){nightRaid();}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
 }
 function cutting(dt){
   const n=Math.min(12,workers());
@@ -1696,9 +1672,8 @@ function wolfModel(big,kind="normal"){
   o.scale.setScalar(big?1.1:.75);
   return {o,body,head,legs,tail,bar,fill,big,phase:Math.random()*6,eyes,ears,mouth,blink:1+Math.random()*3,twitch:2+Math.random()*4,kind};}
 const wolfViews=new Map();
-let howlT=8;
 function drawWolves(dt){
-  howlT-=dt;if(howlT<0){howlT=14+Math.random()*18;const w=wolves.find(w=>!w.dead);if(w){const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<900)SND.howl(Math.max(.25,1-d/900));}}
+
   for(const w of wolves){
     let v=wolfViews.get(w); if(!v){const kind=w.boss?"boss":w.big?"big":Math.random()<.3?"pup":"normal";v=wolfModel(w.big,kind);v.base=w.boss?1.9:w.big?1.1:kind==="pup"?.6:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
@@ -2015,7 +1990,7 @@ function draw(now,dt){
   {const cd=isPC()?27:29;scene.fog.near=blizzard>0?cd+6:cd+16;scene.fog.far=blizzard>0?cd+34:cd+60;} // カメラ距離を基準にする(吹雪でも足元は見える)
   if(blizzard>0) for(let i=0;i<900;i+=3){fp[i]+=dt*9;if(fp[i]>14)fp[i]-=28;}
   const px=U(P.x),pz=U(P.y),dx=P.x-prevP.x,dy=P.y-prevP.y,moving=Math.hypot(dx,dy)>.2;
-  if(moving&&!titleOn){stepT-=dt;if(stepT<=0){stepT=.34;SND.play("step"+Math.floor(Math.random()*3),{vol:.22,gap:.1,vary:.15});}}else stepT=0;prevP={x:P.x,y:P.y};
+  if(moving&&!titleOn){stepT-=dt;if(stepT<=0){stepT=.34;SND.play("step"+Math.floor(Math.random()*3),{vol:.14,gap:.1,vary:.15});}}else stepT=0;prevP={x:P.x,y:P.y};
   const target=trees.findIndex(t=>!t.wait&&near(t,45)), chopping=!moving&&target>=0&&S.carry<cap();
   const foe=wolves.find(w=>!w.dead&&near(w,75));
   hero.o.position.set(px,0,pz);
@@ -2231,12 +2206,12 @@ function openMenu(){
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
     body.append(mk("div","sec","クレジット"));
-    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: Kenney RPG Audio・Impact Sounds・UI Audio (CC0) / BGM: オリジナル(合成) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
+    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: Kenney (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","画質"));
     {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
      body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));}
     body.append(mk("div","sec","サウンド"));
-    body.append(rowEl("🎵","BGM",SND.st.bgm?"オルゴールの音楽と雪の風の音":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
+    body.append(rowEl("🎵","BGM",SND.st.bgm?"昼・夜・夜襲・地図で曲が変わる":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
     body.append(rowEl("🔔","効果音",SND.st.sfx?"伐採・足音・コイン・戦闘など":"オフ",SND.st.sfx?"オン":"オフ",false,()=>{SND.unlock();SND.set("sfx",!SND.st.sfx);redraw();}));
     body.append(mk("div","sec","アカウント"));body.append(acctEl);
     body.append(mk("div","sec","冒険"));
@@ -2345,7 +2320,7 @@ $("tmeta").onclick=()=>openMeta(false);
 $("tacct").onclick=()=>openMenu();
 $("tcred").onclick=()=>sheet("📜 クレジット",body=>{
   body.append(mk("div","sub","このゲームは次の無料素材を使っています。作者の皆さんに感謝します。"));
-  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","Kenney RPG Audio・Impact Sounds・UI Audio (kenney.nl) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM・ジングル・キャラ・狼","ゲーム内で作成したオリジナル"]])
+  for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","Kenney RPG Audio・Impact Sounds・UI Audio (kenney.nl) / CC0"],["⚔","アイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM","Snow Stage・Final Boss Battle (MintoDog) / land of snow (haruta) / Happy Town (Guy G. Gamerson) / Snow Theme (Cleyton Kauffman) — OpenGameArt / CC0"],["🔔","ジングル","Beatscribe / Kenney Music Jingles — CC0"],["🐺","キャラ・狼","ゲーム内で作成したオリジナル"]])
     body.append(rowEl(ic,n,d,"",true,()=>{}));});
 setDev();addEventListener("resize",setDev);mqCoarse.addEventListener&&mqCoarse.addEventListener("change",setDev);
 if(SKIP){startGame();}else showTitle();

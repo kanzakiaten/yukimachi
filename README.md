@@ -30,4 +30,5 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 - 建物・やぐらの3Dモデル: [Quaternius](https://quaternius.com) Ultimate Fantasy RTS (CC0)
 
 - 効果音: Kenney [RPG Audio](https://kenney.nl/assets/rpg-audio)・[Impact Sounds](https://kenney.nl/assets/impact-sounds)・[UI Audio](https://kenney.nl/assets/ui-audio) (CC0)
-- BGM・ジングル・遠吠え: ゲーム内でWeb Audioにより合成したオリジナル
+- BGM (OpenGameArt / CC0): "Snow Stage"・"8bit Action Final Boss Battle" by MintoDog, "land of snow" by haruta, "Happy Town" by Guy G. Gamerson, "Snow Theme" by Cleyton Kauffman
+- ジングル (CC0): Beatscribe「Homebrew VGM」, Kenney「Music Jingles」
