@@ -271,6 +271,29 @@ body.ontitle #log{display:none}
 body.ontitle #logbtn{display:none}
 [data-dev=pc] #log{bottom:18px;left:62px}
 [data-dev=pc] #logbtn{bottom:18px;left:14px}
+
+/* ===== UI整理: 上は「資源・昼夜」→「いまの目的」の2段、画面中央の文字はなくす ===== */
+#tc{display:none}
+.chip .plus{display:none}
+.chip{padding-right:6px}
+#clock{font-size:13px;color:#fff}
+#clock.n{color:#bcd3ff}
+#mission{align-items:center;gap:6px;max-width:100%}
+#mission .mtx{display:flex;flex-direction:column;min-width:0;flex:1}
+#stagename{font:700 10px/13px "DotGothic16",system-ui;color:#ffd98a;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#where{font-size:13px;line-height:16px}
+#mission .mgo{flex:none;display:flex;flex-direction:column;align-items:center;min-width:30px}
+#dist{font:700 10px/12px "DotGothic16",system-ui;color:#ffe27a;margin:0}
+#arrow{font-size:15px;line-height:16px}
+/* キャラ画面: 能力は2×2のマス、強化などの一覧は細い行で */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+.stat{display:flex;align-items:center;gap:6px;border:10px solid transparent;border-image:url(assets/ui/button_brown.png) 20 fill / 10px stretch;padding:0 2px;color:var(--ink)}
+.stat .ic{width:38px;height:38px;font-size:23px;border:0;border-radius:50%;background:url(assets/ui/round_brown_dark.png) center/100% 100% no-repeat;flex:none}
+.stat .tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.stat small{font-size:11px;opacity:.8}.stat b{font-size:17px}.stat i{font-style:normal;font-size:10px;opacity:.75;white-space:nowrap}
+.card .opt.slim{border-width:8px;padding:0 2px;margin-bottom:4px;gap:8px}
+.card .opt.slim .ic{width:32px;height:32px;font-size:17px}
+.card .opt.slim b{font-size:13px}.card .opt.slim small{font-size:11px}
 </style>
 </head>
 <body class="ontitle">
@@ -288,10 +311,9 @@ body.ontitle #logbtn{display:none}
 <div id="stick"><b class="u">▲</b><b class="d">▼</b><b class="l">◀</b><b class="r">▶</b><i id="knob"></i></div>
 <div id="hud">
   <div id="tl">
-    <div id="res"><span class="chip" id="coinchip">🪙 <b id="coinv">0</b><i class="plus" id="coinplus">＋</i></span><span class="chip" id="gemchip">💎 <b id="gemv">0</b><i class="plus" id="gemplus">＋</i></span></div>
-    <div id="mission"><span class="ex">!</span><span id="where"></span><span id="arrow">➤</span></div>
+    <div id="res"><span class="chip" id="coinchip">🪙 <b id="coinv">0</b><i class="plus" id="coinplus">＋</i></span><span class="chip" id="gemchip">💎 <b id="gemv">0</b><i class="plus" id="gemplus">＋</i></span><span class="chip" id="clock"></span></div>
+    <div id="mission"><span class="ex">!</span><span class="mtx"><small id="stagename"></small><span id="where"></span></span><span class="mgo"><span id="arrow">➤</span><small id="dist"></small></span></div>
   </div>
-  <div id="tc"><div id="stagename"></div><div id="dist"></div><div id="clock"></div></div>
   <div id="tr"><canvas id="mini" width="200" height="200"></canvas><div id="area"></div><button id="menu" aria-label="メニュー">☰</button></div>
 </div>
 <div hidden><span id="face"></span><span id="foechip"></span><span id="relchip"></span></div>
@@ -936,12 +958,12 @@ $("ovtitle").onclick=()=>{location.reload();};
 function openChars(){
   sheet("👤 キャラクター",(body)=>{
     const c=C(),hd=mk("div","opt");hd.append(iconEl(c.icon));const tx=mk("span","tx");tx.append(mk("b",null,c.n),mk("small",null,c.d));hd.append(tx);body.append(hd);
-    const st=(ic,n,v)=>body.append(rowEl(ic,n,v,"",true,()=>{}));
+    const st=(ic,n,v)=>{const r=rowEl(ic,n,v,"",true,()=>{});r.classList.add("slim");body.append(r);};
     body.append(mk("div","sec","能力"));
-    st("❤️","体力  "+Math.ceil(hp??maxHp())+" / "+maxHp(),"防寒着 Lv"+S.body);
-    st("⚔","攻撃力  "+Math.round(heroAtk()),"斧 Lv"+S.axe+(R_("fang")?" ・ 狼の牙":""));
-    st("🥾","移動の速さ  "+Math.round(speed()),"長靴 Lv"+S.boot);
-    st("🪵","持てる木  "+cap()+" 本","背負子 Lv"+S.bag);
+    const g=mk("div","stats");
+    for(const [ic,n,v,lv] of [["❤️","体力",Math.ceil(hp??maxHp())+"/"+maxHp(),"防寒着 Lv"+S.body],["⚔","攻撃力",Math.round(heroAtk()),"斧 Lv"+S.axe+(R_("fang")?"・牙":"")],["🥾","速さ",Math.round(speed()),"長靴 Lv"+S.boot],["🪵","持てる木",cap()+"本","背負子 Lv"+S.bag]]){
+      const t=mk("div","stat");t.append(iconEl(ic));const x=mk("span","tx");x.append(mk("small",null,n),mk("b",null,String(v)),mk("i",null,lv));t.append(x);g.append(t);}
+    body.append(g);
     body.append(mk("div","sec","強化(町の中の強化の場所で順番に上がる)"));
     for(const p of PADS){const s=padState(p);if(p.dyn&&!PLOTS.some((q,i)=>i<S.built&&q.role==="barracks"))continue;
       st(s.ic,"📍 "+p.where+" : "+s.name+(s.lv?"  "+s.lv:""),s.max?"完了":s.lock?"🔒 "+s.lock:"あと "+(s.coin?"🪙 ":"🪵 ")+Math.max(0,s.cost-(s.key?padPaid(s.key):0)));}
@@ -2076,7 +2098,7 @@ function draw(now,dt){
     tutArrow(tut?tut.tg:null,T);
     const ax=tg.x-P.x, ay=tg.y-P.y, far=Math.hypot(ax,ay);
     setT("where",msg);$("arrow").style.transform="rotate("+Math.atan2(ay,ax)+"rad)";
-    setT("dist",place+"まで "+Math.round(far/40)+"m");
+    setT("dist",far<60?"ここ":Math.round(far/40)+"m");
     drawMini(tg,T); }
   plotTag.s.visible=pileTag.s.visible=!titleOn;plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
 
