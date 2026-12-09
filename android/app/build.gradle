@@ -1,0 +1,32 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "io.github.kanzakiaten.yukimachi"
+    compileSdk 34
+    defaultConfig {
+        applicationId "io.github.kanzakiaten.yukimachi"
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+        versionName "1." + (System.getenv("VERSION_CODE") ?: "0")
+    }
+    // 署名用の鍵。同じ鍵で署名し続けると、新しいAPKを上書きインストールできる
+    signingConfigs {
+        release {
+            storeFile file("yukimachi.keystore")
+            storePassword System.getenv("KEYSTORE_PASS") ?: "yukimachi-apk"
+            keyAlias "yukimachi"
+            keyPassword System.getenv("KEYSTORE_PASS") ?: "yukimachi-apk"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -35,3 +35,9 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 - 狼の声 (CC0): lavender.pet「80 CC0 creature SFX」(barking・hurt・howl)、「beast_or_animal」(Growl)
 - 環境音 (CC0): garsipal「Red Eclipse ambience」(eerie_wind・fire_loop)
 - 音源の入手元: [free-sfx-library](https://github.com/Robj1925/free-sfx-library)(各音源のライセンス記載を確認済み)
+
+## Android 版 (APK)
+- ダウンロード: https://github.com/kanzakiaten/yukimachi/releases/download/apk-latest/yukimachi.apk
+- `android/` の中身を GitHub Actions(`.github/workflows/apk.yml`)がビルドし、リリース「apk-latest」に置きます。`android/` を変更して main に push すると作り直されます。
+- アプリは公開中のゲーム(GitHub Pages)を全画面で開くだけなので、ゲームの更新はアプリを入れ直さなくても反映されます。遊ぶにはネット接続が必要です。
+- 署名の鍵 `android/app/yukimachi.keystore` はリポジトリに入っています(誰でも同じ鍵で署名できる状態)。ストアに出す場合は鍵を作り直し、GitHub の Secrets に移してください。
