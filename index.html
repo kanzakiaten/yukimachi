@@ -251,6 +251,14 @@ body.ontitle #log{display:none}
 #tl{max-width:calc(100vw - 140px)}
 #tc{top:calc(env(safe-area-inset-top) + 104px)}
 [data-dev=pc] #tc{top:12px}
+
+/* 物語の語り枠 */
+#story{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 70px);background:linear-gradient(transparent 40%,#0008);cursor:pointer;animation:fade .3s}
+#story[hidden]{display:none}
+#story .sbox{position:relative;width:min(460px,100%);min-height:118px;box-sizing:border-box;border:22px solid transparent;border-image:url(assets/ui/panel_brown_corners_a.png) 44 fill / 22px stretch;color:#4a2a10;font:700 17px/1.65 "DotGothic16",system-ui;padding:6px 6px 14px;filter:drop-shadow(0 8px 16px #000a)}
+#story .sname{position:absolute;left:-6px;top:-38px;color:#fff;border:10px solid transparent;border-image:url(assets/ui/panel_brown_dark_corners_a.png) 30 fill / 10px;padding:0 6px;font-size:14px;text-shadow:0 1px 0 #000}
+#snext{position:absolute;right:2px;bottom:-12px;font-size:13px;color:#a0521c;animation:blink .7s infinite alternate}
+#sskip{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:10;background:#3a210ccc;color:#fff;border-radius:10px;padding:6px 12px;font:700 13px "DotGothic16",system-ui}
 </style>
 </head>
 <body class="ontitle">
@@ -292,6 +300,7 @@ body.ontitle #log{display:none}
   <div class="mcbtns"><button class="mc" id="ovmeta" disabled>🏛 遺産の間へ</button><button class="mc" id="ovtitle" disabled>タイトルへもどる</button></div>
 </div>
 <div id="modal" hidden></div>
+<div id="story" hidden><div class="sbox"><div class="sname">📜 語り部</div><div id="stext"></div><div id="snext">▼ つぎへ</div></div><button id="sskip">スキップ</button></div>
 <div id="wmap" hidden><div class="top"><span>🗺 旅の地図 <small id="mact"></small></span><span class="chip" id="mcoin"></span></div><div class="mhelp" id="mhelp"></div><div class="scroll" id="mscroll"><div class="area" id="marea"></div></div><div class="legend">⛺ 次の町　❓ 出来事　🎁 宝　⚔ 盗賊　🛒 行商　🔥 休息</div></div>
 <div id="hold" hidden><div id="acct"><div id="msg">ゲスト(この端末に保存)</div><button id="login">GitHubでログイン</button><button id="mail">メールでログイン</button></div></div>
 <div id="boot">読み込み中…</div><div id="vig"></div>
@@ -590,6 +599,7 @@ async function nextStage(modId){
   await save(); reloadGame();
 }
 // ---- キャラクター・遺物・ランダムイベント(ローグライク) ----
+if(S.total>0||S.stage>1||S.built>0)S.started=S.started??true;
 const PERMADEATH=true; // falseにすると、倒れても焚き火に戻るだけになる
 const CHARS={
   wood:{style:0,icon:"🧑‍🌾",n:"きこり アキ",d:"伐採が速い / 持てる木 +5",coat:0xd9483b,hat:0xb8332c,hair:0x5a3a28,chop:1.5,cap:5},
@@ -702,11 +712,46 @@ function openPick(){
 }
 // ---- 旅の地図: 町が完成すると強制的に開き、分岐を選んで進む ----
 const MAP_ROWS=10, ROW_H=100;
+// ---- 物語 ----
+const CHAPTERS=[
+  {n:"第1章 雪原の入り口",t:["故郷を出て、最初の雪原にたどり着いた。","ここに町を築けば、ちりぢりになった人々が集まってくるはずだ。"]},
+  {n:"第2章 吹雪の峠",t:["峠をこえると、風はいっそう冷たくなった。","夜ごとに狼の群れが増えているという。柵を固めて進もう。"]},
+  {n:"第3章 凍てつく森",t:["木々まで凍りついた、深い森。","森の奥から、王冠をかぶった大きな狼のうわさが聞こえてくる。"]},
+  {n:"第4章 氷の湖",t:["見わたすかぎり白い湖。氷の下に、かすかに光る水の流れが見えた。","春の泉の水脈だ。泉は近い。でも寒さはもっと厳しくなる。"]},
+  {n:"第5章 春の泉をめざして",t:["北の果ての空が、ほんのり緑色に光っている。","ふり返れば、みんなで築いた町が道しるべのように続いている。"]}];
+function chapter(a){return CHAPTERS[a-1]||{n:"第"+a+"章 さらに北へ",t:["春の泉は、まだ雪の向こうにある。","町を築くたびに、仲間の輪が大きくなっていく。"]};}
+function prologue(){
+  if((S.meta&&S.meta.runs)>0) return ["ふたたび、春の泉をめざす旅がはじまる。","前の旅の記憶(遺産)が、あなたを少しだけ強くしてくれている。","地図を広げて、最初の土地を選ぼう。"];
+  return ["百年に一度の大寒波「白い眠り」が、王国をおおった。","あなたの故郷の村も雪にうもれ、人々はちりぢりになった。",
+    "長老は言った。「北の果てに、雪をとかす『春の泉』がある。」","「道々に町を築き、人々を集めながら進むのじゃ。町が人を守り、人が町を育てる。」",
+    "木を切って、運んで、家を建てる。町ができるたび、凍えた人々が仲間になる。","でも雪原には、おなかをすかせた狼たちがうろついている……。","さあ、地図を広げよう。最初の土地を選んで、旅立ちだ。"];}
+const CLEAR_LINES=["町に灯りがともった。凍えていた人々が、焚き火のまわりで笑っている。","子どもたちが雪だるまを作りはじめた。この町はもう大丈夫だ。","「ここに残って町を守ります」と、何人かの仲間が手をふってくれた。","町の鐘が鳴りひびく。次の土地へ向かう時だ。","温かいスープの匂い。今夜はみんなでお祝いだ。"];
+// 語りの枠(文字が1つずつ出る。タップで次へ)
+function storyBox(lines,done){
+  const box=$("story");let i=0,ch=0,tm=null;box.hidden=false;
+  const tx=$("stext");
+  const show=()=>{ch=0;clearInterval(tm);const s=lines[i];tx.textContent="";tm=setInterval(()=>{ch++;tx.textContent=s.slice(0,ch);if(ch>=s.length)clearInterval(tm);},38);SND.play("page",{vol:.35,gap:.2});$("snext").textContent=i<lines.length-1?"▼ つぎへ":"▶ はじめる";};
+  const next=()=>{const s=lines[i];if(ch<s.length){ch=s.length;clearInterval(tm);tx.textContent=s;return;}i++;if(i>=lines.length){end();return;}show();};
+  const end=()=>{clearInterval(tm);box.hidden=true;box.onclick=null;$("sskip").onclick=null;if(done)done();};
+  box.onclick=e=>{if(e.target.id==="sskip")return;next();};$("sskip").onclick=e=>{e.stopPropagation();end();};
+  show();}
+// 町の完成: いきなり地図に飛ばさず、お祝い→結果→地図の順に
+let clearShown=false;
+function stageClear(){
+  if(clearShown)return;clearShown=true;
+  SND.jingle("clear");banner("🏰 町が完成!",TH.n+"に人々が暮らしはじめた");
+  for(let k=0;k<40;k++)setTimeout(()=>fly(V(U(P.x)+(Math.random()-.5)*6,.2,U(P.y)+(Math.random()-.5)*6),V(U(P.x)+(Math.random()-.5)*8,4+Math.random()*3,U(P.y)+(Math.random()-.5)*8),[0xffd33d,0xff6b6b,0x7fd46a,0x6fc3ff][k%4],.9,1.4),k*40);
+  setTimeout(()=>{
+    const line=CLEAR_LINES[Math.floor(Math.random()*CLEAR_LINES.length)],M=S.map,left=M&&M.rows?M.rows.slice(M.row+1).filter(r=>r[0]&&r[0].t==="stage").length:0;
+    modal("🏰 ステージ"+S.stage+" クリア!",line+"\n\n建物 "+Math.min(S.built,PLOTS.length)+"軒 ・ 城壁 "+WALLS.length+"枚\n倒した狼 "+(S.kills||0)+"匹(これまで) ・ 所持コイン 🪙 "+S.coins+(left?"\n\nこの章の残りの土地: "+left:"\n\nこの章の最後の土地を越えた!"),[
+      {icon:"🗺",n:"旅の地図をひらく",d:"次の行き先を選ぶ",go:()=>setTimeout(openMap,250)}]);
+  },2600);
+}
 const NODE_INFO={stage:{i:"⛺",n:"次の町"},event:{i:"❓",n:"出来事"},treasure:{i:"🎁",n:"宝"},bandit:{i:"⚔",n:"盗賊"},shop:{i:"🛒",n:"行商"},rest:{i:"🔥",n:"休息"},here:{i:"🏠",n:"いまの町"}};
-function genMap(){
-  const r=rng((S.seed*7+S.stage*977+13)|0),rows=[];
-  for(let i=0;i<MAP_ROWS;i++){
-    const st=i%3===0,n=i===0?1:st?2+(r()<.5?1:0):2+Math.floor(r()*3),row=[];
+function genMap(first=false){
+  const r=rng((S.seed*7+S.stage*977+13)|0),rows=[],NR=first?8:MAP_ROWS;
+  for(let i=0;i<NR;i++){
+    const st=first?i%3===1:i%3===0,n=i===0?1:st?2+(r()<.5?1:0):2+Math.floor(r()*3),row=[];
     const mods=Object.keys(MODS);
     for(let j=0;j<n;j++){
       let t;if(i===0)t="here";else if(st)t="stage";else{const q=r();t=q<.4?"event":q<.58?"treasure":q<.74?"bandit":q<.88?"shop":"rest";}
@@ -714,20 +759,22 @@ function genMap(){
       if(t==="stage")nd.mod=mods.splice(Math.floor(r()*mods.length),1)[0];
       row.push(nd);}
     rows.push(row);}
-  for(let i=0;i<MAP_ROWS-1;i++){const A=rows[i],B=rows[i+1];
+  for(let i=0;i<NR-1;i++){const A=rows[i],B=rows[i+1];
     for(const a of A){const o=B.map((b,j)=>[Math.abs(b.x-a.x),j]).sort((p,q)=>p[0]-q[0]);a.links.push(o[0][1]);if(o[1]&&o[1][0]<.42&&r()<.55)a.links.push(o[1][1]);}
     B.forEach((b,j)=>{if(!A.some(a=>a.links.includes(j))){let bi=0,bd=9;A.forEach((a,k)=>{const d=Math.abs(a.x-b.x);if(d<bd){bd=d;bi=k;}});A[bi].links.push(j);}});}
-  return {rows,row:0,col:0,act:((S.map&&S.map.act)||0)+1,path:[[0,0]]};
+  if(first){rows[0][0].label="故郷の村";rows[1].forEach(n=>n.mod=n.mod==="haunted"?"calm":n.mod);}
+  return {rows,row:0,col:0,act:((S.map&&S.map.act)||0)+1,path:[[0,0]],first};
 }
 let mapOpen=false;
 function openMap(){
   if(titleOn)return;
-  if(!S.map||!S.map.rows||S.map.row>=MAP_ROWS-1) S.map=genMap();
+  let newAct=false;
+  if(!S.map||!S.map.rows||S.map.row>=S.map.rows.length-1){S.map=genMap(!S.started);newAct=true;}
   mapOpen=true;paused=true;lockInput();save();SND.play("page",{vol:.7,gap:.5});
   const M=S.map,W=$("wmap"),A=$("marea");W.hidden=false;A.innerHTML="";
   $("mact").textContent="第"+M.act+"章";$("mcoin").textContent="🪙 "+S.coins;
   $("mhelp").textContent="光っている場所から次の行き先を選ぼう";
-  const H=MAP_ROWS*ROW_H+80;A.style.height=H+"px";
+  const H=M.rows.length*ROW_H+80;A.style.height=H+"px";
   const Y=i=>H-50-i*ROW_H,X=x=>x*100+"%";
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 100 "+H);svg.setAttribute("preserveAspectRatio","none");
   const cur=M.rows[M.row][M.col];
@@ -738,20 +785,23 @@ function openMap(){
   A.append(svg);
   M.rows.forEach((row,i)=>row.forEach((nd,j)=>{
     const inf=NODE_INFO[nd.t],b=mk("button","mnode "+nd.t);b.style.left=X(nd.x);b.style.top=Y(i)+"px";
-    b.append(document.createTextNode(nd.t==="stage"?MODS[nd.mod].icon:inf.i));b.append(mk("small",null,nd.t==="stage"?MODS[nd.mod].n:inf.n));
+    b.append(document.createTextNode(nd.t==="stage"?MODS[nd.mod].icon:inf.i));b.append(mk("small",null,nd.t==="stage"?MODS[nd.mod].n:nd.label||(nd.t==="here"?"いまの町":inf.n)));
     const can=i===M.row+1&&cur.links.includes(j),past=M.path.some(([r,c])=>r===i&&c===j);
     if(can){b.classList.add("can");b.onclick=()=>pickNode(j);}else{b.disabled=true;b.classList.add(past?"past":"far");}
     A.append(b);}));
   const me=mk("div");me.id="mme";const im=document.createElement("img");im.src=C().icon;me.append(im);me.style.left=X(cur.x);me.style.top=Y(M.row)+"px";A.append(me);
   requestAnimationFrame(()=>{const sc=$("mscroll");sc.scrollTop=Math.max(0,Y(M.row)-sc.clientHeight*.62);});
+  $("mact").textContent=chapter(M.act).n;
+  if(!S.started&&!M.toldPro){M.toldPro=true;save();storyBox(prologue(),()=>{$("mhelp").textContent="最初の土地を選ぼう(光っている場所)";});}
+  else if(newAct&&S.started){storyBox([chapter(M.act).n+" ——"].concat(chapter(M.act).t),null);}
 }
 function closeMap(){$("wmap").hidden=true;mapOpen=false;}
 function pickNode(j){SND.play("place",{vol:.7});
   const M=S.map,nd=M.rows[M.row+1][j],me=$("mme");
   document.querySelectorAll(".mnode.can").forEach(b=>b.disabled=true);
-  me.style.left=nd.x*100+"%";me.style.top=(MAP_ROWS*ROW_H+80-50-(M.row+1)*ROW_H)+"px";
+  me.style.left=nd.x*100+"%";me.style.top=(M.rows.length*ROW_H+80-50-(M.row+1)*ROW_H)+"px";
   setTimeout(()=>{M.row++;M.col=j;M.path.push([M.row,j]);save();
-    if(nd.t==="stage"){closeMap();nextStage(nd.mod);return;}
+    if(nd.t==="stage"){closeMap();if(!S.started){S.started=true;S.mod=nd.mod;S.diff=diffFor();save().then(reloadGame);return;}nextStage(nd.mod);return;}
     closeMap();mapEvent(nd.t);},520);
 }
 // 地図上の出来事: 持っているお金が増えたり減ったりする
@@ -979,7 +1029,7 @@ function update(dt){
 
   give+=dt;
   const b=cur();
-  if(b.done){if(!gateLocked()&&!mapOpen&&!leaving){doneT+=dt;if(doneT>2.2){doneT=0;openMap();}}else doneT=0;}
+  if(b.done){if(!gateLocked()&&!mapOpen&&!leaving){doneT+=dt;if(doneT>1.2){doneT=0;stageClear();}}else doneT=0;}
   else if(near(b,50)&&S.carry>0&&give>.08){
     give=0;S.carry--;S.paid++;S.total++;SND.play("wood",{vol:.35,gap:.07,vary:.2});
     payCheck(b);
@@ -2213,8 +2263,8 @@ requestAnimationFrame(loop);
 // ---- タイトル画面 ----
 const SPLASH=["木を運んで町をつくろう!","オオカミに注意!","呪いの遺物は諸刃の剣!","3ステージごとに城門の主!","記憶のかけらを集めよう","きこりを増やそう!","城壁で町を守れ!","毎回ちがうマップ!"];
 function startGame(){
-  if(!titleOn)return;SND.unlock();SND.jingle("start");titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
-  banner("ステージ "+S.stage+"   難度 "+diffStars(diffM()),(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));
+  if(!titleOn)return;SND.unlock();SND.jingle("start");S.started=true;titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
+  banner(chapter((S.map&&S.map.act)||1).n.split(" ")[0]+"  ステージ "+S.stage+"   難度 "+diffStars(diffM()),(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));
 }
 function showTitle(){
   const resume=S.total>0||S.stage>1||S.built>0;
@@ -2223,7 +2273,10 @@ function showTitle(){
   $("splash").textContent=SPLASH[Math.floor(Math.random()*SPLASH.length)];
   $("title").hidden=false;
 }
-$("tplay").onclick=startGame;
+$("tplay").onclick=()=>{
+  if(!S.started&&S.stage===1&&S.built===0){ // 新しい旅: 物語と地図から始める
+    SND.unlock();titleOn=false;$("title").hidden=true;document.body.classList.remove("ontitle");openMap();return;}
+  startGame();};
 $("tmeta").onclick=()=>openMeta(false);
 $("tacct").onclick=()=>openMenu();
 $("tcred").onclick=()=>sheet("📜 クレジット",body=>{
