@@ -1605,7 +1605,9 @@ function combat(dt){
 // ---- 3D描画 ----
 const U=v=>v/40;
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:"high-performance"});
-R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+// スマホ(指で操作する端末)は発熱しやすいので、影の質・アンチエイリアス・解像度を控えめにする
+const MOBILE=matchMedia("(pointer:coarse)").matches;
+R.shadowMap.enabled=true; R.shadowMap.type=MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1;
 const THEMES=[
   {n:"雪原",sky:0xc4dcee,ground:0xe6eff7,shade:0xa9c3de,leaf:0x2c6a50,cap:0xf4f9ff,fall:0xffffff,sun:0xfff0d4,si:2.6,hs:0xdcecff,hg:0x9fb0c4,hi:.8,ex:1,bl:.32},
@@ -1620,7 +1622,7 @@ R.toneMappingExposure=TH.ex;
 const cam=new THREE.PerspectiveCamera(38,1,.1,200);
 const hemi=new THREE.HemisphereLight(TH.hs,TH.hg,TH.hi);scene.add(hemi);
 {const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new FX.RoomEnvironment(),.04).texture;pm.dispose();}
-const sun=new THREE.DirectionalLight(TH.sun,TH.si); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(TH.sun,TH.si); sun.castShadow=true; sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);
 sun.shadow.bias=-.0004; sun.shadow.normalBias=.04; sun.shadow.radius=3;
 Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,far:60}); scene.add(sun,sun.target);
 const rim=new THREE.DirectionalLight(0x9fc4ff,.5);rim.position.set(-6,8,-10);scene.add(rim);
@@ -1629,7 +1631,7 @@ const GLOW={0xffcf33:2.4,0xffd24a:2.4,0xff7a59:1.9,0xffd56b:2.8,0xf2b33d:1.5,0xf
 const mats={}, M=c=>mats[c]||(mats[c]=GLOW[c]?new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(GLOW[c])}):new THREE.MeshStandardMaterial({color:c,roughness:.82,metalness:0,envMapIntensity:.45}));
 let composer=null,bloom=null,fxLevel=2;
 {
-  const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});
+  const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:MOBILE?2:4});
   composer=new FX.EffectComposer(R,rt);
   composer.addPass(new FX.RenderPass(scene,cam));
   bloom=new FX.UnrealBloomPass(new THREE.Vector2(256,256),TH.bl,.7,1.05);
@@ -1648,7 +1650,7 @@ function hgt(x,z){const d=Math.max(Math.abs(x),Math.abs(z)),k=Math.max(0,Math.mi
   return s*(5+2.5*(Math.sin(x*.21)*Math.cos(z*.17)+Math.sin(x*.07+z*.11)));}
 const nz=(x,z)=>Math.sin(x*.9+Math.sin(z*.7))*.5+Math.sin(z*.55-x*.3)*.35+Math.sin((x+z)*1.7)*.15;
 {
-  const g=new THREE.PlaneGeometry(200,200,220,220);g.rotateX(-Math.PI/2);
+  const g=new THREE.PlaneGeometry(200,200,MOBILE?120:220,MOBILE?120:220);g.rotateX(-Math.PI/2);
   const pos=g.attributes.position,col=new Float32Array(pos.count*3),a=new THREE.Color(TH.ground),b=new THREE.Color(TH.shade),c=new THREE.Color();
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i),y=hgt(x,z);pos.setY(i,y);
@@ -1658,7 +1660,10 @@ const nz=(x,z)=>Math.sin(x*.9+Math.sin(z*.7))*.5+Math.sin(z*.55-x*.3)*.35+Math.s
   const ground=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,envMapIntensity:.3}));ground.receiveShadow=true;scene.add(ground);
 }
 // 雪だまりと岩・低木
-for(let i=0;i<300;i++){const x=(Math.random()-.5)*(MAP/20),z=(Math.random()-.5)*(MAP/20);const m=ball(.1+Math.random()*.3,TH.cap,x,0,z);m.scale.set(1.4,.28,1);m.castShadow=false;}
+// 雪だまり: 300個を1つの形にまとめて描く(描画の回数を減らして発熱をおさえる)
+{const sg=new THREE.SphereGeometry(1,8,5),parts=[];
+ for(let i=0;i<300;i++){const x=(Math.random()-.5)*(MAP/20),z=(Math.random()-.5)*(MAP/20),r=.1+Math.random()*.3,g=sg.clone();g.scale(r*1.4,r*.28,r);g.translate(x,0,z);parts.push(g);}
+ const m=new THREE.Mesh(FX.merge(parts),M(TH.cap));m.receiveShadow=true;scene.add(m);parts.forEach(g=>g.dispose());}
 {
   const rockG=new THREE.IcosahedronGeometry(.5,1),rm=new THREE.MeshStandardMaterial({color:0x7d8798,roughness:.9,flatShading:true,envMapIntensity:.4});
   const cap=new THREE.MeshStandardMaterial({color:TH.cap,roughness:.9,flatShading:true});
@@ -1703,6 +1708,12 @@ const CACHES=[],PICKS=[];
   for(let i=0;i<18+S.stage*2&&trees.length;i++){const t=trees[Math.floor(rr()*trees.length)],a=rr()*6.283;addPick("cotton",t.x+Math.cos(a)*38,t.y+Math.sin(a)*38,180);}
   const farT=trees.filter(t=>Math.hypot(t.x,t.y)>MAP*.55);for(let i=0;i<12+S.stage&&farT.length;i++){const t=farT[Math.floor(rr()*farT.length)],a=rr()*6.283;addPick("vine",t.x+Math.cos(a)*36,t.y+Math.sin(a)*36,200);}
 }
+// 岩はすべて動かないので、材質ごとに1つの形へまとめる(数百回の描画が数回になる)
+{const byMat=new Map(),olds=[];
+ for(const o of scene.children){if(!o.isMesh||o.geometry.type!=="IcosahedronGeometry")continue;o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix);
+   if(!byMat.has(o.material))byMat.set(o.material,[]);byMat.get(o.material).push(g);olds.push(o);}
+ for(const o of olds)scene.remove(o);
+ for(const [mat,gs] of byMat){const m=new THREE.Mesh(FX.merge(gs),mat);m.castShadow=m.receiveShadow=true;scene.add(m);gs.forEach(g=>g.dispose());}}
 const pickGeo={stone:new THREE.DodecahedronGeometry(.22,0),pelt:new THREE.BoxGeometry(.5,.08,.36),bone:new THREE.CylinderGeometry(.05,.05,.5,6),cotton:new THREE.SphereGeometry(.16,8,6),
   meat:new THREE.SphereGeometry(.17,8,6),vine:new THREE.TorusGeometry(.17,.05,6,12),fang:new THREE.ConeGeometry(.08,.3,6)};
 function pickView(p){const g=group(U(p.x),U(p.y));const m=mesh(pickGeo[p.k],MATS[p.k].c,0,.25,0,g);if(p.k==="bone")m.rotation.z=Math.PI/2;if(p.k==="fang")m.rotation.z=.4;
@@ -2437,11 +2448,15 @@ function hudUpdate(){
   $("bagbadge").hidden=!(S.picks>0);
 }
 let QUAL=(()=>{try{return localStorage.getItem("yukimachi-qual")||"auto";}catch(e){return "auto";}})();
-let pr=Math.min(QUAL==="low"?1:QUAL==="mid"?1.3:1.75,devicePixelRatio),frames=0,acc=0;
+const prMax=()=>MOBILE&&QUAL==="auto"?1.3:1.75; // スマホの「自動」は解像度を少し下げる(高精細な画面ほど発熱が大きい)
+let pr=Math.min(QUAL==="low"?1:QUAL==="mid"?1.3:prMax(),devicePixelRatio),frames=0,acc=0;
+// フレームレート: スマホは30fps(省電力)が標準。120Hzの画面でも毎秒120回描かない
+let FPS=(()=>{try{const v=Number(localStorage.getItem("yukimachi-fps"));if(v===30||v===60)return v;}catch(e){}return MOBILE?30:60;})();
+function setFps(v){FPS=v;try{localStorage.setItem("yukimachi-fps",String(v));}catch(e){}}
 function applyQual(q){QUAL=q;try{localStorage.setItem("yukimachi-qual",q);}catch(e){}
   if(q==="low"){fxLevel=0;pr=1;if(bloom)bloom.enabled=false;R.shadowMap.enabled=false;}
   else if(q==="mid"){fxLevel=1;pr=Math.min(1.3,devicePixelRatio);if(bloom)bloom.enabled=true;R.shadowMap.enabled=true;}
-  else{fxLevel=2;pr=Math.min(1.75,devicePixelRatio);if(bloom)bloom.enabled=true;R.shadowMap.enabled=true;}
+  else{fxLevel=2;pr=Math.min(q==="auto"?prMax():1.75,devicePixelRatio);if(bloom)bloom.enabled=true;R.shadowMap.enabled=true;}
   scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});resize();}
 // 重い端末では自動で画質を下げる
 let perfWarm=0,goodFrames=0;
@@ -2452,7 +2467,7 @@ function perf(dt){
   if(avg>.045&&fxLevel>0){ // 本当に重いときだけ、少しずつ下げる
     fxLevel--;goodFrames=0;if(fxLevel===1){pr=Math.min(pr,1.25);resize();}else{bloom.enabled=false;pr=1;resize();}
   } else if(avg<.024&&fxLevel<2){ // 余裕があれば戻す
-    if(++goodFrames>=3){goodFrames=0;fxLevel++;bloom.enabled=true;pr=fxLevel===2?Math.min(1.75,devicePixelRatio):Math.min(1.25,devicePixelRatio);resize();}
+    if(++goodFrames>=3){goodFrames=0;fxLevel++;bloom.enabled=true;pr=fxLevel===2?Math.min(prMax(),devicePixelRatio):Math.min(1.25,devicePixelRatio);resize();}
   } else goodFrames=0;
 }
 function resize(){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?44:36;cam.updateProjectionMatrix();}
@@ -2495,7 +2510,8 @@ function openMenu(){
     body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: lavender.pet CC0 SFX (100 CC0 wood/metal・RPG・breaking/falling/hit ほか) (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","画質"));
     {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
-     body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));}
+     body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));
+     body.append(rowEl("🎞","フレームレート: "+(FPS===30?"30(省電力)":"60(なめらか)"),FPS===30?"発熱と電池の減りをおさえます(スマホの標準)":"動きはなめらかだが、スマホは熱くなりやすい","変更",false,()=>{setFps(FPS===30?60:30);redraw();}));}
     body.append(mk("div","sec","サウンド"));
     body.append(rowEl("🎵","BGM",SND.st.bgm?"昼・夜・夜襲・地図で曲が変わる":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
     body.append(rowEl("🔔","効果音",SND.st.sfx?"伐採・足音・コイン・戦闘など":"オフ",SND.st.sfx?"オン":"オフ",false,()=>{SND.unlock();SND.set("sfx",!SND.st.sfx);redraw();}));
@@ -2582,7 +2598,14 @@ setInterval(save,10000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else fixPile();});
 
 let prev=performance.now(), hiddenSkip;
-function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;update(dt);draw(now,dt);requestAnimationFrame(loop);}
+let lastF=0;
+function loop(now){requestAnimationFrame(loop);
+  const idle=paused||titleOn,fps=idle?Math.min(FPS,20):FPS;
+  if(now-lastF<1000/fps-2)return; lastF=now;
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;update(dt);
+  if(!$("wmap").hidden)return; // 旅の地図は画面全体をおおうので、裏の3Dは描かない
+  R.shadowMap.autoUpdate=!idle; // 止まっている間は影を計算し直さない
+  draw(now,dt);}
 requestAnimationFrame(loop);
 
 // ---- タイトル画面 ----
