@@ -330,6 +330,42 @@ body.ontitle #logbtn{display:none}
   #wmap .legend{padding:4px 8px 6px}
   #wmap .area{max-width:560px}
 }
+
+/* ===== ステージ画面・リザルト画面 ===== */
+@keyframes rsin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#stagecard,#result{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#0a1428aa,#0a1428e6 75%);font-family:"DotGothic16",system-ui;animation:fade .3s}
+#stagecard[hidden],#result[hidden]{display:none}
+#stagecard .sc,#result .rs{width:min(420px,100%);max-height:94vh;overflow:auto;box-sizing:border-box;border:22px solid transparent;border-image:url(assets/ui/panel_brown_corners_a.png) 44 fill / 22px stretch;color:#4a2a10;text-align:center;padding:2px 4px 4px;filter:drop-shadow(0 12px 22px #000a);animation:pop .35s}
+.scact{font-size:13px;color:#8a5a2a}
+.scno{font:900 34px/1.1 "DotGothic16",system-ui;color:#b5361f;text-shadow:0 2px 0 #fff;margin-top:2px}
+.scname{display:inline-block;margin:6px 0 10px;padding:6px 26px 9px;color:#fff;background:url(assets/ui/banner_hanging.png) center/100% 100% no-repeat;font-size:20px;text-shadow:0 2px 0 #6b1d14}
+.scrows{display:flex;flex-direction:column;gap:6px;text-align:left;margin-bottom:12px}
+.scrow{display:flex;align-items:center;gap:10px;border:10px solid transparent;border-image:url(assets/ui/button_brown.png) 20 fill / 10px stretch;padding:0 2px}
+.scrow .ic,.rsrow .ic{flex:none;width:36px;height:36px;border-radius:50%;background:url(assets/ui/round_brown_dark.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;font-size:20px;border:0}
+.scrow .tx{display:flex;flex-direction:column;line-height:1.3}.scrow b{font-size:15px}.scrow small{font-size:12px;opacity:.85}
+#stagecard .mc,#result .mc{width:100%;font-size:19px}
+.rshd{display:inline-block;padding:8px 30px 12px;color:#fff;background:url(assets/ui/banner_hanging.png) center/100% 100% no-repeat;font-size:21px;text-shadow:0 2px 0 #6b1d14;margin-bottom:2px}
+.rsland{font-size:13px;color:#8a5a2a;margin-bottom:6px}
+.rsrank{position:relative;margin:0 auto 6px;width:84px;height:84px;border-radius:50%;font:900 52px/84px "DotGothic16",system-ui;color:#fff;background:#8a8a8a;box-shadow:inset 0 -6px 0 #0003,0 4px 0 #0004;opacity:0;transform:scale(2.4) rotate(-20deg)}
+#result.ranked .rsrank{opacity:1;transform:none;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.rsrank.rS{background:linear-gradient(#ffd84a,#e39b12);text-shadow:0 3px 0 #9a5a00}.rsrank.rA{background:linear-gradient(#ff7a6b,#c8382a);text-shadow:0 3px 0 #7a1d14}
+.rsrank.rB{background:linear-gradient(#6fb7ff,#2d6fc8);text-shadow:0 3px 0 #1a3d7a}.rsrank.rC{background:linear-gradient(#a9b3bd,#6d7883);text-shadow:0 3px 0 #3a4148}
+.rsrows{display:flex;flex-direction:column;gap:3px;text-align:left;margin-bottom:8px}
+.rsrow{display:flex;align-items:center;gap:8px;padding:3px 6px;border-bottom:2px dashed #b88a5555;opacity:0;animation:rsin .35s forwards}
+.rsrow .ic{width:30px;height:30px;font-size:17px}
+.rsrow .n{flex:1;font-size:14px}.rsrow b{font-size:18px;color:#7a2a10}
+.rsline{white-space:pre-line;font-size:13px;line-height:1.6;margin-bottom:10px;color:#6a4a20}
+#result .mc:disabled{opacity:.6}
+@media (orientation:landscape) and (max-height:600px){
+  #stagecard .sc,#result .rs{width:min(720px,100%)}
+  .scrows{display:grid;grid-template-columns:1fr 1fr}
+  .rsrows{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .scno{font-size:28px}.rsrank{width:64px;height:64px;font-size:40px;line-height:64px}
+  /* リザルトは左にランク、右に記録とボタン */
+  #result .rs{display:grid;grid-template-columns:210px 1fr;grid-template-areas:"hd rows" "land rows" "rank rows" "line go";column-gap:14px;align-items:center}
+  .rshd{grid-area:hd;font-size:17px;padding:6px 16px 10px}.rsland{grid-area:land}.rsrank{grid-area:rank;width:88px;height:88px;font-size:54px;line-height:88px}
+  .rsrows{grid-area:rows;margin:0}.rsline{grid-area:line;font-size:11px;margin:0}#rsgo{grid-area:go}
+}
 </style>
 </head>
 <body class="ontitle">
@@ -359,7 +395,7 @@ body.ontitle #logbtn{display:none}
 <div id="title" hidden>
   <div id="tmain">
     <div id="logo"><span class="l1">ゆきまち</span><span class="l2">開拓記</span><em id="splash"></em></div>
-    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button><button class="mc small" id="tcred">📜 クレジット</button></div>
+    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button><button class="mc small" id="tcred">📜 クレジット</button><button class="mc small" id="tdata">⚙ データ管理</button></div>
   </div>
   <div id="tfoot"><span id="tver"></span><span id="tdev"></span></div>
   <div id="tgrass"></div>
@@ -371,6 +407,8 @@ body.ontitle #logbtn{display:none}
 </div>
 <div id="modal" hidden></div>
 <div id="story" hidden><div class="sbox"><div class="sname">📜 語り部</div><div id="stext"></div><div id="snext">▼ つぎへ</div></div><button id="sskip">スキップ</button></div>
+<div id="stagecard" hidden><div class="sc"><div class="scact" id="scact"></div><div class="scno" id="scno"></div><div class="scname" id="scname"></div><div class="scrows" id="scrows"></div><button class="mc big" id="scgo">出発!</button></div></div>
+<div id="result" hidden><div class="rs"><div class="rshd" id="rshd"></div><div class="rsland" id="rsland"></div><div class="rsrank" id="rsrank"></div><div class="rsrows" id="rsrows"></div><div class="rsline" id="rsline"></div><button class="mc big" id="rsgo">🗺 旅の地図へ</button></div></div>
 <div id="wmap" hidden><div class="top"><span>🗺 旅の地図 <small id="mact"></small></span><span class="chip" id="mcoin"></span></div><div class="mhelp" id="mhelp"></div><div class="scroll" id="mscroll"><div class="area" id="marea"></div></div><div class="legend">⛺ 次の町　❓ 出来事　🎁 宝　⚔ 盗賊　🛒 行商　🔥 休息</div></div>
 <div id="hold" hidden><div id="acct"><div id="msg">ゲスト(この端末に保存)</div><button id="login">GitHubでログイン</button><button id="mail">メールでログイン</button></div></div>
 <div id="boot">読み込み中…</div><div id="vig"></div>
@@ -684,9 +722,12 @@ function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(
 let leaving=false,doneT=0;
 async function nextStage(modId){
   if(leaving) return; leaving=true;
-  S.coins+=coins(50*S.stage); S.stage++; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; S.mod=modId||"calm"; S.diff=diffFor();
+  S.coins+=coins(50*S.stage); S.stage++; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; S.mod=modId||"calm"; S.diff=diffFor(); S.st=null; stInit();
   await save(); reloadGame();
 }
+// ---- ステージごとの記録(リザルト画面用) ----
+function stInit(){if(!S.st||typeof S.st!=="object")S.st={t:0,coin0:S.coins,tot0:S.total||0,kill0:S.kills||0,dmg:0,fb:0,lost:0,earn:0};}
+stInit();
 // ---- キャラクター・遺物・ランダムイベント(ローグライク) ----
 if(S.total>0||S.stage>1||S.built>0)S.started=S.started??true;
 const PERMADEATH=true; // falseにすると、倒れても焚き火に戻るだけになる
@@ -850,11 +891,46 @@ function stageClear(){
   if(isFinalClear()){SND.jingle("clear");banner("🌸 最後の町が完成!","春の泉はすぐそこだ");setTimeout(endingFlow,3200);return;}
   SND.jingle("clear");banner("🏰 町が完成!",TH.n+"に人々が暮らしはじめた");
   for(let k=0;k<40;k++)setTimeout(()=>fly(V(U(P.x)+(Math.random()-.5)*6,.2,U(P.y)+(Math.random()-.5)*6),V(U(P.x)+(Math.random()-.5)*8,4+Math.random()*3,U(P.y)+(Math.random()-.5)*8),[0xffd33d,0xff6b6b,0x7fd46a,0x6fc3ff][k%4],.9,1.4),k*40);
-  setTimeout(()=>{
-    const line=CLEAR_LINES[Math.floor(Math.random()*CLEAR_LINES.length)],M=S.map,left=M&&M.rows?M.rows.slice(M.row+1).filter(r=>r[0]&&r[0].t==="stage").length:0;
-    modal("🏰 ステージ"+S.stage+" クリア!",line+"\n\n建物 "+Math.min(S.built,PLOTS.length)+"軒 ・ 城壁 "+WALLS.length+"枚\n倒した狼 "+(S.kills||0)+"匹(これまで) ・ 所持コイン 🪙 "+S.coins+(left?"\n\nこの章の残りの土地: "+left:"\n\nこの章の最後の土地を越えた!"),[
-      {icon:"🗺",n:"旅の地図をひらく",d:"次の行き先を選ぶ",go:()=>setTimeout(openMap,250)}]);
-  },2600);
+  setTimeout(showResult,2600);
+}
+// ---- リザルト画面: ステージの記録とランク ----
+function stageRank(st){const par=(PLOTS.length+WALLS.length)*14+60;let sc=100;
+  sc-=Math.min(35,st.dmg/maxHp()*12);sc-=st.fb*6+st.lost*12;sc-=st.t>par*1.6?20:st.t>par?10:0;
+  return sc>=90?"S":sc>=75?"A":sc>=55?"B":"C";}
+function showResult(){
+  const st=S.st||{t:0,coin0:S.coins,tot0:0,kill0:0,dmg:0,fb:0,lost:0,earn:0},rk=stageRank(st);
+  const M=S.map,left=M&&M.rows?M.rows.slice(M.row+1).filter(r=>r[0]&&r[0].t==="stage").length:0;
+  lockInput();const RS=$("result");RS.hidden=false;RS.className="";
+  $("rshd").textContent="ステージ "+S.stage+" クリア!";
+  $("rsland").textContent=(LOOP()?(LOOP()+1)+"周目 ・ ":"")+chapter((M&&M.act)||1).n.split(" ")[0]+" ・ "+TH.n+(mod()!=="calm"?" ・ "+MODS[mod()].icon+MODS[mod()].n:"");
+  const mm=Math.floor(st.t/60),ss=Math.floor(st.t%60);
+  const rows=[["⏱","かかった時間",mm+"分"+String(ss).padStart(2,"0")+"秒",null],["🪵","運んだ木",Math.max(0,(S.total||0)-st.tot0),"本"],["🏠","建てた建物",Math.min(S.built,PLOTS.length)+WALLS.length,"棟"],
+    ["🐺","倒した狼",Math.max(0,(S.kills||0)-st.kill0),"匹"],["🪙","かせいだコイン",Math.round(st.earn),""],["💢","受けたダメージ",Math.round(st.dmg),""],["🧱","壊された柵・建物",st.fb+st.lost,"か所"]];
+  const box=$("rsrows");box.innerHTML="";
+  rows.forEach(([ic,n,v,u],i)=>{const r=mk("div","rsrow");r.append(mk("span","ic",ic),mk("span","n",n));const b=mk("b",null,typeof v==="number"?"0":v);r.append(b);r.style.animationDelay=(.15+i*.18)+"s";box.append(r);
+    if(typeof v==="number")setTimeout(()=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/600);b.textContent=Math.round(v*k)+(u||"");if(k<1)requestAnimationFrame(f);else SND.play("coin2",{vol:.25,gap:.05});};requestAnimationFrame(f);},(150+i*180));});
+  $("rsrank").textContent=rk;$("rsrank").className="rsrank r"+rk;
+  setTimeout(()=>{RS.classList.add("ranked");SND.jingle(rk==="S"||rk==="A"?"up":"build");},150+rows.length*180+500);
+  $("rsline").textContent=CLEAR_LINES[Math.floor(Math.random()*CLEAR_LINES.length)]+(left?"\nこの章の残りの土地: "+left:"\nこの章の最後の土地を越えた!");
+  const bt=$("rsgo");bt.disabled=true;setTimeout(()=>bt.disabled=false,1200);
+  bt.onclick=()=>{RS.hidden=true;setTimeout(openMap,200);};
+  S.best_rank=S.best_rank||{};S.best_rank[S.stage]=rk;save();
+}
+// ---- ステージ画面: これから始まる土地の紹介 ----
+function showStageCard(after){
+  const M=S.map;lockInput();
+  $("scact").textContent=(LOOP()?(LOOP()+1)+"周目 ・ ":"")+chapter((M&&M.act)||1).n;
+  $("scno").textContent="ステージ "+S.stage;$("scname").textContent=TH.n;
+  const box=$("scrows");box.innerHTML="";
+  const add=(ic,t,d)=>{const r=mk("div","scrow");r.append(mk("span","ic",ic));const x=mk("span","tx");x.append(mk("b",null,t));if(d)x.append(mk("small",null,d));r.append(x);box.append(r);};
+  add("🎯","目標","建物 "+PLOTS.length+"軒と城壁 "+WALLS.length+"枚を建てて町を完成させる");
+  add("⭐","難度 "+diffStars(diffM()),"敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)));
+  if(mod()!=="calm")add(MODS[mod()].icon,MODS[mod()].n,MODS[mod()].d);else add("🌤","おだやかな土地","特別な効果はない");
+  if(gateLocked())add("👑","城門の主","町が完成すると城門の主が現れる。倒すと先へ進める");
+  if(LOOP()&&(S.meta.curses||[]).length)add("💀","呪い "+S.meta.curses.length+"つ",S.meta.curses.map(k=>CURSES[k].n).join("・"));
+  if(S.best_rank&&S.best_rank[S.stage])add("🏅","前回のランク "+S.best_rank[S.stage],null);
+  const c=$("stagecard");c.hidden=false;
+  $("scgo").onclick=()=>{c.hidden=true;paused=false;SND.play("page",{vol:.6});after&&after();};
 }
 const NODE_INFO={stage:{i:"⛺",n:"次の町"},event:{i:"❓",n:"出来事"},treasure:{i:"🎁",n:"宝"},bandit:{i:"⚔",n:"盗賊"},shop:{i:"🛒",n:"行商"},rest:{i:"🔥",n:"休息"},here:{i:"🏠",n:"いまの町"}};
 function genMap(first=false){
@@ -1119,6 +1195,7 @@ function update(dt){
   if(titleOn){paused=true;return;}
   if(paused) return;
   if(S.picks>0){openPick();return;}
+  if(S.st&&!clearShown)S.st.t+=dt;
   events(dt);
   gateCool-=dt;popT-=dt;
   let dx=((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0), dy=((keys.ArrowDown||keys.s)?1:0)-((keys.ArrowUp||keys.w)?1:0);
@@ -1188,7 +1265,7 @@ function buy(u){
   say(u.n+" が Lv"+S[u.k]+" になった"); trig(heroRef,"power",.8); save();
 }
 function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
-  foe.dead=.01;const c=coins(foe.coin||foeCoin());S.coins+=c;hp=Math.min(maxHp(),hp+8*R_("leech"));if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
+  foe.dead=.01;const c=coins(foe.coin||foeCoin());S.coins+=c;if(S.st)S.st.earn+=c;hp=Math.min(maxHp(),hp+8*R_("leech"));if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
   if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
   else if(foe.big||foe.boss) say((foe.boss?"森の主":"大オオカミ")+"を撃退! 🪙+"+c,2);
 }
@@ -1207,13 +1284,13 @@ function heroRepair(dt){
   fly(V(U(P.x),1,U(P.y)),V(U(t.x),.8,U(t.y)),0xc89a5a,.3,.4);pop(t.x,t.y,"+"+Math.round(add),"#7dff9a",true);}
 function dmgFence(f,amt){
   if(f.broken) return; f.hp-=amt*(1-.15*(S.fort2||0)); f.flash=.2;if(Math.hypot(P.x-f.x,P.y-f.y)<700)SND.play("plank",{vol:.3,gap:.35,vary:.25});
-  if(f.hp<=0){f.hp=0;f.broken=true;S.fb=[...new Set([...(S.fb||[]),f.i])];breakFx(f.x,f.y);say("💥 柵が壊された! 敵が町に入ってくる。直さないと先へ進めない",5);save();}
+  if(f.hp<=0){f.hp=0;f.broken=true;if(S.st)S.st.fb++;S.fb=[...new Set([...(S.fb||[]),f.i])];breakFx(f.x,f.y);say("💥 柵が壊された! 敵が町に入ってくる。直さないと先へ進めない",5);save();}
 }
 function destroyBuilding(p){
   const idx=PLOTS.indexOf(p),L=S.built-1;if(idx<0||idx>L) return;
   [PLOTS[idx],PLOTS[L]]=[PLOTS[L],PLOTS[idx]];
   if(houses.length>=S.built)[houses[idx],houses[L]]=[houses[L],houses[idx]];
-  S.built--;S.paid=0;delete p.hp;delete p.max;
+  S.built--;S.paid=0;delete p.hp;delete p.max;if(S.st)S.st.lost++;
   breakFx(p.x,p.y);say("🏚 "+p.n+"が壊された! 立て直そう",5);save();
 }
 function dmgBuilding(p,amt){bhp(p);p.hp-=amt;if(p.hp<=0)destroyBuilding(p);}
@@ -1401,7 +1478,7 @@ function cutting(dt){
 function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
   sell+=dt;
-  if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;SND.play("coin2",{vol:.3,gap:.15});const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
+  if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;SND.play("coin2",{vol:.3,gap:.15});const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(S.st)S.st.earn+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
   hurtT=Math.max(0,hurtT-dt);
   if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*dt); else if(hurtT<=0) hp=Math.min(maxHp(),hp+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
   // 小屋が建つまではオオカミは出ない
@@ -1465,7 +1542,7 @@ function combat(dt){
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
     // 噛みつき: 主人公のすぐそばにいれば、動いていても一定間隔で噛む(主人公が走り回っても当たる)
     const hd=Math.hypot(P.x-w.x,P.y-w.y);
-    if(mode!=="flee"&&wIn===hIn&&hd<58){w.bite-=dt;if(w.bite<=0){w.bite=1.5;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;hurtT=2.5;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    if(mode!=="flee"&&wIn===hIn&&hd<58){w.bite-=dt;if(w.bite<=0){w.bite=1.5;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
     else w.bite=Math.min(1,Math.max(w.bite,.6));
   }
   if(hp<=0){
@@ -2390,8 +2467,9 @@ requestAnimationFrame(loop);
 // ---- タイトル画面 ----
 const SPLASH=["木を運んで町をつくろう!","オオカミに注意!","呪いの遺物は諸刃の剣!","3ステージごとに城門の主!","記憶のかけらを集めよう","きこりを増やそう!","城壁で町を守れ!","毎回ちがうマップ!"];
 function startGame(){
-  if(!titleOn)return;SND.unlock();SND.jingle("start");S.started=true;titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
-  banner(chapter((S.map&&S.map.act)||1).n.split(" ")[0]+"  ステージ "+S.stage+"   難度 "+diffStars(diffM()),(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));
+  if(!titleOn)return;SND.unlock();S.started=true;titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
+  const go=()=>{SND.jingle("start");banner(chapter((S.map&&S.map.act)||1).n.split(" ")[0]+"  ステージ "+S.stage+"   難度 "+diffStars(diffM()),(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));};
+  if(!S.st||S.st.t<3)showStageCard(go);else go();
 }
 function showTitle(){
   const resume=S.total>0||S.stage>1||S.built>0;
@@ -2405,6 +2483,19 @@ $("tplay").onclick=()=>{
     SND.unlock();titleOn=false;$("title").hidden=true;document.body.classList.remove("ontitle");openMap();return;}
   startGame();};
 $("tmeta").onclick=()=>openMeta(false);
+// ---- データ管理(タイトル): 設定の初期化・冒険のやり直し・全データ消去 ----
+function confirmBox(title,text,okLabel,fn){modal(title,text,[{icon:"⚠️",n:okLabel,tag:2,go:fn},{icon:"↩️",n:"やめる"}]);}
+async function wipeTo(ns){paused=true;S=ns;fixMeta();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}await save();try{sessionStorage.removeItem("yk-skip");}catch(_){}location.reload();}
+$("tdata").onclick=()=>sheet("⚙ データ管理",body=>{
+  body.append(mk("div","sub",(user?"ログイン中: クラウドのセーブも同じ内容に置きかわります。":"ゲスト: この端末のセーブだけが対象です。")+"\n消したデータは元に戻せません。"));
+  body.append(mk("div","sec","設定"));
+  body.append(rowEl("🔊","設定を初期化","音のオン/オフと画質を最初の状態に戻す(セーブは消えない)","初期化",false,()=>confirmBox("設定を初期化","音と画質の設定を最初に戻します。","初期化する",()=>{try{localStorage.removeItem("yukimachi-audio");localStorage.removeItem("yukimachi-qual");}catch(e){}location.reload();})));
+  body.append(mk("div","sec","セーブデータ"));
+  body.append(rowEl("🔄","今の冒険をやり直す","いまの冒険(ステージ・遺物・強化)を捨てて最初から。遺産・記憶のかけら・解放キャラは残る","やり直す",false,()=>confirmBox("今の冒険をやり直す","ステージ "+S.stage+" までの冒険を捨てて、ステージ1から始めます。\n遺産の間の強化・記憶のかけら・解放したキャラは残ります。","やり直す",()=>{
+    const m={...S.meta,runs:(S.meta.runs||0)+1};wipeTo({...fresh(),owner:S.owner,chara:S.chara,soul:S.soul,best:S.best,meta:m,seed:1+Math.floor(Math.random()*1e9)});})));
+  body.append(rowEl("🗑","すべてのデータを消す","冒険・遺産・記憶のかけら・解放キャラ・周回をすべて消して、はじめから","全部消す",false,()=>confirmBox("すべてのデータを消す","すべての記録を消して、はじめて遊ぶ状態に戻します。","次へ",()=>setTimeout(()=>
+    confirmBox("本当に消しますか?","最高ステージ "+S.best+"・冒険 "+((S.meta&&S.meta.runs)||0)+"回・記憶のかけら 💎"+(S.soul||0)+" がすべて消えます。","すべて消す",()=>{wipeTo({...fresh(),owner:S.owner,seed:1+Math.floor(Math.random()*1e9)});}),200))));
+});
 $("tacct").onclick=()=>openMenu();
 $("tcred").onclick=()=>sheet("📜 クレジット",body=>{
   body.append(mk("div","sub","このゲームは次の無料素材を使っています。作者の皆さんに感謝します。"));
