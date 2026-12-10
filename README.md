@@ -23,7 +23,8 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 
 
 ## クレジット
-- アイコン: [game-icons.net](https://game-icons.net) (Lorc, Delapouite ほか / CC BY 3.0)
+- 描き下ろしアイコン: `assets/icons/`(画面・遺物・素材・地図。制作者がChatGPTで作成)
+- その他のアイコン: [game-icons.net](https://game-icons.net) (Lorc, Delapouite ほか / CC BY 3.0)
 - UIの枠・ボタン・地図: [Kenney UI Pack - Adventure](https://kenney.nl/assets/ui-pack-adventure) (CC0)
 - フォント: DotGothic16 (SIL OFL)
 
