@@ -485,6 +485,23 @@ span.ic>.gi{width:82%;height:82%;vertical-align:middle;background-size:contain}
 .ovrels{display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow-y:auto}
 .ovrel{position:relative}.ovrel .ic{width:36px;height:36px;font-size:19px}
 .ovrel em{position:absolute;right:-4px;bottom:-4px;font:700 10px/1 "DotGothic16",system-ui;font-style:normal;color:#fff;background:#7a2a10;border-radius:6px;padding:2px 3px}
+
+/* 開始の見出しは画面幅に収める */
+#banner{padding:0 14px}
+#banner b{font-size:clamp(22px,7vw,36px);line-height:1.25;white-space:normal}
+#banner span{display:block;font-size:clamp(12px,3.6vw,15px);margin-top:4px}
+@media (orientation:landscape) and (max-height:600px){
+  #banner{top:24%}#banner b{font-size:28px}
+  /* タイトル: 「冒険をはじめる」の下は2列に並べて全部画面に入れる */
+  .mcbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(400px,48vw)}
+  .mcbtns>.mc{grid-column:span 1;margin:0}
+  .mcbtns>.mc.big,#tplay{grid-column:1/-1}
+  .mc{padding-top:7px;padding-bottom:8px;font-size:14px}
+  .mc.big,#tplay{font-size:18px}
+  .card{max-height:92vh}
+  #modal{align-items:center}
+  #splash{font-size:13px !important;right:-6px !important;left:auto !important;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body class="ontitle">
@@ -553,7 +570,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const $ = id => document.getElementById(id);
 const cv = $("c");
 const KEY = "yukimachi-v1";
-const fresh = () => ({mat:{},cacheOpen:[],stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,haul:0,fort:0,squad:0,fort2:0,tower:0,soldiers:0,fb:[],diff:1,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
+const fresh = () => ({mat:{stone:2,pelt:2,bone:2,cotton:2,meat:2,vine:2},cacheOpen:[],stage:1,seed:0,chara:"wood",relics:{},picks:1,soul:0,best:1,hp:null,built:0,paid:0,carry:0,pile:0,total:0,coins:0,axe:0,bag:0,boot:0,body:0,crew:0,haul:0,fort:0,squad:0,fort2:0,tower:0,soldiers:0,fb:[],diff:1,kills:0,bossDown:false,mod:"calm",hpBonus:0,extra:0,born:Date.now(),meta:{runs:0,perks:{},unl:null},time:Date.now(),owner:null});
 let S = fresh();
 try { const v=JSON.parse(localStorage.getItem(KEY)); if(v) S={...fresh(),...v}; } catch(e){}
 // 永続データ(遺産・解放キャラ)の整え。既存のセーブは全キャラ解放済みにする
@@ -1939,7 +1956,7 @@ PICKS.forEach(pickView);
 // 狼の落とし物(素材)
 function dropMats(foe){
   const ch=1+RS("mat"),add=(k,pr)=>{if(Math.random()<pr*ch){const a=Math.random()*6.283,p={k,x:foe.x+Math.cos(a)*18,y:foe.y+Math.sin(a)*18,res:0,wait:0,life:90};pickView(p);PICKS.push(p);}};
-  add("pelt",.6);add("bone",.35);add("meat",.35);add("fang",foe.big||foe.boss?1:.06);if(foe.big||foe.boss){add("pelt",1);add("fang",.5);}
+  add("pelt",.7);add("bone",.45);add("meat",.45);add("fang",foe.big||foe.boss?1:.15);if(foe.big||foe.boss){add("pelt",1);add("fang",.5);}
 }
 let firstMat=!Object.values(S.mat||{}).some(v=>v>0);
 function picksUpdate(dt){
@@ -2739,7 +2756,7 @@ function openMenu(){
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
     if(!/YukimachiApp/.test(navigator.userAgent)){body.append(mk("div","sec","アプリ"));
-      body.append(rowEl("📱","Android版アプリ","全画面で遊べるアプリ(APK)。セーブはログインでつながります","ダウンロード",false,()=>{location.href="https://github.com/kanzakiaten/yukimachi/releases/download/apk-latest/yukimachi.apk";}));}
+      body.append(rowEl("📱","アプリ版","Android用(APK)。セーブはログインで共有","入手",false,()=>{location.href="https://github.com/kanzakiaten/yukimachi/releases/download/apk-latest/yukimachi.apk";}));}
     body.append(mk("div","sec","クレジット"));
     body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: lavender.pet CC0 SFX (100 CC0 wood/metal・RPG・breaking/falling/hit ほか) (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
     body.append(mk("div","sec","画質"));
@@ -2846,7 +2863,7 @@ requestAnimationFrame(loop);
 const SPLASH=["木を運んで町をつくろう!","オオカミに注意!","呪いの遺物は諸刃の剣!","3ステージごとに城門の主!","記憶のかけらを集めよう","きこりを増やそう!","城壁で町を守れ!","毎回ちがうマップ!"];
 function startGame(){
   if(!titleOn)return;SND.unlock();S.started=true;titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
-  const go=()=>{SND.jingle("start");banner(chapter((S.map&&S.map.act)||1).n.split(" ")[0]+"  ステージ "+S.stage+"   難度 "+diffStars(diffM()),(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));};
+  const go=()=>{SND.jingle("start");banner("ステージ "+S.stage,(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));};
   if(!S.st||S.st.t<3)showStageCard(go);else go();
 }
 function showTitle(){
@@ -2868,11 +2885,11 @@ async function wipeTo(ns){paused=true;S=ns;fixMeta();try{localStorage.setItem(KE
 $("tdata").onclick=()=>sheet("⚙ データ管理",body=>{
   body.append(mk("div","sub",(user?"ログイン中: クラウドのセーブも同じ内容に置きかわります。":"ゲスト: この端末のセーブだけが対象です。")+"\n消したデータは元に戻せません。"));
   body.append(mk("div","sec","設定"));
-  body.append(rowEl("🔊","設定を初期化","音のオン/オフと画質を最初の状態に戻す(セーブは消えない)","初期化",false,()=>confirmBox("設定を初期化","音と画質の設定を最初に戻します。","初期化する",()=>{try{localStorage.removeItem("yukimachi-audio");localStorage.removeItem("yukimachi-qual");}catch(e){}location.reload();})));
+  body.append(rowEl("🔊","設定を初期化","音と画質を最初に戻す(セーブは残る)","実行",false,()=>confirmBox("設定を初期化","音と画質の設定を最初に戻します。","初期化する",()=>{try{localStorage.removeItem("yukimachi-audio");localStorage.removeItem("yukimachi-qual");}catch(e){}location.reload();})));
   body.append(mk("div","sec","セーブデータ"));
-  body.append(rowEl("🔄","今の冒険をやり直す","いまの冒険(ステージ・遺物・強化)を捨てて最初から。遺産・記憶のかけら・解放キャラは残る","やり直す",false,()=>confirmBox("今の冒険をやり直す","ステージ "+S.stage+" までの冒険を捨てて、ステージ1から始めます。\n遺産の間の強化・記憶のかけら・解放したキャラは残ります。","やり直す",()=>{
+  body.append(rowEl("🔄","冒険をやり直す","ステージ1から。遺産・かけら・キャラは残る","実行",false,()=>confirmBox("今の冒険をやり直す","ステージ "+S.stage+" までの冒険を捨てて、ステージ1から始めます。\n遺産の間の強化・記憶のかけら・解放したキャラは残ります。","やり直す",()=>{
     const m={...S.meta,runs:(S.meta.runs||0)+1};wipeTo({...fresh(),owner:S.owner,chara:S.chara,soul:S.soul,best:S.best,meta:m,seed:1+Math.floor(Math.random()*1e9)});})));
-  body.append(rowEl("🗑","すべてのデータを消す","冒険・遺産・記憶のかけら・解放キャラ・周回をすべて消して、はじめから","全部消す",false,()=>confirmBox("すべてのデータを消す","すべての記録を消して、はじめて遊ぶ状態に戻します。","次へ",()=>setTimeout(()=>
+  body.append(rowEl("🗑","全データを消す","すべて消して、はじめて遊ぶ状態に","消す",false,()=>confirmBox("すべてのデータを消す","すべての記録を消して、はじめて遊ぶ状態に戻します。","次へ",()=>setTimeout(()=>
     confirmBox("本当に消しますか?","最高ステージ "+S.best+"・冒険 "+((S.meta&&S.meta.runs)||0)+"回・記憶のかけら 💎"+(S.soul||0)+" がすべて消えます。","すべて消す",()=>{wipeTo({...fresh(),owner:S.owner,seed:1+Math.floor(Math.random()*1e9)});}),200))));
 });
 $("tacct").onclick=()=>openMenu();
