@@ -401,6 +401,68 @@ body.ontitle #logbtn{display:none}
 .mnode.past::after{content:"✓";position:absolute;right:-6px;top:-8px;font:900 22px/1 serif;color:#b5361f;text-shadow:0 1px 0 #fff}
 .mnode.far{opacity:.72;filter:saturate(.55)}
 #mme{z-index:4;margin:-50px 0 0 -58px}
+
+/* ===== 遺物のアイコン(レア度の枠と由来の色) ===== */
+.ic.rel{position:relative;display:inline-flex !important;align-items:center;justify-content:center;flex:none;border-radius:50% !important;background:radial-gradient(circle at 50% 35%,#6b4a2c,#2e1a0c 75%) !important;box-shadow:inset 0 0 0 3px #b07a44,inset 0 0 0 5px #3a200c,0 2px 0 #0006}
+.ic.rel.r1{background:radial-gradient(circle at 50% 35%,#3e5d86,#16233a 75%) !important;box-shadow:inset 0 0 0 3px #cfe3ff,inset 0 0 0 5px #24406a,0 0 8px #8fc4ff88,0 2px 0 #0006}
+.ic.rel.r3{background:radial-gradient(circle at 50% 35%,#a8781c,#4a2a00 75%) !important;box-shadow:inset 0 0 0 3px #ffe27a,inset 0 0 0 5px #8a5a00,0 0 12px #ffd84acc,0 2px 0 #0006}
+.ic.rel.r3::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,#fff0 0 70%,#fff8 78%,#fff0 86%);animation:spin 2.6s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ic.rel.r2{background:radial-gradient(circle at 50% 35%,#5a2a6e,#1e0a26 75%) !important;box-shadow:inset 0 0 0 3px #d86bff,inset 0 0 0 5px #4a0a4a,0 0 8px #c040ff88,0 2px 0 #0006}
+.ic.rel .gi{filter:drop-shadow(0 1px 0 #000a)}
+.ic.rel.o-old .gi{filter:sepia(.8) brightness(.85) drop-shadow(0 1px 0 #000a)}
+.ic.rel.o-snow .gi{filter:grayscale(.5) brightness(1.35) drop-shadow(0 1px 0 #000a)}
+.ic.rel.o-tough .gi{filter:saturate(1.6) contrast(1.15) drop-shadow(0 1px 0 #000a)}
+.ic.rel.o-silver .gi{filter:grayscale(1) brightness(1.45) drop-shadow(0 0 2px #fff)}
+.ic.rel.o-ice .gi{filter:hue-rotate(180deg) saturate(1.4) brightness(1.25) drop-shadow(0 0 3px #9fe8ff)}
+.ic.rel.o-king .gi{filter:hue-rotate(-25deg) saturate(2.2) drop-shadow(0 0 2px #ff6a4a)}
+.ic.rel.o-star .gi{filter:hue-rotate(220deg) saturate(1.6) brightness(1.2) drop-shadow(0 0 3px #fff6a0)}
+.ic.rel.o-north .gi{filter:grayscale(.3) hue-rotate(190deg) brightness(1.2) drop-shadow(0 1px 0 #000a)}
+.ic.rel.o-spirit .gi{filter:hue-rotate(90deg) saturate(1.8) brightness(1.2) drop-shadow(0 0 4px #9dffb0)}
+.ic.rel.o-gold .gi{filter:sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.15) drop-shadow(0 0 4px #ffd84a)}
+.ic.rel.o-cursed .gi{filter:hue-rotate(260deg) saturate(2.4) brightness(.85) drop-shadow(0 0 4px #c040ff)}
+.ic.rel.unk{background:radial-gradient(circle at 50% 35%,#4a3a2a,#1a120a 75%) !important;box-shadow:inset 0 0 0 3px #6b5a48,inset 0 0 0 5px #2a1a0c !important}
+.ic.rel.unk{color:#b8a080;font:900 22px/1 "DotGothic16",system-ui;display:flex;align-items:center;justify-content:center}
+.ic.rel.unk::after{display:none}
+/* ===== 遺物図鑑 ===== */
+.cxprog{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cxprog b{white-space:nowrap;font-size:15px}
+.cxbar{flex:1;height:14px;border-radius:7px;background:#3a200c;box-shadow:inset 0 2px 0 #0006}.cxbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(#ffe27a,#e0a020)}
+.cxtabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.cxtabs button{flex:1;min-width:0;padding:4px 2px;border:0;border-radius:8px;background:#c9a46a;color:#3a200c;font:700 12px/1.2 "DotGothic16",system-ui;white-space:nowrap;display:flex;flex-direction:column;align-items:center}
+.cxtabs button small{font-size:10px;opacity:.85}
+.cxtabs button.on{background:#7a2a10;color:#fff}
+.cxdet{display:flex;align-items:center;gap:10px;min-height:64px;padding:6px 10px;margin-bottom:6px;border-radius:12px;background:#3a200c14;box-shadow:inset 0 0 0 2px #b88a5566}
+.cxdet .ic{width:52px;height:52px;font-size:28px;flex:none}
+.cxdet .tx{display:flex;flex-direction:column;gap:1px}.cxdet b{font-size:15px}.cxdet small{font-size:12px}
+.cxdet em{font-style:normal;font-size:10px;align-self:flex-start;padding:0 7px;border-radius:7px;color:#fff;background:#8a6a4a}
+.cxdet em.r1{background:#2d6fc8}.cxdet em.r3{background:#d89a10}.cxdet em.r2{background:#8a2ab0}
+.cxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-bottom:10px}
+.cxgrid .cx{padding:0;border:0;background:none;display:flex;justify-content:center;cursor:pointer}
+.cxgrid .cx .ic{width:46px;height:46px;font-size:24px}
+.cxgrid .cx.sel .ic{outline:3px solid #ff6a3a;outline-offset:2px}
+/* ===== 遺産の間 ===== */
+.mhead{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
+.mshard{flex:none;width:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;padding:6px 4px;color:#fff;background:radial-gradient(circle at 50% 30%,#4a7ad0,#1a2a5a);box-shadow:inset 0 0 0 3px #9fd0ff,0 3px 0 #0005}
+.mshard .ic{width:auto;height:auto;background:none !important;font-size:30px}.mshard b{font-size:28px;line-height:1}.mshard small{font-size:10px;opacity:.9}
+.mstats{flex:1;display:grid;grid-template-columns:1fr;gap:4px}
+.mstat{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px;padding:3px 8px;border-radius:9px;background:#3a200c14;box-shadow:inset 0 0 0 2px #b88a5555}
+.mstat small{font-size:11px}.mstat b{font-size:14px}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.perk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 4px;border:10px solid transparent;border-image:url(assets/ui/button_brown.png) 20 fill / 10px stretch;color:var(--ink)}
+.perk .ic{width:44px;height:44px;font-size:24px;border-radius:50%;background:url(assets/ui/round_brown_dark.png) center/100% 100% no-repeat}
+.perk b{font-size:13px}.perk small{font-size:10px;line-height:1.3;min-height:26px;opacity:.85}
+.perk .pips{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin:2px 0}
+.perk .pips i{width:8px;height:8px;border-radius:2px;background:#3a200c44;box-shadow:inset 0 0 0 1px #3a200c66}.perk .pips i.on{background:#3fbf7f;box-shadow:inset 0 0 0 1px #1a5a3a}
+.perk .price{margin:2px 0 0;width:100%}
+.perk.max{filter:sepia(.3)}.perk.max .price{background:#3fbf7f}
+.chars{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scroll-snap-type:x mandatory}
+.chr{flex:none;width:128px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 4px;border:10px solid transparent;border-image:url(assets/ui/button_brown.png) 20 fill / 10px stretch;color:var(--ink)}
+.chr .ic.av{width:64px;height:64px;border-radius:50%}
+.chr b{font-size:13px}.chr small{font-size:10px;line-height:1.3;min-height:40px;opacity:.85}
+.chr .price{width:100%;margin:2px 0 0}
+.chr.cur{filter:sepia(.25) saturate(1.5)}.chr.cur .ic.av{box-shadow:0 0 0 3px #ffd84a,0 0 10px #ffd84a}
+.chr.lock .ic.av img{filter:grayscale(1) brightness(.6)}
+@media (orientation:landscape) and (max-height:600px){.card .bd>.mhead,.card .bd>.perks,.card .bd>.chars,.card .bd>.cxprog,.card .bd>.cxtabs,.card .bd>.cxdet,.card .bd>.cxgrid,.card .bd>.ghost,.card .bd>.go{grid-column:1/-1}.perks{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body class="ontitle">
@@ -430,7 +492,7 @@ body.ontitle #logbtn{display:none}
 <div id="title" hidden>
   <div id="tmain">
     <div id="logo"><span class="l1">ゆきまち</span><span class="l2">開拓記</span><em id="splash"></em></div>
-    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button><button class="mc small" id="tcred">📜 クレジット</button><button class="mc small" id="tdata">⚙ データ管理</button></div>
+    <div class="mcbtns"><button class="mc big" id="tplay">冒険をはじめる</button><button class="mc" id="tmeta">🏛 遺産の間</button><button class="mc" id="tacct">👤 アカウント / メニュー</button><button class="mc small" id="tcodex">📖 遺物図鑑</button><button class="mc small" id="tcred">📜 クレジット</button><button class="mc small" id="tdata">⚙ データ管理</button></div>
   </div>
   <div id="tfoot"><span id="tver"></span><span id="tdev"></span></div>
   <div id="tgrass"></div>
@@ -487,6 +549,7 @@ const CURSES={
 const curse=k=>!!(S.meta&&S.meta.curses&&S.meta.curses.includes(k));
 const loopMul=()=>1+.35*LOOP();
 function fixMeta(){const m=S.meta=(S.meta&&typeof S.meta==="object")?S.meta:{};m.runs=m.runs||0;m.perks=m.perks||{};
+  if(!Array.isArray(m.seen))m.seen=[];for(const id in (S.relics||{}))if(!m.seen.includes(id))m.seen.push(id);
   if(!Array.isArray(m.unl)) m.unl=(S.total>0)?["wood","hunt","merc","carp"]:["wood"];
   if(!m.unl.includes(S.chara)) m.unl.push(S.chara);}
 fixMeta();
@@ -860,8 +923,11 @@ const acctEl=$("acct");
 function stash(){$("hold").append(acctEl);}
 const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 function iconEl(icon){if(typeof icon==="string"&&icon.startsWith("data:")){const s=mk("span","ic av"),i=document.createElement("img");i.src=icon;i.width=i.height=48;s.append(i);return s;}return mk("span","ic",icon);}
+// ---- 遺物のアイコン: レア度で枠(銅・銀・金・呪い)、由来で色を変える ----
+const relOrg=id=>{const m=/^g_[a-z]+_([a-z]+)$/.exec(id);return m?m[1]:"base";};
+function relicIc(id,unknown){const r=RELICS[id]||{},sp=mk("span","ic rel r"+(r.r||0)+" o-"+relOrg(id)+(unknown?" unk":""),unknown?"?":r.icon);return sp;}
 function rowEl(icon,title,desc,btn,off,fn,tag){
-  const r=mk("div","opt"+(tag?" t"+tag:""));r.append(iconEl(icon));
+  const r=mk("div","opt"+(tag?" t"+tag:""));r.append(typeof icon==="object"&&icon&&icon.rel?relicIc(icon.rel):iconEl(icon));
   const tx=mk("span","tx");tx.append(mk("b",null,title));if(desc)tx.append(mk("small",null,desc));r.append(tx);
   if(btn){const bt=mk("button","price"+(off?" no":""),btn);bt.disabled=!!off;bt.onclick=fn;r.append(bt);}
   return r;}
@@ -872,7 +938,7 @@ function modal(title,text,options){
   const card=mk("div","card"),bd=mk("div","bd");card.append(mk("div","hd",title),bd);
   if(text) bd.append(mk("div","sub",text));
   for(const o of options){const bt=mk("button","opt"+(o.tag?" t"+o.tag:""));
-    if(o.icon) bt.append(iconEl(o.icon));
+    if(o.rel) bt.append(relicIc(o.rel));else if(o.icon) bt.append(iconEl(o.icon));
     const tx=mk("span","tx");tx.append(mk("b",null,o.n));if(o.d)tx.append(mk("small",null,o.d));bt.append(tx);
     bt.disabled=!!o.off;bt.onclick=()=>{m.hidden=true;paused=titleOn;o.go&&o.go();};bd.append(bt);}
   m.append(card);
@@ -888,6 +954,7 @@ function sheet(title,render,{close=true}={}){
 function closeSheet(){stash();$("modal").hidden=true;paused=titleOn||!$("over").hidden;}
 function gain(id){
   S.relics={...S.relics,[id]:R_(id)+1};
+  if(S.meta&&Array.isArray(S.meta.seen)&&!S.meta.seen.includes(id)){S.meta.seen.push(id);setTimeout(()=>say("📖 図鑑に「"+RELICS[id].n+"」が載った",3),1400);}
   if(id==="heart") hp=maxHp();
   say("遺物「"+RELICS[id].n+"」を手に入れた"); trig(heroRef,"cheer",.9); save();
 }
@@ -900,7 +967,7 @@ function threeRelics(){
 }
 function openPick(){
   modal("遺物を1つ選ぶ","この冒険の間だけ効果が続きます。赤い枠は強力だが代償のある「呪い」の遺物です。",
-    threeRelics().map(id=>({n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r||0]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r||0,go:()=>{S.picks--;gain(id);}})));
+    threeRelics().map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r||0]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r||0,go:()=>{S.picks--;gain(id);}})));
 }
 // ---- 旅の地図: 町が完成すると強制的に開き、分岐を選んで進む ----
 const MAP_ROWS=10, ROW_H=100;
@@ -1144,15 +1211,49 @@ function mapEvent(t){
 function startNew(){return async()=>{paused=true;await save();reloadGame();};}
 function openMeta(dead=true){
   sheet("🏛️ 遺産の間",(body,redraw)=>{
-    body.append(mk("div","sub","記憶のかけら 💎 "+S.soul+"\nかけらで次の冒険を強くしよう。最高ステージ "+S.best+" ・ 冒険 "+(S.meta.runs||0)+"回"));
-    body.append(mk("div","sec","永続の強化"));
+    body.closest(".card").classList.add("metacard");
+    // かけらの数と記録
+    const hd=mk("div","mhead");const big=mk("div","mshard");big.append(mk("span","ic","💎"),mk("b",null,String(S.soul)),mk("small",null,"記憶のかけら"));
+    const st=mk("div","mstats");for(const [ic,n,v] of [["🏰","最高ステージ",S.best],["🧭","冒険",(S.meta.runs||0)+"回"],["📖","図鑑",S.meta.seen.length+"/"+Object.keys(RELICS).length]]){const c=mk("div","mstat");c.append(mk("span",null,ic),mk("small",null,n),mk("b",null,String(v)));st.append(c);}
+    hd.append(big,st);body.append(hd);
+    body.append(mk("div","sec","永続の強化 ・ かけらで次の冒険を強くする"));
+    const grid=mk("div","perks");
     for(const k in PERKS){const p=PERKS[k],lv=perkLv(k),max=lv>=p.max,c=perkCost(k);
-      body.append(rowEl(p.icon,p.n+"  Lv"+lv+"/"+p.max,p.d,max?"最大":"💎 "+c,max||S.soul<c,()=>{S.soul-=c;S.meta.perks[k]=lv+1;save();redraw();}));}
+      const card=mk("div","perk"+(max?" max":""));card.append(iconEl(p.icon));card.append(mk("b",null,p.n),mk("small",null,p.d));
+      const pips=mk("div","pips");for(let i=0;i<p.max;i++)pips.append(mk("i",i<lv?"on":null));card.append(pips);
+      const bt=mk("button","price"+(max||S.soul<c?" no":""),max?"最大":"💎 "+c);bt.disabled=max||S.soul<c;bt.onclick=()=>{S.soul-=c;S.meta.perks[k]=lv+1;SND.play("coin2",{vol:.6});save();redraw();};card.append(bt);grid.append(card);}
+    body.append(grid);
     body.append(mk("div","sec","仲間(キャラクター)"));
+    const row=mk("div","chars");
     for(const id in CHARS){const c=CHARS[id],un=S.meta.unl.includes(id),cost=CHAR_COST[id],cur=id===S.chara;
-      body.append(rowEl(c.icon,c.n,c.d,un?(cur?"選択中":"選ぶ"):"💎 "+cost,un?(cur||!dead):S.soul<cost,()=>{if(!un){S.soul-=cost;S.meta.unl.push(id);}S.chara=id;save();redraw();},cur?1:0));}
+      const card=mk("div","chr"+(cur?" cur":"")+(un?"":" lock"));card.append(iconEl(c.icon));card.append(mk("b",null,c.n),mk("small",null,c.d));
+      const bt=mk("button","price"+((un?(cur||!dead):S.soul<cost)?" no":""),un?(cur?"選択中":"選ぶ"):"🔒 💎 "+cost);bt.disabled=un?(cur||!dead):S.soul<cost;
+      bt.onclick=()=>{if(!un){S.soul-=cost;S.meta.unl.push(id);}S.chara=id;save();redraw();};card.append(bt);row.append(card);}
+    body.append(row);
+    body.append(rowEl("📖","遺物図鑑","これまでに見つけた遺物 "+S.meta.seen.length+" / "+Object.keys(RELICS).length,"ひらく",false,()=>openCodex(()=>openMeta(dead))));
     if(dead){const go=mk("button","go","冒険に出る");go.onclick=startNew();body.append(go);}else{const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);}
   },{close:!dead});
+}
+// ---- 遺物図鑑: これまでに見つけた遺物(冒険をまたいで記録)。見つけていないものは「?」 ----
+let codexF=0,codexSel=null;
+function openCodex(back){
+  const ids=Object.keys(RELICS),seen=new Set(S.meta.seen||[]);
+  sheet("📖 遺物図鑑",(body,redraw)=>{
+    body.closest(".card").classList.add("codexcard");
+    const n=ids.filter(id=>seen.has(id)).length;
+    const pg=mk("div","cxprog");const bar=mk("div","cxbar");const fill=mk("i");fill.style.width=(n/ids.length*100).toFixed(1)+"%";bar.append(fill);pg.append(mk("b",null,"発見 "+n+" / "+ids.length),bar);body.append(pg);
+    const tabs=mk("div","cxtabs");["すべて","コモン","レア","伝説","呪い"].forEach((t,i)=>{const rk=[null,0,1,3,2][i],tot=ids.filter(id=>rk===null||(RELICS[id].r||0)===rk),got=tot.filter(id=>seen.has(id)).length;
+      const b=mk("button",codexF===i?"on":null);b.append(mk("b",null,t),mk("small",null,got+"/"+tot.length));b.onclick=()=>{codexF=i;redraw();};tabs.append(b);});body.append(tabs);
+    // 選んだ遺物の説明
+    const det=mk("div","cxdet");const sel=codexSel&&seen.has(codexSel)?codexSel:null;
+    if(sel){const r=RELICS[sel];det.append(relicIc(sel));const tx=mk("span","tx");tx.append(mk("b",null,r.n),mk("em","rk r"+(r.r||0),TAGNAME[r.r||0]),mk("small",null,r.d));det.append(tx);}
+    else det.append(mk("small",null,codexSel?"まだ見つけていない遺物。宝箱・隠し場所・ボスから手に入るかもしれない":"アイコンを押すと説明が見られます"));
+    body.append(det);
+    const rk=[null,0,1,3,2][codexF],grid=mk("div","cxgrid");
+    for(const id of ids){if(rk!==null&&(RELICS[id].r||0)!==rk)continue;const k=seen.has(id),c=mk("button","cx"+(codexSel===id?" sel":""));c.append(relicIc(id,!k));c.onclick=()=>{codexSel=id;redraw();};grid.append(c);}
+    body.append(grid);
+    const cl=mk("button","ghost","もどる");cl.onclick=()=>{closeSheet();back&&setTimeout(back,50);};body.append(cl);
+  });
 }
 function die(){
   const got=S.stage*3+Math.floor(S.built/4)+(S.bossDown?2:0), reached=S.stage, kills=S.kills, mins=Math.max(1,Math.round((Date.now()-(S.born||Date.now()))/60000));
@@ -1824,7 +1925,7 @@ function openCache(c){
   for(const k of ["stone","pelt","bone","cotton","meat","vine"])if(Math.random()<.6)S.mat[k]=matHave(k)+1+Math.floor(Math.random()*2);
   const pool=Object.keys(RELICS).filter(id=>RELICS[id].r===1||RELICS[id].r===3),pick=[];
   while(pick.length<2&&pool.length){const legend=Math.random()<.45,cand=pool.filter(id=>(RELICS[id].r===3)===legend);const src=cand.length?cand:pool;const id=src[Math.floor(Math.random()*src.length)];pool.splice(pool.indexOf(id),1);pick.push(id);}
-  setTimeout(()=>modal("✨ 隠し場所の宝","レアな遺物が2つ。どちらか1つを持っていける(素材もいくつか拾った)",pick.map(id=>({n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r,go:()=>gain(id)}))),900);
+  setTimeout(()=>modal("✨ 隠し場所の宝","レアな遺物が2つ。どちらか1つを持っていける(素材もいくつか拾った)",pick.map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r,go:()=>gain(id)}))),900);
   save();
 }
 const foliageMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.88,envMapIntensity:.5});
@@ -2579,7 +2680,8 @@ function openBag(){
     body.append(mk("div","sub","素材: "+Object.entries(MATS).map(([k,m])=>m.i+matHave(k)).join("  ")));
     if(!list.length) body.append(mk("div","sub","まだ遺物はありません。宝箱・隠し場所・城壁完成・ボス撃破で手に入ります。"));
     else body.append(mk("div","sub","遺物 "+list.reduce((a,[,n])=>a+n,0)+"個 ・ 図鑑 "+Object.keys(RELICS).length+"種"));
-    for(const [id,n] of list){const r=RELICS[id];if(!r)continue;body.append(rowEl(r.icon,r.n+(n>1?" ×"+n:"")+(r.r===3?" [伝説]":""),r.d,null,0,null,r.r));}
+    body.append(rowEl("📖","遺物図鑑","これまでに見つけた遺物 "+S.meta.seen.length+" / "+Object.keys(RELICS).length,"ひらく",false,()=>openCodex(()=>openBag())));
+    for(const [id,n] of list){const r=RELICS[id];if(!r)continue;body.append(rowEl({rel:id},r.n+(n>1?" ×"+n:"")+(r.r===3?" [伝説]":""),r.d,null,0,null,r.r));}
   });
 }
 function openMenu(){
@@ -2713,6 +2815,7 @@ $("tplay").onclick=()=>{
     SND.unlock();titleOn=false;$("title").hidden=true;document.body.classList.remove("ontitle");openMap();return;}
   startGame();};
 $("tmeta").onclick=()=>openMeta(false);
+$("tcodex").onclick=()=>openCodex(null);
 // ---- データ管理(タイトル): 設定の初期化・冒険のやり直し・全データ消去 ----
 function confirmBox(title,text,okLabel,fn){modal(title,text,[{icon:"⚠️",n:okLabel,tag:2,go:fn},{icon:"↩️",n:"やめる"}]);}
 async function wipeTo(ns){paused=true;S=ns;fixMeta();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}await save();try{sessionStorage.removeItem("yk-skip");}catch(_){}location.reload();}
