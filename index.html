@@ -1352,6 +1352,12 @@ function openChars(){
 }
 
 let nextEvent=(S.mod==="caravan")?10:45, blizzard=0, harvest=0, chest=null, forcedMerchant=(S.mod==="caravan"), gateCool=0, popT=0, bossSpawned=false;
+function respawnWolf(w){
+  for(let k=0;k<16;k++){const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*(340+k*20),P.y+Math.sin(a)*(340+k*20));
+    if(ROCKS.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<o.r+45))continue;
+    for(let i=0;i<6;i++)fly(V(U(w.x),.4,U(w.y)),V(U(w.x)+Math.random()*1.4-.7,1.2,U(w.y)+Math.random()*1.4-.7),0xeef3ff,.5,.3);
+    w.x=q.x;w.y=q.y;w.sX=q.x;w.sY=q.y;w.sT=0;return true;}
+  return false;}
 function pack(n,boss){
   for(let i=0;i<n;i++){const a=Math.random()*6.283, life=foeHp()*(boss?8:1);
     wolves.push({...outsideSpawn(P.x+Math.cos(a)*320,P.y+Math.sin(a)*320),hp:life,max:life,
@@ -1824,6 +1830,10 @@ function combat(dt){
     else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
     // 噛みつき: 主人公のすぐそばにいれば、動いていても一定間隔で噛む(主人公が走り回っても当たる)
     const hd=Math.hypot(P.x-w.x,P.y-w.y);
+    // 岩などに引っかかって3秒ほとんど進めないときは、別の場所から出直す(町の中の狼は対象外)
+    if(w.moving&&!inn(w.x,w.y)){if(w.sX===undefined){w.sX=w.x;w.sY=w.y;w.sT=0;}w.sT+=dt;
+      if(w.sT>=3){if(Math.hypot(w.x-w.sX,w.y-w.sY)<30)respawnWolf(w);w.sT=0;w.sX=w.x;w.sY=w.y;}}
+    else{w.sT=0;w.sX=w.x;w.sY=w.y;}
     // 噛みつき: 主人公にふれた瞬間にかみつく(次は1.5秒後)。w.bite は口を開ける動きのタイマー
     w.bcd=Math.max(0,(w.bcd||0)-dt);w.bite=Math.min(1,w.bite+dt);
     if(mode!=="flee"&&(wIn===hIn?hd<58:(w.gnaw>0&&hd<116))){if(w.bcd<=0){w.bcd=1.5;w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
@@ -1923,14 +1933,13 @@ const CACHES=[],PICKS=[];
   const nr=8+Math.min(10,S.stage);
   for(let i=0;i<nr;i++){let a=rr()*6.283,d=far+rr()*(MAP*.95-far),x=Math.cos(a)*d,y=Math.sin(a)*d,h=rr()*6.283;const L=6+Math.floor(rr()*8);
     for(let j=0;j<L;j++){if(ok(x,y))rock(x,y,1+rr()*.5);h+=(rr()-.5)*.9;x+=Math.cos(h)*46;y+=Math.sin(h)*46;}}
-  // 隠し場所: 岩の輪(入口1か所)の中に宝箱
+  // 隠し場所: 宝箱の後ろ側だけを岩で半分かこむ(閉じた囲いにはしない)。町の側は大きく開けておく
   const nc=2+Math.min(3,Math.floor(S.stage/2));
   for(let i=0,tries=0;i<nc&&tries<60;tries++){const a=rr()*6.283,d=MAP*(.72+rr()*.18),cx=Math.cos(a)*d,cy=Math.sin(a)*d,R0=120;
     if(!ok(cx,cy)||Math.abs(cx)>MAP-R0-60||Math.abs(cy)>MAP-R0-60||CACHES.some(c=>Math.hypot(c.x-cx,c.y-cy)<500))continue;
-    const gate=rr()*6.283,n=Math.round(6.283*R0/44);
-    for(let j=0;j<n;j++){const b=j/n*6.283;let dg=Math.abs(Math.atan2(Math.sin(b-gate),Math.cos(b-gate)));if(dg<.42)continue;rock(cx+Math.cos(b)*R0,cy+Math.sin(b)*R0,1.15+rr()*.25);}
-    // 入口の外に目印の小石を2つ(ヒント)
-    for(let j=-1;j<=1;j+=2)rock(cx+Math.cos(gate+j*.55)*(R0+60),cy+Math.sin(gate+j*.55)*(R0+60),.55);
+    if(ROCKS.some(o=>Math.hypot(o.x-cx,o.y-cy)<R0+o.r+60))continue; // ほかの岩(尾根)とくっついて道がふさがれる場所には置かない
+    const gate=Math.atan2(-cy,-cx),n=Math.round(6.283*R0/46);
+    for(let j=0;j<n;j++){const b=j/n*6.283;let dg=Math.abs(Math.atan2(Math.sin(b-gate),Math.cos(b-gate)));if(dg<1.75)continue;rock(cx+Math.cos(b)*R0,cy+Math.sin(b)*R0,1.1+rr()*.25);}
     CACHES.push({i,x:cx,y:cy,gate,open:S.cacheOpen.includes(i)});i++;}
   // 隠し場所の中や尾根に重なる木は取りのぞく
   for(let i=trees.length-1;i>=0;i--){const t=trees[i];if(CACHES.some(c=>Math.hypot(t.x-c.x,t.y-c.y)<170)||ROCKS.some(o=>Math.hypot(t.x-o.x,t.y-o.y)<o.r+22))trees.splice(i,1);}
@@ -2251,7 +2260,7 @@ function animate(c,dt,moving,chopping,u=null,carry=false,run=0){
     else if(a.n==="power"){by+=.3*w;a0x=a1x=-1.3*w;a0z=-w;a1z=w;sy*=1+.06*Math.sin(2*PI_*k);}
     if(a.t>=a.d) c.act=null;}
   // なめらかに近づける
-  const k=1-Math.exp(-dt*(a?30:20)), lr=(o,key,t)=>{o[key]+=(t-o[key])*k;};
+  const k=Math.max(0,Math.min(1,1-Math.exp(-Math.max(0,dt)*(a?30:20)))), lr=(o,key,t)=>{o[key]+=(t-o[key])*k;if(!isFinite(o[key])||Math.abs(o[key])>10)o[key]=t;}; // 体が空へ飛んでいかないよう必ずおさえる
   lr(c.legs[0].rotation,"x",l0);lr(c.legs[1].rotation,"x",l1);
   lr(c.arms[0].rotation,"x",a0x);lr(c.arms[1].rotation,"x",a1x);lr(c.arms[0].rotation,"z",-.25+a0z);lr(c.arms[1].rotation,"z",.25+a1z);
   lr(c.body.position,"y",by);lr(c.body.position,"z",pz);lr(c.body.rotation,"x",bx);lr(c.body.rotation,"y",ry);lr(c.body.rotation,"z",rz);lr(c.body.scale,"y",sy);
@@ -2545,13 +2554,13 @@ function draw(now,dt){
   const site_=cur(), at=V(U(site_.x),.4,U(site_.y)), me=V(px,1.2,pz);
   if(prevS&&prevS.owner===S.owner){
     if(S.built>prevS.built){const h=site(prevS.built);for(let i=0;i<40;i++){const a=Math.random()*6.3,r=1+Math.random()*2;fly(V(U(h.x),.8,U(h.y)),V(U(h.x)+Math.cos(a)*r,0,U(h.y)+Math.sin(a)*r),[0xffd24a,0xffffff,0xff7a59][i%3],.8,2.5);}}
-    else if(S.paid>prevS.paid){fly(me,at);trig(hero,"toss",.28);}
+    else if(S.paid>prevS.paid&&me.distanceTo(at)<6){fly(me,at);trig(hero,"toss",.28);} // 主人公が現場のそばで納めたときだけ投げる
     if(S.built>prevS.built) trig(hero,"cheer",1);
     if(S.kills>prevS.kills) trig(hero,"cheer",.8);
     if(S.carry<prevS.carry&&near(SHOP,70)) trig(hero,"sell",.3);
     if(S.coins>prevS.coins) for(let i=0;i<Math.min(8,S.coins-prevS.coins);i++) fly(V(px+Math.random()*2-1,.3,pz+Math.random()*2-1),V(px,1.8,pz),0xffcf33,.45,1.4);
     if(S.carry>prevS.carry){ if(target>=0){hitT=.25;const t=trees[target];for(let i=0;i<4;i++)fly(V(U(t.x),1,U(t.y)),V(U(t.x)+Math.random()*1.6-.8,0,U(t.y)+Math.random()*1.6-.8),0xd9a86c,.4,.8);fly(V(U(t.x),1,U(t.y)),me);}
-      else{fly(V(U(PILE.x),.5,U(PILE.y)),me);trig(hero,"collect",.25);} }
+      else if(Math.hypot(P.x-PILE.x,P.y-PILE.y)<160){fly(V(U(PILE.x),.5,U(PILE.y)),me);trig(hero,"collect",.25);} }
   }
   prevS={kills:S.kills,coins:S.coins,built:S.built,paid:S.paid,carry:S.carry,owner:S.owner};
 
@@ -2566,7 +2575,9 @@ function draw(now,dt){
     else{p.visible=true;p.material.color.copy(WITHER);p.material.opacity=.85*(1-rec);}
     v.top.rotation.z=i===target&&hitT?Math.sin(hitT*50)*.12:Math.sin(T+i)*.015;});
 
-  back.forEach((m,i)=>{m.visible=i<S.carry;const a=hero.o.rotation.y;m.position.set(px-Math.sin(a)*(.42+(moving?i*.006:0))*.586,(.75+i*.17)*.586+hero.body.position.y,pz-Math.cos(a)*(.42+(moving?i*.006:0))*.586);m.scale.setScalar(.6);m.rotation.y=a;});
+  // 背中の木: 2列に積んで最大12本まで見せる(多く持っても高い塔にならない。本数は足もとの表示で分かる)
+  back.forEach((m,i)=>{m.visible=i<Math.min(12,S.carry);const a=hero.o.rotation.y,row=Math.floor(i/2),side=(i%2?1:-1)*.1,lean=moving?row*.01:0;
+    m.position.set(px-Math.sin(a)*(.42+lean)*.586+Math.cos(a)*side*.586,(.75+row*.17)*.586+hero.body.position.y,pz-Math.cos(a)*(.42+lean)*.586-Math.sin(a)*side*.586);m.scale.setScalar(.6);m.rotation.y=a;});
   heap.forEach((m,i)=>m.visible=i<S.pile);
   pileTag.set("資材置き場",S.pile+"/"+pileCap()+(S.pile>=pileCap()?" 満杯":""));
 
@@ -2611,7 +2622,7 @@ function draw(now,dt){
   flakes.attributes.position.needsUpdate=true;snow.position.set(px,0,pz);
 
   if(titleOn){const a=T*.1;cam.position.set(Math.sin(a)*13,21,1.5+Math.cos(a)*13);cam.lookAt(0,.4,1.5);prevCam=false;}
-  else{const ch=(isPC()?25:27)*ZOOM;cam.position.lerp(V(px,ch,pz+7.5*ZOOM),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4*cam.position.y/ch);}
+  else{const ch=(isPC()?25:27)*ZOOM;cam.position.lerp(V(px,ch,pz+7.5*ZOOM),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4*ZOOM*cam.position.y/ch);}
   scene.fog.near=45*Math.max(1,ZOOM);scene.fog.far=90*Math.max(1,ZOOM);
   sun.position.set(px-8,14,pz+6);sun.target.position.set(px,0,pz);
   printT+=dt;
@@ -2855,7 +2866,7 @@ let lastF=0;
 function loop(now){requestAnimationFrame(loop);
   const idle=paused||titleOn,fps=idle?Math.min(FPS,20):FPS;
   if(now-lastF<1000/fps-2)return; lastF=now;
-  const dt=Math.min(.05,(now-prev)/1000);prev=now;update(dt);
+  const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=Math.max(prev,now);update(dt); // 時計が戻ってもマイナスにしない
   if(!$("wmap").hidden)return; // 旅の地図は画面全体をおおうので、裏の3Dは描かない
   R.shadowMap.autoUpdate=!idle; // 止まっている間は影を計算し直さない
   draw(now,dt);}
