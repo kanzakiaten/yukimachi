@@ -375,6 +375,12 @@ body.ontitle #logbtn{display:none}
 .matc .ic{width:30px!important;height:30px!important;font-size:17px!important;border:0;border-radius:50%;background:url(assets/ui/round_brown_dark.png) center/100% 100% no-repeat;flex:none}
 .matc .tx{display:flex;flex-direction:column;line-height:1.2;min-width:0}.matc b{font-size:13px}.matc small{font-size:10px;opacity:.75}
 @media (orientation:landscape) and (max-height:600px){.mats{grid-template-columns:repeat(4,1fr)}.card .bd>.mats{grid-column:1/-1}}
+
+/* 主人公の下: 木の数と体力を横並びに */
+#me{width:auto!important;margin-left:0!important;flex-direction:row!important;align-items:center;gap:4px!important}
+#me #wood{order:2;font-size:13px;line-height:16px}
+#me #wood.none{display:none}
+#me #hpbar{order:1;width:84px;height:15px}
 </style>
 </head>
 <body class="ontitle">
@@ -2448,7 +2454,8 @@ const setT=(id,v)=>{v=String(v);if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
 function hudUpdate(){
   const mh=maxHp(),life=Math.max(0,Math.ceil(hp??mh));
   $("hpfill").style.width=Math.min(100,life/mh*100)+"%";$("hpbar").classList.toggle("low",life/mh<.3);$("hpbar").classList.toggle("mid",life/mh>=.3&&life/mh<.6);
-  {const v=hero.o.position.clone();v.y=.5;v.project(cam);$("me").style.transform="translate("+((v.x*.5+.5)*innerWidth).toFixed(1)+"px,"+((-v.y*.5+.5)*innerHeight-36).toFixed(1)+"px)";
+  {// 木の数と体力は主人公の足もとの少し下に横並びで出す(主人公に重ならない)
+   const v=hero.o.position.clone();v.y=0;v.z+=.62;v.project(cam);$("me").style.transform="translate("+((v.x*.5+.5)*innerWidth).toFixed(1)+"px,"+((-v.y*.5+.5)*innerHeight+4).toFixed(1)+"px) translateX(-50%)";
    $("wood").className=S.carry>=cap()?"full":S.carry>0?"":"none";}
   setT("hptxt","♥ "+life+"/"+mh);setT("coinv",S.coins);setT("gemv",S.soul);setT("woodv",S.carry>=cap()?"MAX":S.carry+"/"+cap());
   setT("foechip","⚔ Lv"+Math.max(1,Math.round(foeHp()/25)));
