@@ -1635,7 +1635,7 @@ const MATS={stone:{i:"🪨",n:"石",c:0x8d96a6},pelt:{i:"🐻",n:"狼の皮",c:0
   meat:{i:"🍖",n:"肉",c:0xd0563c},vine:{i:"🧶",n:"ツル",c:0x5fae52},fang:{i:"🦷",n:"牙",c:0xfff4dc}};
 const UPMAT={axe:"stone",bag:"pelt",boot:"bone",body:"cotton",crew:"meat",haul:"vine",squad:"fang",fort2:"stone"};
 const MATWHY={stone:"岩のそばに落ちている",pelt:"狼が落とす",bone:"狼が落とす",cotton:"森の中に生えている",meat:"狼が落とす",vine:"遠くの森に生えている",fang:"大きな狼が落とす"};
-const matNeed=(k,lv)=>k==="squad"?1+lv:k==="fort2"?4+lv*3:2+lv*2;
+const matNeed=(k,lv)=>k==="squad"?1+lv:k==="fort2"?2+lv*2:1+lv;
 const matHave=m=>(S.mat&&S.mat[m])||0;
 if(!S.mat||typeof S.mat!=="object")S.mat={};if(!Array.isArray(S.cacheOpen))S.cacheOpen=[];
 function padState(p){
@@ -1936,7 +1936,7 @@ const CACHES=[],PICKS=[];
     const glow=new THREE.Mesh(new THREE.SphereGeometry(.6,12,10),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.3,depthWrite:false}));glow.position.y=.6;g.add(glow);c.g=g;c.lid=l;c.glow=glow;if(c.open){l.rotation.x=-1.1;l.position.z=-.2;glow.visible=false;}}
   // 地面の素材: 石は岩のそば、綿毛草は森の中、ツルは遠くの森
   const addPick=(k,x,y,res)=>{if(Math.max(Math.abs(x),Math.abs(y))<WL+80||Math.abs(x)>MAP-40||Math.abs(y)>MAP-40)return;PICKS.push({k,x,y,res,wait:0,life:Infinity});};
-  const rocksArr=ROCKS.slice();for(let i=0;i<20+S.stage*2&&rocksArr.length;i++){const o=rocksArr.splice(Math.floor(rr()*rocksArr.length),1)[0],a=rr()*6.283;addPick("stone",o.x+Math.cos(a)*(o.r+22),o.y+Math.sin(a)*(o.r+22),150);}
+  const rocksArr=ROCKS.slice();for(let i=0;i<26+S.stage*3&&rocksArr.length;i++){const o=rocksArr.splice(Math.floor(rr()*rocksArr.length),1)[0],a=rr()*6.283;addPick("stone",o.x+Math.cos(a)*(o.r+22),o.y+Math.sin(a)*(o.r+22),150);}
   for(let i=0;i<18+S.stage*2&&trees.length;i++){const t=trees[Math.floor(rr()*trees.length)],a=rr()*6.283;addPick("cotton",t.x+Math.cos(a)*38,t.y+Math.sin(a)*38,180);}
   const farT=trees.filter(t=>Math.hypot(t.x,t.y)>MAP*.55);for(let i=0;i<12+S.stage&&farT.length;i++){const t=farT[Math.floor(rr()*farT.length)],a=rr()*6.283;addPick("vine",t.x+Math.cos(a)*36,t.y+Math.sin(a)*36,200);}
 }
