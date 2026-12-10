@@ -1617,8 +1617,8 @@ const WOOD_UP={fort:lv=>15+10*lv,fort2:lv=>35+20*lv,tower:lv=>50+25*lv};
 const FORT_ORDER=["fort","fort","fort","fort2","tower","fort","fort2","tower","fort","fort2","tower","tower"];
 const PADS=[
   {slot:"smith",keys:["axe","bag","boot","body"],x:-230,y:135,where:"武器屋"},
-  {slot:"guild",keys:["crew","haul","squad"],x:230,y:135,where:"市場の集会所"},
-  {slot:"fence",order:FORT_ORDER,x:-120,y:WL-100,where:"南の入口",wood:true},
+  {slot:"guild",keys:["crew","haul","squad"],x:195,y:135,where:"市場の集会所"},
+  {slot:"fence",order:FORT_ORDER,x:-158,y:WL-100,where:"南の入口",wood:true},
   {slot:"hire",k:"hire",x:0,y:0,where:"兵舎",dyn:true},
   {slot:"trade",k:"trade",x:335,y:135,where:"市場の両替所"}
 ];
@@ -1657,7 +1657,7 @@ function padDraw(p,on){
   const x=p.cv;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,512,320);x.setTransform(2,0,0,2,0,0);x.__ol=5;
   const r=(a,b,w,hh,rr)=>{x.beginPath();x.moveTo(a+rr,b);x.arcTo(a+w,b,a+w,b+hh,rr);x.arcTo(a+w,b+hh,a,b+hh,rr);x.arcTo(a,b+hh,a,b,rr);x.arcTo(a,b,a+w,b,rr);x.closePath();};
   r(6,6,244,148,22);x.fillStyle=s.lock?"#1a2233e6":on?"#3a2a08f0":"#0e1a2eeb";x.fill();x.lineWidth=7;x.setLineDash(s.max||s.lock?[]:[16,10]);x.strokeStyle=s.max?"#7dff9a":s.lock?"#7a8499":on?"#fff3b0":"#ffd36b";x.stroke();x.setLineDash([]);
-  richText(x,s.ic+" "+s.name,128,50,s.name.length>9?28:35,"#fff");
+  richText(x,s.ic+" "+s.name,128,50,s.name.length>7?Math.max(22,Math.floor(230/(s.name.length+1.6))):35,"#fff");
   richText(x,s.lv+(s.mat&&!s.max&&!s.lock?"   "+MATS[s.mat.k].i+" "+Math.min(s.mat.have,s.mat.need)+"/"+s.mat.need:""),128,88,28,s.mat&&s.mat.have<s.mat.need&&!s.max&&!s.lock?"#ffb0a0":"#cfe0ff");
   if(s.max) richText(x,"最大",128,130,32,"#7dff9a");
   else if(s.lock) richText(x,"🔒 "+s.lock,128,128,21,"#c9d2e6");
@@ -1670,7 +1670,9 @@ function padsUpdate(dt){
   padT-=dt;
   for(const p of PADS){
     if(p.dyn){let b=null;for(let i=0;i<S.built&&i<PLOTS.length;i++)if(PLOTS[i].role==="barracks"){b=PLOTS[i];break;}
-      if(!b){if(p.m)p.m.visible=false;continue;}p.x=b.x;p.y=b.y+88;}
+      if(!b){if(p.m)p.m.visible=false;continue;}p.x=b.x;p.y=b.y+88;
+      // ほかのパネルと重なるときは横にずらす
+      for(const o of PADS){if(o===p||o.dyn)continue;if(Math.abs(o.x-p.x)<132&&Math.abs(o.y-p.y)<90)p.x=o.x+(p.x<o.x?-134:134);}}
     if(!p.m)padArt(p);p.m.visible=!titleOn;p.m.position.x=U(p.x);p.m.position.z=U(p.y);
     const on=Math.abs(P.x-p.x)<46&&Math.abs(P.y-p.y)<29;
     padDraw(p,on);
@@ -2492,8 +2494,8 @@ const smith=group(U(WEAP.x),U(WEAP.y));box(1.4,.6,.9,0x5a5f6e,0,.3,0,smith);box(
 for(const sx of [-.8,.8]) box(.12,1.8,.12,0x6b4426,sx,.9,-.4,smith);box(2,.14,1.3,0x7a4e2d,0,1.85,-.1,smith);box(2.05,.1,1.35,TH.cap,0,1.98,-.1,smith);
 const smithTag=label();smithTag.s.scale.set(2.2,.82,1);smithTag.s.position.set(U(WEAP.x),2.8,U(WEAP.y));smithTag.set("武器屋","🪙で強化");
 dressModel(smith,"b_workshop",2.9,smith.children.slice(),Math.PI);
-const guildTag=label();guildTag.s.scale.set(2,.75,1);guildTag.s.position.set(U(230),1.7,U(170));guildTag.set("集会所","🪙で仲間を強化");
-const fortTag=label();fortTag.s.scale.set(2,.75,1);fortTag.s.position.set(U(-120),1.7,U(WL-165));fortTag.set("柵の強化","🪵で補強");
+const guildTag=label();guildTag.s.scale.set(2,.75,1);guildTag.s.position.set(U(195),1.1,U(222));guildTag.set("集会所","🪙で仲間を強化");
+const fortTag=label();fortTag.s.scale.set(2,.75,1);fortTag.s.position.set(U(-158),2.4,U(WL-195));fortTag.set("柵の強化","🪵で補強");
 const chestView=group(0,0);box(.8,.5,.55,0x9c5b2a,0,.25,0,chestView);box(.86,.2,.6,0xb86f33,0,.6,0,chestView);box(.14,.74,.62,0xffcf33,0,.37,0,chestView);
 const folk=[];
 const flakes=new THREE.BufferGeometry(), fp=new Float32Array(900);
