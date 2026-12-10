@@ -1779,7 +1779,7 @@ function combat(dt){
   const pIn=inn(P.x,P.y); // 柵ごしに攻撃できるのは、柵をかじっている敵だけ(それ以外の外の敵は外に出て倒す)
   for(const w of wolves){ if(w.dead||(inn(w.x,w.y)!==pIn&&!(w.gnaw>0))) continue; const d=Math.hypot(P.x-w.x,P.y-w.y)-(inn(w.x,w.y)!==pIn?35:0); /* 柵の厚みのぶん少し遠くまで届く */ if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
-    hit=.6; const dmg=heroAtk(); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
+    hit=.6; const dmg=heroAtk()*(inn(foe.x,foe.y)!==inn(P.x,P.y)?.7:1); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
     const l=Math.max(1,Math.hypot(foe.x-P.x,foe.y-P.y)); foe.x+=(foe.x-P.x)/l*8; foe.y+=(foe.y-P.y)/l*8;
     if(foe.hp<=0) killWolf(foe);
   }
@@ -1824,7 +1824,7 @@ function combat(dt){
     const hd=Math.hypot(P.x-w.x,P.y-w.y);
     // 噛みつき: 主人公にふれた瞬間にかみつく(次は1.5秒後)。w.bite は口を開ける動きのタイマー
     w.bcd=Math.max(0,(w.bcd||0)-dt);w.bite=Math.min(1,w.bite+dt);
-    if(mode!=="flee"&&wIn===hIn&&hd<58){if(w.bcd<=0){w.bcd=1.5;w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    if(mode!=="flee"&&(wIn===hIn?hd<58:(w.gnaw>0&&hd<116))){if(w.bcd<=0){w.bcd=1.5;w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
