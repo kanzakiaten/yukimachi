@@ -32,7 +32,6 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 
 - 効果音 (CC0): lavender.pet のCC0効果音集「100 CC0 wood/metal SFX」「80 CC0 RPG SFX」「100 CC0 SFX 2」「75 CC0 breaking/falling/hit SFX」(斧・木材・修理・柵・打撃・コイン・扉・ページ・ボタン・足音・矢)
 - BGM (OpenGameArt / CC0): "Snow Stage"・"8bit Action Final Boss Battle" by MintoDog, "land of snow" by haruta, "Happy Town" by Guy G. Gamerson, "Snow Theme" by Cleyton Kauffman
-- ジングル (CC0): Beatscribe「Homebrew VGM」, Kenney「Music Jingles」
 - 狼の声 (CC0): lavender.pet「80 CC0 creature SFX」(barking・hurt・howl)、「beast_or_animal」(Growl)
 - ジングル(開始・レベルアップ・建築・遺物・宝・夜明け・夜・町の完成・警告・ゲームオーバー・エンディング・レアイベント): このゲーム用にプログラムで合成したオリジナル音(assets/sfx/j_*.mp3)
 - 環境音 (CC0): garsipal「Red Eclipse ambience」(eerie_wind・fire_loop)
