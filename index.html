@@ -32,6 +32,23 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 #banner b{display:block;font:900 36px "DotGothic16",system-ui;letter-spacing:3px}
 #banner span{font:700 15px "DotGothic16",system-ui}
 #banner.show{animation:ban 3.4s ease-out}
+/* イベントのワーニング画面 */
+#warn{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;--c:#ff3b30;--c2:#2a0505;--tx:#fff}
+#warn.on{display:block;animation:wfade 3s ease-in-out forwards}
+#warn.rare{--c:#ffcf33;--c2:#3a2a00}#warn.info{--c:#5ab8ff;--c2:#061a2e}
+#warn .edge{position:absolute;inset:0;box-shadow:inset 0 0 70px 18px var(--c);opacity:.55;animation:wpulse .5s ease-in-out infinite alternate}
+#warn .band{position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);padding:10px 0 12px;background:linear-gradient(180deg,#000a,#000d 50%,#000a);text-align:center;animation:wband .35s cubic-bezier(.2,1.4,.4,1)}
+#warn .tape{position:absolute;left:-60px;width:calc(100% + 120px);max-width:none;height:14px;background:repeating-linear-gradient(-45deg,var(--c) 0 16px,var(--c2) 16px 32px);animation:wtape .6s linear infinite}
+#warn .tape.t{top:-14px}#warn .tape.b{bottom:-14px;animation-direction:reverse}
+#warn .lab{font:900 clamp(24px,8.4vw,52px) "DotGothic16",system-ui;letter-spacing:.1em;white-space:nowrap;color:var(--c);text-shadow:0 0 16px var(--c),0 3px 0 #000;animation:wblink .25s steps(2) 4}
+#warn .ttl{font:900 clamp(20px,6.4vw,30px) "DotGothic16",system-ui;color:var(--tx);text-shadow:0 2px 8px #000;margin-top:2px}
+#warn .sub{font:700 clamp(12px,3.6vw,15px) "DotGothic16",system-ui;color:#ffffffdd;margin-top:4px;padding:0 16px}
+@keyframes wfade{0%{opacity:0}6%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes wpulse{from{opacity:.25}to{opacity:.7}}
+@keyframes wband{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%) scaleY(1)}}
+@keyframes wtape{from{background-position:0 0}to{background-position:45px 0}}
+@keyframes wblink{50%{opacity:.15}}
+
 #banner.rare b{color:#ffe27a;text-shadow:0 0 18px #ffcf33,0 3px 14px #000b}#banner.rare.show{animation:ban 4.6s ease-out}
 @keyframes ban{0%{opacity:0;transform:scale(1.35)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 #pops{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
@@ -517,7 +534,7 @@ span.ic>.gi{width:82%;height:82%;vertical-align:middle;background-size:contain}
 <button value="up">はじめての人(新規登録)</button>
 <button type="button" id="authclose">閉じる</button>
 </form></dialog>
-<div id="pops"></div><div id="toasts" hidden></div><div id="log"></div><button id="logbtn" aria-label="ログ">📜</button><div id="banner"><b id="bantitle"></b><span id="bansub"></span></div>
+<div id="pops"></div><div id="toasts" hidden></div><div id="log"></div><button id="logbtn" aria-label="ログ">📜</button><div id="warn"><div class="edge"></div><div class="band"><div class="tape t"></div><div class="lab"></div><div class="ttl"></div><div class="sub"></div><div class="tape b"></div></div></div><div id="banner"><b id="bantitle"></b><span id="bansub"></span></div>
 <div id="stick"><b class="u">▲</b><b class="d">▼</b><b class="l">◀</b><b class="r">▶</b><i id="knob"></i></div>
 <div id="hud">
   <div id="tl">
@@ -760,7 +777,7 @@ function nightRaid(){
   if(S.stage<2||S.built<3||titleOn||gateLocked())return; // 城門の主がいるステージは夜襲なし
   const dirs=[["南",0,1],["東",1,0],["北",0,-1],["西",-1,0]],d=dirs[Math.floor(Math.random()*4)],n=Math.min(10,1+Math.floor(S.stage*.6)+(curse("raid")?2:0)+LOOP());
   for(let i=0;i<n;i++){const s=(i-(n-1)/2)*70;makeWolf(d[1]*(WL+260)+d[2]*s,d[2]*(WL+260)+d[1]*s,i%4===3);}
-  banner("🌕 夜襲!",d[0]+"から狼の群れが柵をねらってくる");say("🌕 夜襲! "+d[0]+"から狼の群れ("+n+"匹)。柵の強化・やぐら・兵士が役に立つ",5);
+  warn("🌕 夜襲!",d[0]+"から狼の群れが柵をねらってくる","danger");say("🌕 夜襲! "+d[0]+"から狼の群れ("+n+"匹)。柵の強化・やぐら・兵士が役に立つ",5);
 }
 function outsideSpawn(x,y){
   const m=WL+160;
@@ -861,6 +878,12 @@ function openLog(){sheet("📜 ログ",body=>{if(!LOG.length)body.append(mk("div
 function notify(t,s){const box=$("toasts");if(!box)return;const last=box.lastElementChild;if(last&&last.textContent===t&&Number(last.dataset.ts)>Date.now()-900)return;
   const e=document.createElement("div");e.className="t";e.textContent=t;e.dataset.ts=Date.now();e.style.setProperty("--d",Math.max(.6,s-.4)+"s");box.append(e);
   while(box.children.length>4) box.firstChild.remove();setTimeout(()=>e.remove(),s*1000+600);}
+// ワーニング画面: danger(赤)=危険 / rare(金)=珍しい / info(青)=天候など。ゲームは止めない
+let warnTm=0;
+function warn(t,sub,lv="danger"){const w=$("warn");if(!w)return banner(t,sub,lv==="rare"?"rare":"");w.className="";void w.offsetWidth;w.classList.add("on",lv);
+  w.querySelector(".lab").textContent=lv==="danger"?"⚠ WARNING":lv==="rare"?"★ RARE EVENT":"EVENT";w.querySelector(".ttl").textContent=t;w.querySelector(".sub").textContent=sub||"";
+  clearTimeout(warnTm);warnTm=setTimeout(()=>w.className="",3100);
+  if(lv==="danger"){SND.jingle("boss");try{navigator.vibrate&&navigator.vibrate([90,60,90]);}catch(_){}}else if(lv==="rare")SND.jingle("treasure");else SND.play("page",{vol:.6});}
 function banner(t,sub,cls){const b=$("banner");b.classList.toggle("rare",cls==="rare");$("bantitle").textContent=t;$("bansub").textContent=sub||"";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
 function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(y)).project(cam);if(v.z>1)return;const e=document.createElement("div");e.className="pop";e.textContent=t;e.style.color=c;if(big)e.style.fontSize="24px";
   e.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*26-13))+"px";e.style.top=((-v.y*.5+.5)*innerHeight)+"px";$("pops").append(e);setTimeout(()=>e.remove(),950);}catch(_){}}
@@ -1386,12 +1409,12 @@ function pack(n,boss){
       atk:foeAtk()*(boss?2.5:1),v:boss?65:100,coin:foeCoin()*(boss?12:1),big:boss,boss,bite:1,dead:0,flash:0});}
 }
 const EVENTS=[
-  ()=>{blizzard=25;banner("❄️ 吹雪","25秒のあいだ 足が遅く、視界が悪くなる");say("❄️ 吹雪だ! しばらく足が遅くなる",4);},
-  ()=>{pack(4,false);banner("🐺 オオカミの群れ","4匹が近くに現れた");SND.howl&&SND.howl(.8);say("🐺 オオカミの群れが現れた!",4);},
-  ()=>{pack(1,true);SND.play("w_growl",{vol:.7,gap:1,rate:.9,vary:0});banner("👑 森の主","倒すと遺物が手に入る");say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
-  ()=>{const a=Math.random()*6.283;chest={x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*230)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*230)),life:30};banner("🎁 宝箱","近くに出現 / 30秒で消える");say("🎁 近くに宝箱が現れた(30秒で消える)",4);},
-  ()=>{harvest=25;banner("🌲 豊作","25秒のあいだ 伐採で木が2本取れる");say("🌲 豊作! しばらく伐採で木が2本取れる",4);},
-  ()=>{if(S.stage<2){pack(3,false);banner("🐺 オオカミの群れ","3匹が近くに現れた");say("🐺 オオカミの群れが現れた!",4);return;}const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*340,P.y+Math.sin(a)*340);makeBear(q.x,q.y);SND.play("w_growl",{vol:.8,gap:1,rate:.6,vary:0});banner("🐻 クマ","力が強く、柵もこわす。毛皮と肉を多く落とす");say("🐻 クマが現れた!",4);},
+  ()=>{blizzard=25;warn("❄️ 吹雪","25秒のあいだ 足が遅く、視界が悪くなる","info");say("❄️ 吹雪だ! しばらく足が遅くなる",4);},
+  ()=>{pack(4,false);warn("🐺 オオカミの群れ","4匹が近くに現れた","danger");SND.howl&&SND.howl(.8);say("🐺 オオカミの群れが現れた!",4);},
+  ()=>{pack(1,true);SND.play("w_growl",{vol:.7,gap:1,rate:.9,vary:0});warn("👑 森の主","倒すと遺物が手に入る","danger");say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
+  ()=>{const a=Math.random()*6.283;chest={x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*230)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*230)),life:30};warn("🎁 宝箱","近くに出現 / 30秒で消える","info");say("🎁 近くに宝箱が現れた(30秒で消える)",4);},
+  ()=>{harvest=25;warn("🌲 豊作","25秒のあいだ 伐採で木が2本取れる","info");say("🌲 豊作! しばらく伐採で木が2本取れる",4);},
+  ()=>{if(S.stage<2){pack(3,false);warn("🐺 オオカミの群れ","3匹が近くに現れた","danger");say("🐺 オオカミの群れが現れた!",4);return;}const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*340,P.y+Math.sin(a)*340);makeBear(q.x,q.y);SND.play("w_growl",{vol:.8,gap:1,rate:.6,vary:0});warn("🐻 クマ","力が強く、柵もこわす。毛皮と肉を多く落とす","danger");say("🐻 クマが現れた!",4);},
   ()=>{const price_=40*S.stage, id=Object.keys(RELICS)[Math.floor(Math.random()*10)];
     modal("🛷 旅の行商人","「"+RELICS[id].n+"」("+RELICS[id].d+")はいかが?",[{n:"🪙"+price_+" で買う",off:S.coins<price_,go:()=>{S.coins-=price_;gain(id);}},{n:"断る"}]);},
   ()=>{modal("⛩️ 怪しい祠","体力を半分ささげると、何かが起こるかもしれない",[{n:"ささげる",d:"7割で遺物、3割でオオカミの群れ",go:()=>{hp=Math.max(1,hp/2);if(Math.random()<.7)S.picks++;else{pack(4,false);say("罠だった!");}save();}},{n:"立ち去る"}]);}
@@ -1405,11 +1428,11 @@ function rarePick(t,sub){const pool=Object.keys(RELICS).filter(id=>RELICS[id].r=
   setTimeout(()=>modal(t,sub,pick.map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[3]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:3,go:()=>gain(id)}))),700);}
 function rareSeen(k){S.meta.rare=S.meta.rare||{};S.meta.rare[k]=(S.meta.rare[k]||0)+1;}
 const RARE=[
-  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*360,P.y+Math.sin(a)*360);makeGold(q.x,q.y);banner("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);},
-  ()=>{aurora=40;for(const w of wolves)w.flee=6;rareSeen("aurora");banner("🌌 オーロラの夜","40秒のあいだ 狼が来ない・体力がどんどん回復する","rare");say("★ オーロラが空にかかった",5);},
-  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*300,P.y+Math.sin(a)*300);deer={x:q.x,y:q.y,life:25,a:Math.random()*6.283};rareSeen("deer");banner("🦌 白い鹿","25秒以内に追いついてふれると、伝説の遺物","rare");say("★ 白い鹿が現れた! 地図の金色の点",5);},
-  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*420,P.y+Math.sin(a)*420);star={x:q.x,y:q.y,life:45,fall:1.2};rareSeen("star");SND.play("shot",{vol:.5,rate:.5});banner("☄️ 流れ星","近くに星のかけらが落ちた(45秒で消える)","rare");say("★ 流れ星が落ちた! 地図の金色の点",5);},
-  ()=>{blood=45;pack(5,false);rareSeen("blood");SND.howl(1);banner("🌕 赤い月","45秒のあいだ 狼が次々と来る / 倒すとコインと素材が2倍","rare");say("★ 赤い月がのぼった",5);},
+  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*360,P.y+Math.sin(a)*360);makeGold(q.x,q.y);warn("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);},
+  ()=>{aurora=40;for(const w of wolves)w.flee=6;rareSeen("aurora");warn("🌌 オーロラの夜","40秒のあいだ 狼が来ない・体力がどんどん回復する","rare");say("★ オーロラが空にかかった",5);},
+  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*300,P.y+Math.sin(a)*300);deer={x:q.x,y:q.y,life:25,a:Math.random()*6.283};rareSeen("deer");warn("🦌 白い鹿","25秒以内に追いついてふれると、伝説の遺物","rare");say("★ 白い鹿が現れた! 地図の金色の点",5);},
+  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*420,P.y+Math.sin(a)*420);star={x:q.x,y:q.y,life:45,fall:1.2};rareSeen("star");SND.play("shot",{vol:.5,rate:.5});warn("☄️ 流れ星","近くに星のかけらが落ちた(45秒で消える)","rare");say("★ 流れ星が落ちた! 地図の金色の点",5);},
+  ()=>{blood=45;pack(5,false);rareSeen("blood");SND.howl(1);warn("🌕 赤い月","45秒のあいだ 狼が次々と来る / 倒すとコインと素材が2倍","danger");say("★ 赤い月がのぼった",5);},
 ];
 function events(dt){
   blizzard=Math.max(0,blizzard-dt); harvest=Math.max(0,harvest-dt);
@@ -1824,12 +1847,12 @@ function combat(dt){
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
-    if(S.stage>1&&Math.random()<.015&&!wolves.some(o=>o.gold&&!o.dead)){makeGold(sp.x,sp.y);banner("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);}
+    if(S.stage>1&&Math.random()<.015&&!wolves.some(o=>o.gold&&!o.dead)){makeGold(sp.x,sp.y);warn("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);}
     else if(S.stage>1&&Math.random()<Math.min(.1,.02+S.stage*.015)&&wolves.filter(o=>o.bear&&!o.dead).length<(S.stage>=5?2:1))makeBear(sp.x,sp.y); /* クマは同時に1匹まで(ステージ5から2匹) */else makeWolf(sp.x,sp.y,big);
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
     const bp=outsideSpawn((Math.random()<.5?-1:1)*(WL+400),-(WL+400));wolves.push({x:bp.x,y:bp.y,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
-    say("👑 城門の主が現れた! 入口から外に出て倒そう",6);SND.play("w_growl",{vol:.8,gap:1,rate:.85,vary:0});setTimeout(()=>SND.howl(.9),900);}
+    warn("👑 城門の主","入口から外に出て倒そう");say("👑 城門の主が現れた! 入口から外に出て倒そう",6);SND.play("w_growl",{vol:.8,gap:1,rate:.85,vary:0});setTimeout(()=>SND.howl(.9),900);}
   hit-=dt;
   let foe=null, best=heroReach();
   const pIn=inn(P.x,P.y); // 柵ごしに攻撃できるのは、柵をかじっている敵だけ(それ以外の外の敵は外に出て倒す)
