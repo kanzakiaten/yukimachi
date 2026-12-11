@@ -808,7 +808,7 @@ const SND=(()=>{
     ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
     sfxG=ctx.createGain();sfxG.gain.value=st.sfx?.8:0;sfxG.connect(master);
     bgmG=ctx.createGain();bgmG.gain.value=st.bgm?.5:0;bgmG.connect(master);
-    for(const f of FILES)fetch("assets/sfx/"+f+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;}).catch(()=>{});
+    for(const f of FILES)fetch("assets/sfx/"+f+".mp3?v=2").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;}).catch(()=>{});
     ready=true;startMusic();
   }
   function unlock(){init();if(ctx&&ctx.state==="suspended")ctx.resume();}
@@ -820,7 +820,7 @@ const SND=(()=>{
     let b=buf[name];const nv=VAR[name];if(nv){const k=Math.floor(Math.random()*nv);if(k&&buf[name+k])b=buf[name+k];}if(!b)return;const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(1+(Math.random()-.5)*vary);
     const g=ctx.createGain();g.gain.value=vol;s.connect(g);g.connect(sfxG);s.start();}
   // ジングル: 人が作った短い曲(Beatscribe・Kenney / CC0)
-  const JING={build:"j_build",up:"j_up",start:"j_start",clear:"j_clear",night:"j_night",dawn:"j_dawn",death:"j_over",pick:"j_pick",boss:"j_boss",treasure:"j_treasure",end:"j_end"};
+  const JING={build:"j_build",up:"j_up",start:"j_start",clear:"j_clear",night:"j_night",dawn:"j_dawn",death:"j_over",pick:"j_pick",boss:"j_boss",treasure:"j_treasure",end:"j_end",rare:"j_rare"};
   function jingle(kind){const n=JING[kind];if(!n)return;if(!buf[n])loadSfx(n);play(n,{vol:kind==="build"||kind==="up"||kind==="pick"?.75:.85,gap:.3,vary:0});
     if(["clear","death","end","boss","night"].includes(kind))duck(3.5);}
   // 位置つき効果音: 主人公から遠いほど小さく、遠すぎれば鳴らさない
@@ -856,7 +856,7 @@ const SND=(()=>{
     const raid=typeof wolves!=="undefined"&&(wolves.some(w=>!w.dead&&w.boss)||(nightF>.5&&wolves.filter(w=>!w.dead).length>=4));
     if(raid)return "raid";return nightF>.5?"night":"day";}
   function startMusic(){if(musicOn||!ctx)return;musicOn=true;for(const n of ["title","day"])loadTrack(n);setInterval(()=>{if(ctx.state==="running")switchTo(pickScene());},700);}
-  function loadSfx(n){fetch("assets/sfx/"+n+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
+  function loadSfx(n){fetch("assets/sfx/"+n+".mp3?v=2").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
   function set(kind,on){st[kind]=on;savePref();if(ctx){(kind==="bgm"?bgmG:sfxG).gain.setTargetAtTime(on?(kind==="bgm"?.5:.8):0,ctx.currentTime,.1);}}
   return {play,at,bark,jingle,howl,set,st,unlock,scene:()=>cur,amb:()=>amb&&[amb.wind&&+amb.wind.g.gain.value.toFixed(2),amb.fire&&+amb.fire.g.gain.value.toFixed(2)],has:n=>!!buf[n],loaded:()=>Object.keys(tbuf).filter(k=>tbuf[k])};
 })();
@@ -883,7 +883,7 @@ let warnTm=0;
 function warn(t,sub,lv="danger"){const w=$("warn");if(!w)return banner(t,sub,lv==="rare"?"rare":"");w.className="";void w.offsetWidth;w.classList.add("on",lv);
   w.querySelector(".lab").textContent=lv==="danger"?"⚠ WARNING":lv==="rare"?"★ RARE EVENT":"EVENT";w.querySelector(".ttl").textContent=t;w.querySelector(".sub").textContent=sub||"";
   clearTimeout(warnTm);warnTm=setTimeout(()=>w.className="",3100);
-  if(lv==="danger"){SND.jingle("boss");try{navigator.vibrate&&navigator.vibrate([90,60,90]);}catch(_){}}else if(lv==="rare")SND.jingle("treasure");else SND.play("page",{vol:.6});}
+  if(lv==="danger"){SND.jingle("boss");try{navigator.vibrate&&navigator.vibrate([90,60,90]);}catch(_){}}else if(lv==="rare")SND.jingle("rare");else SND.play("page",{vol:.6});}
 function banner(t,sub,cls){const b=$("banner");b.classList.toggle("rare",cls==="rare");$("bantitle").textContent=t;$("bansub").textContent=sub||"";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
 function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(y)).project(cam);if(v.z>1)return;const e=document.createElement("div");e.className="pop";e.textContent=t;e.style.color=c;if(big)e.style.fontSize="24px";
   e.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*26-13))+"px";e.style.top=((-v.y*.5+.5)*innerHeight)+"px";$("pops").append(e);setTimeout(()=>e.remove(),950);}catch(_){}}
@@ -1428,7 +1428,7 @@ function rarePick(t,sub){const pool=Object.keys(RELICS).filter(id=>RELICS[id].r=
   setTimeout(()=>modal(t,sub,pick.map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[3]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:3,go:()=>gain(id)}))),700);}
 function rareSeen(k){S.meta.rare=S.meta.rare||{};S.meta.rare[k]=(S.meta.rare[k]||0)+1;}
 const RARE=[
-  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*360,P.y+Math.sin(a)*360);makeGold(q.x,q.y);warn("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);},
+  ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*360,P.y+Math.sin(a)*360);makeGold(q.x,q.y);warn("✨ 黄金の狼","逃げ回る珍しい狼。45秒で消える・倒すと伝説の遺物を2つ","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);},
   ()=>{aurora=40;for(const w of wolves)w.flee=6;rareSeen("aurora");warn("🌌 オーロラの夜","40秒のあいだ 狼が来ない・体力がどんどん回復する","rare");say("★ オーロラが空にかかった",5);},
   ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*300,P.y+Math.sin(a)*300);deer={x:q.x,y:q.y,life:25,a:Math.random()*6.283};rareSeen("deer");warn("🦌 白い鹿","25秒以内に追いついてふれると、伝説の遺物","rare");say("★ 白い鹿が現れた! 地図の金色の点",5);},
   ()=>{const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*420,P.y+Math.sin(a)*420);star={x:q.x,y:q.y,life:45,fall:1.2};rareSeen("star");SND.play("shot",{vol:.5,rate:.5});warn("☄️ 流れ星","近くに星のかけらが落ちた(45秒で消える)","rare");say("★ 流れ星が落ちた! 地図の金色の点",5);},
@@ -1653,7 +1653,7 @@ function guarding(dt){
     // 柵ごしに撃てるのは柵をかじっている敵だけ(離れた外の敵を撃てるのはやぐらだけ)。
     // 衛兵(宿屋)は町に入ってきた敵と柵を攻撃中の敵を狙う。討伐隊は入口から外に出て、敵を追って戦う
     const hunter=i>=roleCount("guard"),kIn=inn(k.x,k.y);let t=null,bd=hunter?1100:900;
-    for(const w of wolves){if(w.dead||(!hunter&&!inn(w.x,w.y)&&!(w.gnaw>0)))continue;const d=Math.hypot(w.x-k.x,w.y-k.y)+(inn(w.x,w.y)!==kIn?300:0);if(d<bd){bd=d;t=w;}}
+    for(const w of wolves){if(w.dead||w.gold||(!hunter&&!inn(w.x,w.y)&&!(w.gnaw>0)))continue;const d=Math.hypot(w.x-k.x,w.y-k.y)+(inn(w.x,w.y)!==kIn?300:0);if(d<bd){bd=d;t=w;}}
     const f0=FENCE[(i*3)%FENCE.length];let post=hunter?{x:FIRE.x+(i%3-1)*50,y:FIRE.y+40+Math.floor(i/3)*30}:panelPoint(f0,f0.al+(i%2?60:-60),f0.al,-50);
     const gnaw=t&&!hunter&&!inn(t.x,t.y)&&t.gnaw>0; // 柵をかじっている敵へは柵の内側から
     if(t)post=gnaw?panelPoint(nearestPanel(t.x,t.y),t.x,t.y,-60):{x:t.x,y:t.y};
@@ -1678,7 +1678,7 @@ function towering(dt){
     if(manned&&!t.man){t.man=person(0x7f93b0,0x4d5a70,0x2b2b33,2);t.man.o.scale.setScalar(.62);t.g.add(t.man.o);}
     if(t.man){t.man.o.visible=manned;t.man.o.position.y=((t.g.userData.mh||3.6)-.55)/(t.g.scale.x||1);animate(t.man,dt,false,false,null,false,0);}
     if(!manned) continue;
-    t.cd-=dt;let tg=null,bd=700;for(const w of wolves){if(w.dead)continue;const d=Math.hypot(w.x-t.x,w.y-t.y);if(d<bd){bd=d;tg=w;}}
+    t.cd-=dt;let tg=null,bd=700;for(const w of wolves){if(w.dead||w.gold)continue;const d=Math.hypot(w.x-t.x,w.y-t.y);if(d<bd){bd=d;tg=w;}}
     if(tg&&t.man) face(t.man.o,tg.x-t.x,tg.y-t.y,dt);
     if(tg&&t.cd<=0){t.cd=1.05;if(Math.hypot(t.x-P.x,t.y-P.y)<700)SND.play("shot",{vol:.3,gap:.15});const dm=(foeHp()*.2+14)*(1+RS("tower"));tg.hp-=dm;tg.flash=.15;pop(tg.x,tg.y,String(Math.round(dm)),"#ffe08a");
       fly(V(U(t.x),(t.g.userData.mh||3.6)+.3,U(t.y)),V(U(tg.x),.6,U(tg.y)),0xfff0b0,.25,.45);if(tg.hp<=0&&!tg.dead)killWolf(tg);}
@@ -1847,7 +1847,7 @@ function combat(dt){
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
-    if(S.stage>1&&Math.random()<.015&&!wolves.some(o=>o.gold&&!o.dead)){makeGold(sp.x,sp.y);warn("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);}
+    if(S.stage>1&&Math.random()<.015&&!wolves.some(o=>o.gold&&!o.dead)){makeGold(sp.x,sp.y);warn("✨ 黄金の狼","逃げ回る珍しい狼。45秒で消える・倒すと伝説の遺物を2つ","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);}
     else if(S.stage>1&&Math.random()<Math.min(.1,.02+S.stage*.015)&&wolves.filter(o=>o.bear&&!o.dead).length<(S.stage>=5?2:1))makeBear(sp.x,sp.y); /* クマは同時に1匹まで(ステージ5から2匹) */else makeWolf(sp.x,sp.y,big);
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
@@ -1887,7 +1887,7 @@ function combat(dt){
     }
     // 動物らしい挙動: 傷つくと逃げる / 近づくと飛びかかる / 仲間と重ならない
     w.flee=Math.max(0,(w.flee||0)-dt);
-    if(w.gold){w.life-=dt;if(w.life<=0){w.dead=.01;w.hp=0;say("黄金の狼は森の奥へ逃げていった",3);continue;}if(Math.hypot(P.x-w.x,P.y-w.y)<380)w.flee=.5;else{w.wa=(w.wa??Math.random()*6.3)+(Math.random()-.5)*dt*3;tx=w.x+Math.cos(w.wa)*80;ty=w.y+Math.sin(w.wa)*80;mode="wander";}
+    if(w.gold){w.life-=dt;if(w.life<=0){for(let k=0;k<14;k++)fly(V(U(w.x),.5,U(w.y)),V(U(w.x)+Math.random()*2-1,1.8,U(w.y)+Math.random()*2-1),0xffe27a,.6,.35);wolves.splice(i,1);say("黄金の狼は光になって森の奥へ消えた…",3);continue;} /* 時間切れは倒れずに光って消える */if(Math.hypot(P.x-w.x,P.y-w.y)<380)w.flee=.5;else{w.wa=(w.wa??Math.random()*6.3)+(Math.random()-.5)*dt*3;tx=w.x+Math.cos(w.wa)*80;ty=w.y+Math.sin(w.wa)*80;mode="wander";}
       w.tire=(w.tire||0)+dt;if(w.tire>4){w.flee=0;tx=w.x;ty=w.y;mode="rest";if(w.tire>5.3)w.tire=0;}}
     if(w.flee>0){const ax=w.x-P.x,ay=w.y-P.y,l=Math.hypot(ax,ay)||1;tx=w.x+ax/l*300;ty=w.y+ay/l*300;mode="flee";}
     w.tgx=tx;w.tgy=ty;w.mode=mode;
