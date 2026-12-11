@@ -753,7 +753,7 @@ function obstacleBlock(x,y,rad){
 const HOUSE_R=50;
 function makeWolf(x,y,big){const life=(big?3:1)*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*(big?2:1)*(1+.25*nightF),v:Math.min(140,(big?60:80)+S.stage*4)*(1+.1*nightF)*(curse("hungry")?1.12:1),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});}
 // クマ: 遅いが体力が多く、ひと振りが重い。押し返されず、ときどき突進してくる。柵や建物もよく壊す(ステージ2から)
-function makeBear(x,y){const life=4.5*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*2.4*(1+.25*nightF),v:Math.min(95,52+S.stage*3)*(1+.1*nightF),coin:foeCoin()*5,bear:true,bite:1,dead:0,flash:0});}
+function makeBear(x,y){const life=3.8*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*2*(1+.25*nightF),v:Math.min(95,52+S.stage*3)*(1+.1*nightF),coin:foeCoin()*5,bear:true,bite:1,dead:0,flash:0});}
 // 黄金の狼: とても稀に現れる。逃げ回り、45秒で消える。倒すと伝説の遺物を2つ落とす
 function makeGold(x,y){const life=4*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk(),v:92,coin:foeCoin()*10,gold:true,life:45,bite:1,dead:0,flash:0});}
 function nightRaid(){
@@ -1825,7 +1825,7 @@ function combat(dt){
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
     if(S.stage>1&&Math.random()<.015&&!wolves.some(o=>o.gold&&!o.dead)){makeGold(sp.x,sp.y);banner("✨ 黄金の狼","逃げ回る珍しい狼。倒すと伝説の遺物を2つ落とす","rare");say("★ 黄金の狼が現れた! 地図の金色の点",5);}
-    else if(S.stage>1&&Math.random()<Math.min(.22,.06+S.stage*.03))makeBear(sp.x,sp.y);else makeWolf(sp.x,sp.y,big);
+    else if(S.stage>1&&Math.random()<Math.min(.1,.02+S.stage*.015)&&wolves.filter(o=>o.bear&&!o.dead).length<(S.stage>=5?2:1))makeBear(sp.x,sp.y); /* クマは同時に1匹まで(ステージ5から2匹) */else makeWolf(sp.x,sp.y,big);
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
     const bp=outsideSpawn((Math.random()<.5?-1:1)*(WL+400),-(WL+400));wolves.push({x:bp.x,y:bp.y,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
