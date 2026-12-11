@@ -438,6 +438,7 @@ body.ontitle #logbtn{display:none}
 .ic.rel.o-star .gi{filter:hue-rotate(200deg) saturate(1.1) brightness(1.15) drop-shadow(0 0 3px #fff6a0)}
 .ic.rel.o-north .gi{filter:grayscale(.3) hue-rotate(190deg) brightness(1.2) drop-shadow(0 1px 0 #000a)}
 .ic.rel.o-spirit .gi{filter:hue-rotate(70deg) saturate(1.2) brightness(1.15) drop-shadow(0 0 4px #9dffb0)}
+.ic.rel.o-legend .gi{filter:drop-shadow(0 0 3px #fff6c0) drop-shadow(0 0 6px #ffd84a)}
 .ic.rel.o-gold .gi{filter:sepia(1) saturate(3.5) hue-rotate(-5deg) brightness(1.15) drop-shadow(0 0 4px #ffd84a)}
 .ic.rel.o-cursed .gi{filter:hue-rotate(250deg) saturate(1.5) brightness(.85) drop-shadow(0 0 4px #c040ff)}
 .ic.rel.unk{background:radial-gradient(circle at 50% 35%,#4a3a2a,#1a120a 75%) !important;box-shadow:inset 0 0 0 3px #6b5a48,inset 0 0 0 5px #2a1a0c !important}
@@ -768,9 +769,9 @@ function obstacleBlock(x,y,rad){
   return {x,y};
 }
 const HOUSE_R=50;
-function makeWolf(x,y,big){const life=(big?3:1)*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*(big?2:1)*(1+.25*nightF),v:Math.min(140,(big?60:80)+S.stage*4)*(1+.1*nightF)*(curse("hungry")?1.12:1),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});}
+function makeWolf(x,y,big){const life=(big?3:1)*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*(big?2:1)*(1+.25*(L("lamp")?0:nightF)),v:Math.min(140,(big?60:80)+S.stage*4)*(1+.1*(L("lamp")?0:nightF))*(curse("hungry")?1.12:1),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});}
 // クマ: 遅いが体力が多く、ひと振りが重い。押し返されず、ときどき突進してくる。柵や建物もよく壊す(ステージ2から)
-function makeBear(x,y){const life=3.8*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*2*(1+.25*nightF),v:Math.min(95,52+S.stage*3)*(1+.1*nightF),coin:foeCoin()*5,bear:true,bite:1,dead:0,flash:0});}
+function makeBear(x,y){const life=3.8*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*2*(1+.25*(L("lamp")?0:nightF)),v:Math.min(95,52+S.stage*3)*(1+.1*(L("lamp")?0:nightF)),coin:foeCoin()*5,bear:true,bite:1,dead:0,flash:0});}
 // 黄金の狼: とても稀に現れる。逃げ回り、45秒で消える。倒すと伝説の遺物を2つ落とす
 function makeGold(x,y){const life=4*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk(),v:92,coin:foeCoin()*10,gold:true,life:45,bite:1,dead:0,flash:0});}
 function nightRaid(){
@@ -787,10 +788,11 @@ function outsideSpawn(x,y){
 const count=t=>PLOTS.slice(0,S.built).filter(p=>p.type===t).length;
 const workers = () => roleCount("cut")+(S.extra||0); // きこりの人数
 // 主人公の攻撃が届く距離(狩人と遺物を合わせて+30まで)。狼の噛みつきはこれより少し長く届く=一方的に殴れない
+var thunderN=0,galeT=0,alchAcc=0;
 const heroReach=()=>62+Math.min(30,(C().range||0)+RS("range")); // 狩人と遺物を合わせても+30まで
 const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"))*(1+RS("atk"))*(1+(nightF>.5?RS("night"):0));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5+RS("cap"));
-const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1);
+const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1)*(galeT>0&&L("gale")?2:1);
 const BASE_RATE = 0.24;
 const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard"))*(1+RS("crew")); // きこり1人あたり 本/秒
 let toast="", toastT=0;
@@ -890,7 +892,7 @@ function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(
 let leaving=false,doneT=0;
 async function nextStage(modId){
   if(leaving) return; leaving=true;
-  S.coins+=coins(50*S.stage); S.stage++; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; S.mod=modId||"calm"; S.diff=diffFor(); S.st=null; stInit(); S.cacheOpen=[];
+  S.coins+=coins(50*S.stage); S.stage++; S.phx=0; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; S.mod=modId||"calm"; S.diff=diffFor(); S.st=null; stInit(); S.cacheOpen=[];
   await save(); reloadGame();
 }
 // ---- ステージごとの記録(リザルト画面用) ----
@@ -940,7 +942,7 @@ const fxText=fx=>Object.entries(fx).map(([k,v])=>{const [n,t]=RSTAT[k];if(t===0)
   // [id,名前,レア度(0コモン/1レア/2呪い/3伝説),主効果の倍率,副効果]
   const ORIG=[["old","古びた",0,.8,null],["wood","樵の",0,1,null],["snow","雪原の",0,1,["spd",.025]],["tough","丈夫な",0,1.15,null],
     ["silver","銀の",1,1.6,null],["ice","氷晶の",1,1.3,["def",.05]],["king","狼王の",1,1.3,["atk",.08]],["star","星降る",1,1.3,["coin",.08]],["north","北風の",1,1.3,["spd",.04]],
-    ["spirit","精霊の",3,2.4,["regen",.5]],["gold","黄金の",3,2.6,["coin",.15]],["cursed","呪われた",2,2.8,"bad"]];
+    ["spirit","精霊の",1,1.8,["regen",.4]],["gold","黄金の",1,1.9,["coin",.12]],["cursed","呪われた",2,2.8,"bad"]];
   const BAD=[["hpm",-.2],["def",-.2],["spd",-.12],["coin",-.25]];
   const rnd=(v,k)=>RSTAT[k][1]===0?Math.round(v):Math.round(v*1000)/1000;
   ITEMS_.forEach(([ik,iname,icon,st,base],ii)=>ORIG.forEach(([ok,oname,r,mul,sub],oi)=>{
@@ -949,7 +951,31 @@ const fxText=fx=>Object.entries(fx).map(([k,v])=>{const [n,t]=RSTAT[k];if(t===0)
     else if(sub){fx[sub[0]]=rnd((fx[sub[0]]||0)+sub[1],sub[0]);}
     RELICS["g_"+ik+"_"+ok]={icon:r===3?icon:icon,r,n:oname+iname,d:fxText(fx),fx};}));
 }
+// ---- 伝説の遺物: 数値の上乗せではなく、それぞれ独自の能力を持つ(1つずつしか持てない) ----
+const LEGEND=[
+  ["phoenix","🪶","fire","不死鳥の羽","ステージごとに1度、倒れても体力全回復で立ち上がる"],
+  ["thunder","⚡","g_spark","雷神の斧","3回攻撃するごとに、近くの敵すべてに雷が落ちる"],
+  ["whirl","🌀","r_axe","竜巻の斧","攻撃が、まわりの敵にもまとめて当たる"],
+  ["magnet","🧲","r_glove","磁石の手袋","落ちている素材が、遠くからでも吸い寄せられてくる"],
+  ["frost","👑","e_ice","凍てつく王冠","近くにいる敵の動きが大きく遅くなる"],
+  ["shadow","🌑","moon","影の外套","4回に1回、噛みつきをすり抜けてダメージを受けない"],
+  ["forest","🌲","log","森の心臓","切りつくした木が、すぐに生え変わる"],
+  ["banner","🚩","flag","守護の旗","傷んだ柵が、ひとりでに少しずつ直っていく"],
+  ["fear","🐺","o_fang","狼王の首輪","敵を倒すと、まわりの敵がおびえて逃げ出す"],
+  ["alchemy","⚗️","r_flask","錬金の壺","背負っている木から、少しずつコインがわいてくる"],
+  ["reflect","🪞","r_shield","反射の盾","受けたダメージの半分を、噛んできた敵に返す"],
+  ["icecore","🧊","snow","氷の心臓","噛んできた敵を、2秒間こおらせて動けなくする"],
+  ["star","🌟","c_star","幸運の星","珍しいイベントが3倍起きやすくなる"],
+  ["lamp","🏮","r_lamp","夜明けのランタン","夜になっても、敵が強く速くならない"],
+  ["hawk","🦅","g_compass","鷹の目","隠し場所の位置が、右上の地図に遠くから見える"],
+  ["execute","🎯","g_atk","処刑人の斧","体力が3割を切った敵を一撃で倒す(主は除く)"],
+  ["gale","💨","r_boot","疾風の羽","噛まれた直後の3秒間、足が2倍速くなる"],
+  ["sage","📖","book","賢者の書","遺物を選ぶとき、選択肢が1つ増える"]];
+for(const [k,icon,img,n,d] of LEGEND)RELICS["L_"+k]={icon,img,r:3,n,d,leg:true};
 RELICS_READY=true;
+const L=k=>!!(S.relics&&S.relics["L_"+k]>0);
+// まだ持っていない伝説の遺物から選ぶ
+const legPool=()=>Object.keys(RELICS).filter(id=>RELICS[id].r===3&&!(S.relics&&S.relics[id]>0));
 function RS(k){if(!RELICS_READY)return 0;const r=S.relics;if(!r)return 0;let v=0;for(const id in r){const f=RELICS[id]&&RELICS[id].fx;if(f&&f[k])v+=f[k]*r[id];}return v;}
 const CURSED=Object.keys(RELICS).filter(id=>RELICS[id].r===2);
 const TAGNAME=["コモン","レア","呪い","伝説"];
@@ -994,8 +1020,8 @@ function stash(){$("hold").append(acctEl);}
 const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 function iconEl(icon){if(typeof icon==="string"&&icon.startsWith("data:")){const s=mk("span","ic av"),i=document.createElement("img");i.src=icon;i.width=i.height=48;s.append(i);return s;}return mk("span","ic",icon);}
 // ---- 遺物のアイコン: レア度で枠(銅・銀・金・呪い)、由来で色を変える ----
-const relOrg=id=>{const m=/^g_[a-z]+_([a-z]+)$/.exec(id);return m?m[1]:"base";};
-const relImg=id=>{const m=/^g_([a-z]+)_[a-z]+$/.exec(id);return "assets/icons/"+(m?"r_"+m[1]:"o_"+id)+".webp";};
+const relOrg=id=>{if(/^L_/.test(id))return "legend";const m=/^g_[a-z]+_([a-z]+)$/.exec(id);return m?m[1]:"base";};
+const relImg=id=>{if(RELICS[id]&&RELICS[id].img)return "assets/icons/"+RELICS[id].img+".webp";const m=/^g_([a-z]+)_[a-z]+$/.exec(id);return "assets/icons/"+(m?"r_"+m[1]:"o_"+id)+".webp";};
 function relicIc(id,unknown){const r=RELICS[id]||{},sp=mk("span","ic rel r"+(r.r||0)+" o-"+relOrg(id)+(unknown?" unk":""));
   const i=document.createElement("i");i.className="gi";i.style.setProperty("--m","url(\""+(unknown?"assets/icons/r_unknown.webp":relImg(id))+"\")");sp.append(i);return sp;}
 function rowEl(icon,title,desc,btn,off,fn,tag){
@@ -1032,7 +1058,7 @@ function gain(id){
 }
 function threeRelics(){
   const total=Object.values(S.relics||{}).reduce((a,b)=>a+b,0), r=rng((S.seed+S.stage*131+total*977)|0);
-  const n=3+(perkLv("luck")>0?1:0), pool=Object.keys(RELICS), out=[], wt=id=>[5,3+perkLv("luck")*2,2,.25+perkLv("luck")*.15][RELICS[id].r||0];
+  const n=3+(perkLv("luck")>0?1:0)+(L("sage")?1:0), pool=Object.keys(RELICS).filter(id=>!(RELICS[id].leg&&S.relics&&S.relics[id]>0)), out=[], wt=id=>[5,3+perkLv("luck")*2,2,.25+perkLv("luck")*.15][RELICS[id].r||0];
   while(out.length<n&&pool.length){let sum=pool.reduce((a,id)=>a+wt(id),0),x=r()*sum,i=0;for(;i<pool.length;i++){x-=wt(pool[i]);if(x<=0)break;}
     out.push(pool.splice(Math.min(i,pool.length-1),1)[0]);}
   return out;
@@ -1253,7 +1279,7 @@ function mapEvent(t){
     modal("🎁 雪に埋もれた宝箱","中には金貨が詰まっていた。\n🪙 +"+g+rel,[{icon:"🪙",n:"受け取る",go:back}]);return;}
   if(t==="sign"){SND.jingle("treasure");modal("🧭 古い道しるべ","雪に埋もれた石の道しるべ。かすれた文字が読める。\n「この先、地図にない里あり。金色の光をたどれ」\n\n地図の「？？？」が「🏯 隠れ里」に変わった。そこへ続く道を選んで進もう。",[{icon:"🧭",n:"道を覚えた",go:back}]);return;}
   if(t==="village"){SND.jingle("treasure");hp=maxHp();const g=coins(60+30*st);S.coins+=g;rareSeen("village");
-    const pool=Object.keys(RELICS).filter(id=>RELICS[id].r===3).sort(()=>Math.random()-.5).slice(0,3);
+    const pool=legPool().sort(()=>Math.random()-.5).slice(0,3);
     modal("🏯 隠れ里","地図にない、雪に守られた小さな里にたどり着いた。\n温泉で体力が全回復し、里の人がもてなしてくれた 🪙 +"+g+"\n\n長老「旅の方、里の宝を1つ持っていきなされ」",
       pool.map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[3]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:3,go:()=>{gain(id);save();back();}})));return;}
   if(t==="rest"){hp=maxHp();const g=coins(10);S.coins+=g;modal("🔥 山小屋で休息","暖炉で体を休めた。体力が全回復した。\n宿の主人がお駄賃をくれた 🪙 +"+g,[{icon:"❤️",n:"出発する",go:back}]);return;}
@@ -1261,7 +1287,7 @@ function mapEvent(t){
     modal("⚔ 盗賊の待ち伏せ","「金を置いていきな!」\n持っているコインの25%(🪙 "+c+")を要求された。",[
       {icon:"🪙",n:"払う",d:"🪙 -"+c,go:()=>{lose(f);back();}},
       {icon:"⚔",n:"戦って追い払う",d:"体力 -"+fight+(Math.random()<.5?"":"")+" ・ 勝てば 🪙 +"+coins(15*st),off:hp<=fight,go:()=>{hp-=fight;const g=coins(15*st);S.coins+=g;say("盗賊を追い払った! 🪙 +"+g,3);back();}}]);return;}
-  if(t==="shop"){const pool=Object.keys(RELICS).filter(id=>RELICS[id].r!==2).sort(()=>Math.random()-.5).slice(0,3);
+  if(t==="shop"){const pool=Object.keys(RELICS).filter(id=>RELICS[id].r!==2&&RELICS[id].r!==3).sort(()=>Math.random()-.5).slice(0,3);
     const opts=pool.map(id=>{const p=Math.round((RELICS[id].r?90:55)*(1+.25*(st-1)));return {icon:RELICS[id].icon,n:RELICS[id].n+"  🪙"+p,d:RELICS[id].d,off:S.coins<p,go:()=>{S.coins-=p;gain(id);back();}};});
     modal("🛒 雪原の行商人","「いい品がそろってるよ」",[...opts,{icon:"✕",n:"何も買わない",go:back}]);return;}
   // ❓ 出来事(いくつかの中からランダム)
@@ -1423,7 +1449,7 @@ const EVENTS=[
   ()=>{const c=CURSED[Math.floor(Math.random()*CURSED.length)];modal("🕯️ 呪いの祭壇","呪いの遺物「"+RELICS[c].n+"」("+RELICS[c].d+")を受け取ると、さらに好きな遺物を1つ選べる。",[{n:"受け取る",d:"強力だが、代償がある",icon:RELICS[c].icon,tag:2,go:()=>{gain(c);S.picks++;}},{n:"拒む",icon:"✋"}]);}
 ];
 // ---- 稀に起こる特殊イベント(イベントが起きるときの約7%) ----
-function rarePick(t,sub){const pool=Object.keys(RELICS).filter(id=>RELICS[id].r===3),pick=[];
+function rarePick(t,sub){const pool=legPool(),pick=[];
   while(pick.length<2&&pool.length){const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];pick.push(id);}
   setTimeout(()=>modal(t,sub,pick.map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[3]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:3,go:()=>gain(id)}))),700);}
 function rareSeen(k){S.meta.rare=S.meta.rare||{};S.meta.rare[k]=(S.meta.rare[k]||0)+1;}
@@ -1451,7 +1477,7 @@ function events(dt){
       for(const k of ["stone","pelt","bone","cotton","meat","vine","fang"])if(Math.random()<.5)S.mat[k]=matHave(k)+1+Math.floor(Math.random()*2);
       SND.jingle("treasure");pop(star.x,star.y,"🪙+"+c,"#ffcf33",true);say("★ 星のかけらを拾った! 🪙+"+c+" と素材",4);star=null;save();}
     else if(star.life<=0){star=null;say("星のかけらは溶けて消えた",3);}}
-  if(nextEvent<=0&&Math.random()<.07&&(S.built>0||S.stage>1)){nextEvent=60+Math.random()*40;RARE[Math.floor(Math.random()*RARE.length)]();}
+  if(nextEvent<=0&&Math.random()<(L("star")?.21:.07)&&(S.built>0||S.stage>1)){nextEvent=60+Math.random()*40;RARE[Math.floor(Math.random()*RARE.length)]();}
   if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[6]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.random()<.65?Math.floor(Math.random()*6):6+Math.floor(Math.random()*(EVENTS.length-6))]();} /* 吹雪・群れ・主・宝箱・豊作が出やすい */
 }
 
@@ -1555,7 +1581,7 @@ function update(dt){
   for(const t of trees){if(t.wait>0&&!t.gone){t.wait=Math.max(0,t.wait-dt);if(t.wait===0&&inTown(t)){t.gone=true;t.wait=Infinity;}}}
   picksUpdate(dt);
   const t=trees.find(t=>!t.wait&&near(t,45));
-  if(t&&S.carry<cap()&&chop>Math.max(.06,.3/(1+S.axe*.15)/(C().chop||1)/(1+RS("chop")))){chop=0;SND.play("chop",{vol:.55,gap:.06});S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")+RS("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=(curse("thin")?3:4)){t.hits=0;t.wait=REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
+  if(t&&S.carry<cap()&&chop>Math.max(.06,.3/(1+S.axe*.15)/(C().chop||1)/(1+RS("chop")))){chop=0;SND.play("chop",{vol:.55,gap:.06});S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")+RS("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=(curse("thin")?3:4)){t.hits=0;t.wait=L("forest")?2.5:REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
 
   take+=dt;
   if(near(PILE,45)&&S.pile>0&&S.carry<cap()&&take>.06){take=0;S.pile--;S.carry++;}
@@ -1612,7 +1638,8 @@ function buy(u){
 }
 function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.bear?.55:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
   foe.dead=.01;const c=coins(foe.coin||foeCoin())*(blood>0?2:1);if(blood>0)dropMats(foe);S.coins+=c;if(S.st)S.st.earn+=c;hp=Math.min(maxHp(),hp+8*R_("leech")+RS("leech"));dropMats(foe);if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
-  if(foe.gold){const pool=Object.keys(RELICS).filter(id=>RELICS[id].r===3).sort(()=>Math.random()-.5).slice(0,2);pool.forEach(id=>gain(id));rareSeen("gold");SND.jingle("treasure");banner("✨ 黄金の狼を倒した!","伝説の遺物「"+pool.map(id=>RELICS[id].n).join("」「")+"」を手に入れた","rare");save();}
+  if(L("fear"))for(const o of wolves){if(o!==foe&&!o.dead&&!o.boss&&!o.gold&&Math.hypot(o.x-foe.x,o.y-foe.y)<320)o.flee=3;}
+  if(foe.gold){const pool=legPool().sort(()=>Math.random()-.5).slice(0,2);pool.forEach(id=>gain(id));rareSeen("gold");SND.jingle("treasure");banner("✨ 黄金の狼を倒した!","伝説の遺物「"+pool.map(id=>RELICS[id].n).join("」「")+"」を手に入れた","rare");save();}
   if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
   else if(foe.big||foe.boss||foe.bear) say((foe.boss?"森の主":foe.bear?"🐻 クマ":"大オオカミ")+"を撃退! 🪙+"+c,2);
 }
@@ -1838,7 +1865,9 @@ function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
   sell+=dt;
   if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;SND.play("coin2",{vol:.3,gap:.15});const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(S.st)S.st.earn+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
-  hurtT=Math.max(0,hurtT-dt);
+  hurtT=Math.max(0,hurtT-dt);galeT=Math.max(0,galeT-dt);
+  if(L("alchemy")&&S.carry>0){alchAcc+=S.carry*.05*dt;if(alchAcc>=1){const g=coins(Math.floor(alchAcc));alchAcc%=1;S.coins+=g;if(S.st)S.st.earn+=g;}}
+  if(L("banner"))for(const f of FENCE){if(!f.broken&&f.hp<f.max)f.hp=Math.min(f.max,f.hp+f.max*.015*dt);}
   if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*(1+RS("fire"))*dt); else if(hurtT<=0||aurora>0) hp=Math.min(maxHp(),hp+(aurora>0?maxHp()*.05*dt:0)+RS("regen")*dt+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
   // 小屋が建つまではオオカミは出ない
   if((S.built>=(S.stage===1?2:0)||S.stage>1)&&aurora<=0) spawn-=dt*(blood>0?2.2:1); // 敵は町の外から来る(ステージ1は2軒目から)
@@ -1860,6 +1889,9 @@ function combat(dt){
   if(foe&&hit<=0){
     hit=.6; const dmg=heroAtk()*(inn(foe.x,foe.y)!==inn(P.x,P.y)?.7:1); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg))); if(!foe.boss&&Math.hypot(foe.x-P.x,foe.y-P.y)>60&&inn(foe.x,foe.y)===inn(P.x,P.y)&&!(foe.lunge>0)){foe.lunge=.45;foe.lcd=2.5;} /* 遠くから叩かれた狼はすぐ飛びかかってくる(引き撃ちで一方的にならない) */
     const l=Math.max(1,Math.hypot(foe.x-P.x,foe.y-P.y)); if(!foe.bear){foe.x+=(foe.x-P.x)/l*4; foe.y+=(foe.y-P.y)/l*4;}
+    if(L("execute")&&!foe.boss&&!foe.gate&&foe.hp>0&&foe.hp<foe.max*.3){foe.hp=0;pop(foe.x,foe.y,"一撃!","#ff6b6b",true);}
+    if(L("whirl"))for(const o of wolves){if(o===foe||o.dead||inn(o.x,o.y)!==inn(foe.x,foe.y)||Math.hypot(o.x-P.x,o.y-P.y)>heroReach()+40)continue;o.hp-=dmg*.6;o.flash=.18;o.agro=5;if(o.hp<=0)killWolf(o);}
+    if(L("thunder")){thunderN=(thunderN+1)%3;if(thunderN===0){SND.play("shot",{vol:.6,rate:.5});for(const o of wolves){if(o.dead||Math.hypot(o.x-P.x,o.y-P.y)>230)continue;o.hp-=heroAtk()*2;o.flash=.25;for(let k=0;k<5;k++)fly(V(U(o.x),3.5,U(o.y)),V(U(o.x)+Math.random()*.6-.3,.2,U(o.y)+Math.random()*.6-.3),0xfff6a0,.25,.15);if(o.hp<=0)killWolf(o);}}}
     if(foe.hp<=0) killWolf(foe);
   }
   for(let i=wolves.length-1;i>=0;i--){
@@ -1896,7 +1928,8 @@ function combat(dt){
     w.moving=d>stop;
     if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;SND.bark(w.x,w.y,w.big?.6:.45);}}
     w.gnaw=Math.max(0,(w.gnaw||0)-dt);
-    if(w.moving){const v=(w.v||80)*(w.lunge>0?(w.bear?3:2.2):1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
+    w.frozen=Math.max(0,(w.frozen||0)-dt);if(w.frozen>0)w.moving=false;
+    if(w.moving){const v=(w.v||80)*(L("frost")&&Math.hypot(w.x-P.x,w.y-P.y)<240?.55:1)*(w.lunge>0?(w.bear?3:2.2):1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
       for(const o of wolves){if(o===w||o.dead)continue;const sx=w.x-o.x,sy=w.y-o.y,sd=Math.hypot(sx,sy);if(sd<34&&sd>.1){const k=(34-sd)*.5*Math.min(1,dt*6);w.x+=sx/sd*k;w.y+=sy/sd*k;}}
       const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}}
     if(w.gold){w.x=Math.max(-MAP+30,Math.min(MAP-30,w.x));w.y=Math.max(-MAP+30,Math.min(MAP-30,w.y));}
@@ -1910,8 +1943,9 @@ function combat(dt){
     else{w.sT=0;w.sX=w.x;w.sY=w.y;}
     // 噛みつき: 主人公にふれた瞬間にかみつく(次は1.5秒後)。w.bite は口を開ける動きのタイマー
     w.bcd=Math.max(0,(w.bcd||0)-dt);w.bite=Math.min(1,w.bite+dt);
-    if((mode!=="flee"||w.gold)&&(wIn===hIn?hd<Math.max(58,heroReach()+6)+(w.bear?12:0):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=w.bear?2.2:1.5;if(w.bear)SND.at("w_growl",w.x,w.y,{vol:.7,gap:.5,rate:.6,vary:.05});w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    if(!(w.frozen>0)&&(mode!=="flee"||w.gold)&&(wIn===hIn?hd<Math.max(58,heroReach()+6)+(w.bear?12:0):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=w.bear?2.2:1.5;if(w.bear)SND.at("w_growl",w.x,w.y,{vol:.7,gap:.5,rate:.6,vary:.05});w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));if(L("shadow")&&Math.random()<.25){pop(P.x,P.y,"すり抜け!","#c8b8ff",true);}else{hp-=dd;galeT=3;if(L("reflect")){w.hp-=dd*.5;w.flash=.2;if(w.hp<=0)killWolf(w);}if(L("icecore")){w.frozen=2;for(let k=0;k<6;k++)fly(V(U(w.x),.6,U(w.y)),V(U(w.x)+Math.random()-.5,1.4,U(w.y)+Math.random()-.5),0xbfe8ff,.4,.25);}}hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
+  if(hp<=0&&L("phoenix")&&!S.phx){S.phx=1;hp=maxHp();hurtT=0;for(const w of wolves)if(!w.boss&&Math.hypot(w.x-P.x,w.y-P.y)<300)w.flee=3;for(let k=0;k<20;k++)fly(V(U(P.x),.3,U(P.y)),V(U(P.x)+Math.random()*3-1.5,2.5,U(P.y)+Math.random()*3-1.5),0xff9a3a,.7,.35);warn("🪶 不死鳥の羽","炎の中からよみがえった!(このステージではあと0回)","rare");}
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;deer=null;star=null;aurora=0;blood=0;
     if(PERMADEATH){die();return;}
@@ -2048,16 +2082,17 @@ function picksUpdate(dt){
   for(let i=PICKS.length-1;i>=0;i--){const p=PICKS[i];
     if(p.wait>0){p.wait-=dt;if(p.wait<=0){p.g.visible=true;}continue;}
     p.life-=dt;if(p.life<=0){scene.remove(p.g);PICKS.splice(i,1);continue;}
+    if(L("magnet")){if(p.hx===undefined){p.hx=p.x;p.hy=p.y;}const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy);if(d<280&&d>1){const v=Math.min(d,300*dt);p.x+=dx/d*v;p.y+=dy/d*v;p.g.position.x=U(p.x);p.g.position.z=U(p.y);}}
     if(Math.hypot(P.x-p.x,P.y-p.y)<44){S.mat[p.k]=matHave(p.k)+1;SND.play("coin",{vol:.35,gap:.08,rate:1.3});pop(p.x,p.y,MATS[p.k].i+"+1","#fff3c0");
       if(firstMat){firstMat=false;say(MATS[p.k].i+" 素材を拾った! 武器屋・集会所の強化に使う(キャラ画面で確認できる)",5);}
-      if(p.res>0){p.wait=p.res;p.g.visible=false;}else{scene.remove(p.g);PICKS.splice(i,1);}}}
+      if(p.res>0){p.wait=p.res;p.g.visible=false;if(p.hx!==undefined){p.x=p.hx;p.y=p.hy;p.g.position.x=U(p.x);p.g.position.z=U(p.y);}}else{scene.remove(p.g);PICKS.splice(i,1);}}}
   for(const c of CACHES){if(c.open)continue;if(Math.hypot(P.x-c.x,P.y-c.y)<52)openCache(c);}
 }
 function openCache(c){
   c.open=true;S.cacheOpen=[...S.cacheOpen,c.i];c.lid.rotation.x=-1.1;c.lid.position.z=-.2;c.glow.visible=false;
   SND.jingle("treasure");banner("✨ 隠し場所を見つけた!","岩かげに古い宝箱が眠っていた");
   for(const k of ["stone","pelt","bone","cotton","meat","vine"])if(Math.random()<.6)S.mat[k]=matHave(k)+1+Math.floor(Math.random()*2);
-  const pool=Object.keys(RELICS).filter(id=>RELICS[id].r===1||RELICS[id].r===3),pick=[];
+  const pool=Object.keys(RELICS).filter(id=>RELICS[id].r===1||(RELICS[id].r===3&&!(S.relics&&S.relics[id]>0))),pick=[];
   while(pick.length<2&&pool.length){const legend=Math.random()<.45,cand=pool.filter(id=>(RELICS[id].r===3)===legend);const src=cand.length?cand:pool;const id=src[Math.floor(Math.random()*src.length)];pool.splice(pool.indexOf(id),1);pick.push(id);}
   setTimeout(()=>modal("✨ 隠し場所の宝","レアな遺物が2つ。どちらか1つを持っていける(素材もいくつか拾った)",pick.map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r,go:()=>gain(id)}))),900);
   save();
@@ -2773,7 +2808,7 @@ function drawMini(tg,t){
   c.fillStyle="#8d96a6";for(const o of ROCKS){const x=X(o.x),y=Y(o.y);if(x<-6||y<-6||x>W+6||y>W+6)continue;c.beginPath();c.arc(x,y,Math.max(2.5,o.r*k),0,7);c.fill();}
   for(const p of PICKS){if(p.wait>0)continue;const x=X(p.x),y=Y(p.y);if(x<0||y<0||x>W||y>W)continue;c.fillStyle="#fff3a0";c.fillRect(x-1.5,y-1.5,3,3);}
   for(const o of [deer,star,...wolves.filter(w=>w.gold&&!w.dead)]){if(!o)continue;const x=Math.max(5,Math.min(W-5,X(o.x))),y=Math.max(5,Math.min(W-5,Y(o.y)));c.fillStyle="#ffd84a";c.strokeStyle="#7a4a00";c.lineWidth=2;c.beginPath();c.arc(x,y,5+Math.sin(performance.now()/150)*1.5,0,7);c.fill();c.stroke();}
-  for(const cc of CACHES){if(cc.open||Math.hypot(P.x-cc.x,P.y-cc.y)>520)continue;const x=X(cc.x),y=Y(cc.y);c.fillStyle="#ffd84a";c.strokeStyle="#7a4a00";c.lineWidth=2;c.font="bold 16px sans-serif";c.textAlign="center";c.strokeText("?",x,y+5);c.fillText("?",x,y+5);}
+  for(const cc of CACHES){if(cc.open||Math.hypot(P.x-cc.x,P.y-cc.y)>(L("hawk")?4000:520))continue;const x=X(cc.x),y=Y(cc.y);c.fillStyle="#ffd84a";c.strokeStyle="#7a4a00";c.lineWidth=2;c.font="bold 16px sans-serif";c.textAlign="center";c.strokeText("?",x,y+5);c.fillText("?",x,y+5);}
   for(let i=0;i<S.built&&i<PLOTS.length;i++){c.fillStyle="#f2d9a8";c.fillRect(X(PLOTS[i].x)-3,Y(PLOTS[i].y)-3,6,6);}
   c.fillStyle="#d9822b";c.fillRect(X(PILE.x)-6,Y(PILE.y-85)-4,12,8);c.fillStyle="#e05a5a";c.fillRect(X(SHOP.x)-3,Y(SHOP.y)-3,6,6);
   for(const p of PADS){if(p.m&&!p.m.visible)continue;const col={smith:"#ffcf33",guild:"#7fd46a",fence:"#c98a4b",hire:"#6fc3ff",trade:"#c58cff"}[p.slot];const x=X(p.x),y=Y(p.y);if(x<0||y<0||x>W||y>W)continue;c.fillStyle=col;c.strokeStyle="#241307";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+6,y);c.lineTo(x,y+6);c.lineTo(x-6,y);c.closePath();c.fill();c.stroke();}
