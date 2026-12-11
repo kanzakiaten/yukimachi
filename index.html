@@ -750,6 +750,8 @@ function obstacleBlock(x,y,rad){
 }
 const HOUSE_R=50;
 function makeWolf(x,y,big){const life=(big?3:1)*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*(big?2:1)*(1+.25*nightF),v:Math.min(140,(big?60:80)+S.stage*4)*(1+.1*nightF)*(curse("hungry")?1.12:1),coin:foeCoin()*(big?3:1),big,bite:1,dead:0,flash:0});}
+// クマ: 遅いが体力が多く、ひと振りが重い。押し返されず、ときどき突進してくる。柵や建物もよく壊す(ステージ2から)
+function makeBear(x,y){const life=4.5*foeHp();wolves.push({x,y,hp:life,max:life,atk:foeAtk()*2.4*(1+.25*nightF),v:Math.min(95,52+S.stage*3)*(1+.1*nightF),coin:foeCoin()*5,bear:true,bite:1,dead:0,flash:0});}
 function nightRaid(){
   if(S.stage<2||S.built<3||titleOn||gateLocked())return; // 城門の主がいるステージは夜襲なし
   const dirs=[["南",0,1],["東",1,0],["北",0,-1],["西",-1,0]],d=dirs[Math.floor(Math.random()*4)],n=Math.min(10,1+Math.floor(S.stage*.6)+(curse("raid")?2:0)+LOOP());
@@ -1371,6 +1373,7 @@ const EVENTS=[
   ()=>{pack(1,true);SND.play("w_growl",{vol:.7,gap:1,rate:.9,vary:0});banner("👑 森の主","倒すと遺物が手に入る");say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
   ()=>{const a=Math.random()*6.283;chest={x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*230)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*230)),life:30};banner("🎁 宝箱","近くに出現 / 30秒で消える");say("🎁 近くに宝箱が現れた(30秒で消える)",4);},
   ()=>{harvest=25;banner("🌲 豊作","25秒のあいだ 伐採で木が2本取れる");say("🌲 豊作! しばらく伐採で木が2本取れる",4);},
+  ()=>{if(S.stage<2){pack(3,false);banner("🐺 オオカミの群れ","3匹が近くに現れた");say("🐺 オオカミの群れが現れた!",4);return;}const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*340,P.y+Math.sin(a)*340);makeBear(q.x,q.y);SND.play("w_growl",{vol:.8,gap:1,rate:.6,vary:0});banner("🐻 クマ","力が強く、柵もこわす。毛皮と肉を多く落とす");say("🐻 クマが現れた!",4);},
   ()=>{const price_=40*S.stage, id=Object.keys(RELICS)[Math.floor(Math.random()*10)];
     modal("🛷 旅の行商人","「"+RELICS[id].n+"」("+RELICS[id].d+")はいかが?",[{n:"🪙"+price_+" で買う",off:S.coins<price_,go:()=>{S.coins-=price_;gain(id);}},{n:"断る"}]);},
   ()=>{modal("⛩️ 怪しい祠","体力を半分ささげると、何かが起こるかもしれない",[{n:"ささげる",d:"7割で遺物、3割でオオカミの群れ",go:()=>{hp=Math.max(1,hp/2);if(Math.random()<.7)S.picks++;else{pack(4,false);say("罠だった!");}save();}},{n:"立ち去る"}]);}
@@ -1385,7 +1388,7 @@ function events(dt){
     if(near(chest,45)){if(Math.random()<.35){S.picks++;say("宝箱から遺物が出た!");}else{const c=coins(foeCoin()*5);S.coins+=c;say("宝箱を開けた! 🪙+"+c);}chest=null;save();}
     else if(chest.life<=0) chest=null;}
   if(S.built>0||S.stage>1) nextEvent-=dt;
-  if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[5]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.random()<.65?Math.floor(Math.random()*5):5+Math.floor(Math.random()*(EVENTS.length-5))]();} /* 吹雪・群れ・主・宝箱・豊作が出やすい */
+  if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[6]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.random()<.65?Math.floor(Math.random()*6):6+Math.floor(Math.random()*(EVENTS.length-6))]();} /* 吹雪・群れ・主・宝箱・豊作が出やすい */
 }
 
 const pileCap=()=>20+4*Math.min(10,S.stage-1)+3*roleCount("res");
@@ -1543,10 +1546,10 @@ function buy(u){
   S.coins-=price(u); S[u.k]=(S[u.k]||0)+1; if(u.k==="body") hp+=25;
   say(u.n+" が Lv"+S[u.k]+" になった"); trig(heroRef,"power",.8); save();
 }
-function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
+function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.bear?.55:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
   foe.dead=.01;const c=coins(foe.coin||foeCoin());S.coins+=c;if(S.st)S.st.earn+=c;hp=Math.min(maxHp(),hp+8*R_("leech")+RS("leech"));dropMats(foe);if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
   if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
-  else if(foe.big||foe.boss) say((foe.boss?"森の主":"大オオカミ")+"を撃退! 🪙+"+c,2);
+  else if(foe.big||foe.boss||foe.bear) say((foe.boss?"森の主":foe.bear?"🐻 クマ":"大オオカミ")+"を撃退! 🪙+"+c,2);
 }
 function breakFx(x,y){SND.play("breakw",{vol:.9});for(let k=0;k<14;k++)fly(V(U(x),.8,U(y)),V(U(x)+(Math.random()-.5)*5,.1,U(y)+(Math.random()-.5)*5),0x8a5a33,.9,2);}
 // 傷んだ(まだ壊れていない)柵・建物を探す。主人公は木を使って回復できる
@@ -1779,7 +1782,7 @@ function combat(dt){
     const big=(S.built>=3||S.stage>1)&&Math.random()<Math.min(.4,.1+S.stage*.04), life=(big?3:1)*foeHp(), a=Math.random()*6.283;
     const edge=v=>Math.max(-MAP,Math.min(MAP,v));
     const sp=outsideSpawn(edge(P.x+Math.cos(a)*380),edge(P.y+Math.sin(a)*380));
-    makeWolf(sp.x,sp.y,big);
+    if(S.stage>1&&Math.random()<Math.min(.22,.06+S.stage*.03))makeBear(sp.x,sp.y);else makeWolf(sp.x,sp.y,big);
   }
   if(S.built>=TOTAL&&gateLocked()&&!bossSpawned){bossSpawned=true;const life=foeHp()*14;
     const bp=outsideSpawn((Math.random()<.5?-1:1)*(WL+400),-(WL+400));wolves.push({x:bp.x,y:bp.y,hp:life,max:life,atk:foeAtk()*3,v:62,coin:foeCoin()*20,big:true,boss:true,gate:true,bite:1,dead:0,flash:0});
@@ -1790,7 +1793,7 @@ function combat(dt){
   for(const w of wolves){ if(w.dead||(inn(w.x,w.y)!==pIn&&!(w.gnaw>0))) continue; const d=Math.hypot(P.x-w.x,P.y-w.y)-(inn(w.x,w.y)!==pIn?35:0); /* 柵の厚みのぶん少し遠くまで届く */ if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
     hit=.6; const dmg=heroAtk()*(inn(foe.x,foe.y)!==inn(P.x,P.y)?.7:1); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg))); if(!foe.boss&&Math.hypot(foe.x-P.x,foe.y-P.y)>60&&inn(foe.x,foe.y)===inn(P.x,P.y)&&!(foe.lunge>0)){foe.lunge=.45;foe.lcd=2.5;} /* 遠くから叩かれた狼はすぐ飛びかかってくる(引き撃ちで一方的にならない) */
-    const l=Math.max(1,Math.hypot(foe.x-P.x,foe.y-P.y)); foe.x+=(foe.x-P.x)/l*4; foe.y+=(foe.y-P.y)/l*4;
+    const l=Math.max(1,Math.hypot(foe.x-P.x,foe.y-P.y)); if(!foe.bear){foe.x+=(foe.x-P.x)/l*4; foe.y+=(foe.y-P.y)/l*4;}
     if(foe.hp<=0) killWolf(foe);
   }
   for(let i=wolves.length-1;i>=0;i--){
@@ -1825,11 +1828,11 @@ function combat(dt){
     w.moving=d>stop;
     if(w.lunge>0)w.lunge-=dt;else{w.lcd=(w.lcd||0)-dt;if(w.lcd<=0&&d<150&&d>stop+30&&mode!=="flee"){w.lunge=.3;w.lcd=2.5+Math.random()*2;SND.bark(w.x,w.y,w.big?.6:.45);}}
     w.gnaw=Math.max(0,(w.gnaw||0)-dt);
-    if(w.moving){const v=(w.v||80)*(w.lunge>0?2.2:1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
+    if(w.moving){const v=(w.v||80)*(w.lunge>0?(w.bear?3:2.2):1)*(mode==="flee"?1.25:1)*dt;{const ox=w.x,oy=w.y;w.x+=dx/d*v;w.y+=dy/d*v;const r=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r.x;w.y=r.y;const q=obstacleBlock(w.x,w.y,12);w.x=q.x;w.y=q.y;
       for(const o of wolves){if(o===w||o.dead)continue;const sx=w.x-o.x,sy=w.y-o.y,sd=Math.hypot(sx,sy);if(sd<34&&sd>.1){const k=(34-sd)*.5*Math.min(1,dt*6);w.x+=sx/sd*k;w.y+=sy/sd*k;}}
       const r2=wallBlock({x:ox,y:oy},w.x,w.y,false);w.x=r2.x;w.y=r2.y;}}
-    else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*.6*dt);w.face={x:dx,y:dy};w.gnaw=.4;}
-    else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*.6*dt);}
+    else if(mode==="fence"){dmgFence(tf,(w.atk||foeAtk())*(w.bear?.9:.6)*dt);w.face={x:dx,y:dy};w.gnaw=.4;}
+    else if(mode==="bldg"){dmgBuilding(tp,(w.atk||foeAtk())*(w.bear?.9:.6)*dt);}
     // 噛みつき: 主人公のすぐそばにいれば、動いていても一定間隔で噛む(主人公が走り回っても当たる)
     const hd=Math.hypot(P.x-w.x,P.y-w.y);
     // 岩などに引っかかって3秒ほとんど進めないときは、別の場所から出直す(町の中の狼は対象外)
@@ -1838,7 +1841,7 @@ function combat(dt){
     else{w.sT=0;w.sX=w.x;w.sY=w.y;}
     // 噛みつき: 主人公にふれた瞬間にかみつく(次は1.5秒後)。w.bite は口を開ける動きのタイマー
     w.bcd=Math.max(0,(w.bcd||0)-dt);w.bite=Math.min(1,w.bite+dt);
-    if(mode!=="flee"&&(wIn===hIn?hd<Math.max(58,heroReach()+6):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=1.5;w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    if(mode!=="flee"&&(wIn===hIn?hd<Math.max(58,heroReach()+6)+(w.bear?12:0):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=w.bear?2.2:1.5;if(w.bear)SND.at("w_growl",w.x,w.y,{vol:.7,gap:.5,rate:.6,vary:.05});w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));hp-=dd;hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;
@@ -1969,7 +1972,7 @@ PICKS.forEach(pickView);
 // 狼の落とし物(素材)
 function dropMats(foe){
   const ch=1+RS("mat"),add=(k,pr)=>{if(Math.random()<pr*ch){const a=Math.random()*6.283,p={k,x:foe.x+Math.cos(a)*18,y:foe.y+Math.sin(a)*18,res:0,wait:0,life:90};pickView(p);PICKS.push(p);}};
-  add("pelt",.7);add("bone",.45);add("meat",.45);add("fang",foe.big||foe.boss?1:.15);if(foe.big||foe.boss){add("pelt",1);add("fang",.5);}
+  add("pelt",.7);add("bone",.45);add("meat",.45);add("fang",foe.big||foe.boss?1:.15);if(foe.big||foe.boss){add("pelt",1);add("fang",.5);}if(foe.bear){add("pelt",1);add("pelt",.6);add("meat",1);add("meat",.6);add("fang",.6);add("bone",.5);}
 }
 let firstMat=!Object.values(S.mat||{}).some(v=>v>0);
 function picksUpdate(dt){
@@ -2202,11 +2205,33 @@ function wolfModel(big,kind="normal"){
   flat(0x222233,7);const fill=flat(0xff4d4d,8);
   o.scale.setScalar(big?1.1:.75);
   return {o,body,head,legs,tail,bar,fill,big,phase:Math.random()*6,eyes,ears,mouth,blink:1+Math.random()*3,twitch:2+Math.random()*4,kind};}
+function bearModel(){
+  const o=group(0,0),body=group(0,0,o),c=0x7a5136,cd=0x5a3a26,cr=0xd8b48a;
+  // ずんぐりしたからだ
+  orb(.42,c,0,.62,-.06,body,true,1,.92,1.25);orb(.26,cr,0,.6,.3,body,false,1.1,1,.7);
+  const tail=group(0,0,body);tail.position.set(0,.7,-.55);orb(.1,c,0,0,-.04,tail,true);
+  const legs=[[-.22,.26],[.22,.26],[-.22,-.34],[.22,-.34]].map(([x,z])=>{const j=group(x,z,body);j.position.y=.42;pill(.12,.14,c,0,-.15,0,j);orb(.12,cd,0,-.3,.04,j,false,1.05,.65,1.2);return j;});
+  const head=group(0,0,body);head.position.set(0,1.02,.42);
+  orb(.33,c,0,0,0,head,true,1.08,1,1);
+  orb(.15,cr,0,-.09,.27,head,true,1.15,.85,1);orb(.06,0x2a2018,0,-.03,.41,head,false,1.3,.9,1);
+  const mouth=orb(.07,0x8a2433,0,-.2,.32,head,false,1.2,1,.6);mouth.scale.y=.01;
+  const eyes=[],ears=[];
+  for(const s of [-1,1]){
+    const e=group(0,0,head);e.position.set(s*.14,.08,.27);orb(.06,0x1e1612,0,0,0,e,false,1,1.1,.6);orb(.018,0xffffff,s*-.015,.02,.04,e,false);eyes.push(e);
+    const ear=group(0,0,head);ear.position.set(s*.25,.24,-.02);orb(.1,c,0,0,0,ear,true,1,1,.6);orb(.06,cr,0,0,.03,ear,false,1,1,.4);ears.push(ear);
+    const br=box(.12,.035,.03,0x2a2018,s*.14,.17,.29,head);br.rotation.z=s*.3;
+  }
+  // 胸の三日月もよう
+  orb(.12,0xf1e6cc,0,.82,.4,body,false,1.6,.5,.4);
+  const bar=group(0,0,o);bar.position.y=1.7;
+  const flat=(col,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.11),new THREE.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=z;bar.add(m);return m;};
+  flat(0x222233,7);const fill=flat(0xff4d4d,8);
+  return {o,body,head,legs,tail,bar,fill,big:true,phase:Math.random()*6,eyes,ears,mouth,blink:1+Math.random()*3,twitch:2+Math.random()*4,kind:"bear"};}
 const wolfViews=new Map();
 function drawWolves(dt){
 
   for(const w of wolves){
-    let v=wolfViews.get(w); if(!v){const kind=w.boss?"boss":w.big?"big":Math.random()<.3?"pup":"normal";v=wolfModel(w.big,kind);v.base=w.boss?1.9:w.big?1.1:kind==="pup"?.6:.75;wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
+    let v=wolfViews.get(w); if(!v){if(w.bear){v=bearModel();v.base=1.15;}else{const kind=w.boss?"boss":w.big?"big":Math.random()<.3?"pup":"normal";v=wolfModel(w.big,kind);v.base=w.boss?1.9:w.big?1.1:kind==="pup"?.6:.75;}wolfViews.set(w,v);v.o.position.set(U(w.x),0,U(w.y));}
     v.o.position.set(U(w.x),0,U(w.y));v.phase+=dt*(w.moving?13:3);
     if(!w.dead){const mvx=w.x-(v.px??w.x),mvy=w.y-(v.py??w.y),mvl=Math.hypot(mvx,mvy);const fx=w.moving&&mvl>.4?mvx:(w.tgx??P.x)-w.x,fy=w.moving&&mvl>.4?mvy:(w.tgy??P.y)-w.y;face(v.o,fx,fy,dt);}v.px=w.x;v.py=w.y;
 
