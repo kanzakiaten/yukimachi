@@ -34,7 +34,7 @@ Supabaseの Authentication → Sign In / Providers で Email を有効にし、�
 - BGM (OpenGameArt / CC0): "Snow Stage"・"8bit Action Final Boss Battle" by MintoDog, "land of snow" by haruta, "Happy Town" by Guy G. Gamerson, "Snow Theme" by Cleyton Kauffman
 - ジングル (CC0): Beatscribe「Homebrew VGM」, Kenney「Music Jingles」
 - 狼の声 (CC0): lavender.pet「80 CC0 creature SFX」(barking・hurt・howl)、「beast_or_animal」(Growl)
-- ゲーム開始・レベルアップ・レアイベントのジングル: このゲーム用にプログラムで合成したオリジナル音(assets/sfx/j_start, j_up, j_rare)
+- ジングル(開始・レベルアップ・建築・遺物・宝・夜明け・夜・町の完成・警告・ゲームオーバー・エンディング・レアイベント): このゲーム用にプログラムで合成したオリジナル音(assets/sfx/j_*.mp3)
 - 環境音 (CC0): garsipal「Red Eclipse ambience」(eerie_wind・fire_loop)
 - 音源の入手元: [free-sfx-library](https://github.com/Robj1925/free-sfx-library)(各音源のライセンス記載を確認済み)
 

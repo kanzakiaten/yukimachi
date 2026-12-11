@@ -808,7 +808,7 @@ const SND=(()=>{
     ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
     sfxG=ctx.createGain();sfxG.gain.value=st.sfx?.8:0;sfxG.connect(master);
     bgmG=ctx.createGain();bgmG.gain.value=st.bgm?.5:0;bgmG.connect(master);
-    for(const f of FILES)fetch("assets/sfx/"+f+".mp3?v=2").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;}).catch(()=>{});
+    for(const f of FILES)fetch("assets/sfx/"+f+".mp3?v=3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;}).catch(()=>{});
     ready=true;startMusic();
   }
   function unlock(){init();if(ctx&&ctx.state==="suspended")ctx.resume();}
@@ -856,7 +856,7 @@ const SND=(()=>{
     const raid=typeof wolves!=="undefined"&&(wolves.some(w=>!w.dead&&w.boss)||(nightF>.5&&wolves.filter(w=>!w.dead).length>=4));
     if(raid)return "raid";return nightF>.5?"night":"day";}
   function startMusic(){if(musicOn||!ctx)return;musicOn=true;for(const n of ["title","day"])loadTrack(n);setInterval(()=>{if(ctx.state==="running")switchTo(pickScene());},700);}
-  function loadSfx(n){fetch("assets/sfx/"+n+".mp3?v=2").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
+  function loadSfx(n){fetch("assets/sfx/"+n+".mp3?v=3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
   function set(kind,on){st[kind]=on;savePref();if(ctx){(kind==="bgm"?bgmG:sfxG).gain.setTargetAtTime(on?(kind==="bgm"?.5:.8):0,ctx.currentTime,.1);}}
   return {play,at,bark,jingle,howl,set,st,unlock,scene:()=>cur,amb:()=>amb&&[amb.wind&&+amb.wind.g.gain.value.toFixed(2),amb.fire&&+amb.fire.g.gain.value.toFixed(2)],has:n=>!!buf[n],loaded:()=>Object.keys(tbuf).filter(k=>tbuf[k])};
 })();
