@@ -763,8 +763,8 @@ function outsideSpawn(x,y){
 }
 const count=t=>PLOTS.slice(0,S.built).filter(p=>p.type===t).length;
 const workers = () => roleCount("cut")+(S.extra||0); // きこりの人数
-// 主人公の攻撃が届く距離(遺物の上乗せは+30まで)。狼の噛みつきはこれより少し長く届く=一方的に殴れない
-const heroReach=()=>62+(C().range||0)+Math.min(30,RS("range"));
+// 主人公の攻撃が届く距離(狩人と遺物を合わせて+30まで)。狼の噛みつきはこれより少し長く届く=一方的に殴れない
+const heroReach=()=>62+Math.min(30,(C().range||0)+RS("range")); // 狩人と遺物を合わせても+30まで
 const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"))*(1+RS("atk"))*(1+(nightF>.5?RS("night"):0));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5+RS("cap"));
 const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1);
@@ -1366,11 +1366,11 @@ function pack(n,boss){
       atk:foeAtk()*(boss?2.5:1),v:boss?65:100,coin:foeCoin()*(boss?12:1),big:boss,boss,bite:1,dead:0,flash:0});}
 }
 const EVENTS=[
-  ()=>{blizzard=25;say("❄️ 吹雪だ! しばらく足が遅くなる",4);},
-  ()=>{pack(4,false);say("🐺 オオカミの群れが現れた!",4);},
-  ()=>{pack(1,true);SND.play("w_growl",{vol:.7,gap:1,rate:.9,vary:0});say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
-  ()=>{const a=Math.random()*6.283;chest={x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*230)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*230)),life:30};say("🎁 近くに宝箱が現れた(30秒で消える)",4);},
-  ()=>{harvest=25;say("🌲 豊作! しばらく伐採で木が2本取れる",4);},
+  ()=>{blizzard=25;banner("❄️ 吹雪","25秒のあいだ 足が遅く、視界が悪くなる");say("❄️ 吹雪だ! しばらく足が遅くなる",4);},
+  ()=>{pack(4,false);banner("🐺 オオカミの群れ","4匹が近くに現れた");SND.howl&&SND.howl(.8);say("🐺 オオカミの群れが現れた!",4);},
+  ()=>{pack(1,true);SND.play("w_growl",{vol:.7,gap:1,rate:.9,vary:0});banner("👑 森の主","倒すと遺物が手に入る");say("👑 森の主が現れた! 倒すと遺物が手に入る",5);},
+  ()=>{const a=Math.random()*6.283;chest={x:Math.max(-MAP,Math.min(MAP,P.x+Math.cos(a)*230)),y:Math.max(-MAP,Math.min(MAP,P.y+Math.sin(a)*230)),life:30};banner("🎁 宝箱","近くに出現 / 30秒で消える");say("🎁 近くに宝箱が現れた(30秒で消える)",4);},
+  ()=>{harvest=25;banner("🌲 豊作","25秒のあいだ 伐採で木が2本取れる");say("🌲 豊作! しばらく伐採で木が2本取れる",4);},
   ()=>{const price_=40*S.stage, id=Object.keys(RELICS)[Math.floor(Math.random()*10)];
     modal("🛷 旅の行商人","「"+RELICS[id].n+"」("+RELICS[id].d+")はいかが?",[{n:"🪙"+price_+" で買う",off:S.coins<price_,go:()=>{S.coins-=price_;gain(id);}},{n:"断る"}]);},
   ()=>{modal("⛩️ 怪しい祠","体力を半分ささげると、何かが起こるかもしれない",[{n:"ささげる",d:"7割で遺物、3割でオオカミの群れ",go:()=>{hp=Math.max(1,hp/2);if(Math.random()<.7)S.picks++;else{pack(4,false);say("罠だった!");}save();}},{n:"立ち去る"}]);}
@@ -1385,7 +1385,7 @@ function events(dt){
     if(near(chest,45)){if(Math.random()<.35){S.picks++;say("宝箱から遺物が出た!");}else{const c=coins(foeCoin()*5);S.coins+=c;say("宝箱を開けた! 🪙+"+c);}chest=null;save();}
     else if(chest.life<=0) chest=null;}
   if(S.built>0||S.stage>1) nextEvent-=dt;
-  if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[5]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.floor(Math.random()*EVENTS.length)]();}
+  if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[5]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.random()<.65?Math.floor(Math.random()*5):5+Math.floor(Math.random()*(EVENTS.length-5))]();} /* 吹雪・群れ・主・宝箱・豊作が出やすい */
 }
 
 const pileCap=()=>20+4*Math.min(10,S.stage-1)+3*roleCount("res");
@@ -1789,7 +1789,7 @@ function combat(dt){
   const pIn=inn(P.x,P.y); // 柵ごしに攻撃できるのは、柵をかじっている敵だけ(それ以外の外の敵は外に出て倒す)
   for(const w of wolves){ if(w.dead||(inn(w.x,w.y)!==pIn&&!(w.gnaw>0))) continue; const d=Math.hypot(P.x-w.x,P.y-w.y)-(inn(w.x,w.y)!==pIn?35:0); /* 柵の厚みのぶん少し遠くまで届く */ if(d<best){best=d;foe=w;} }
   if(foe&&hit<=0){
-    hit=.6; const dmg=heroAtk()*(inn(foe.x,foe.y)!==inn(P.x,P.y)?.7:1); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg)));
+    hit=.6; const dmg=heroAtk()*(inn(foe.x,foe.y)!==inn(P.x,P.y)?.7:1); SND.play(Math.random()<.5?"hit0":"hit1",{vol:.7,gap:.05}); foe.hp-=dmg; foe.flash=.18; if(Math.random()<.45)SND.play("w_yelp",{vol:.45,gap:.3,rate:foe.big?.8:1}); foe.agro=5; pop(foe.x,foe.y,String(Math.round(dmg))); if(!foe.boss&&Math.hypot(foe.x-P.x,foe.y-P.y)>60&&inn(foe.x,foe.y)===inn(P.x,P.y)&&!(foe.lunge>0)){foe.lunge=.45;foe.lcd=2.5;} /* 遠くから叩かれた狼はすぐ飛びかかってくる(引き撃ちで一方的にならない) */
     const l=Math.max(1,Math.hypot(foe.x-P.x,foe.y-P.y)); foe.x+=(foe.x-P.x)/l*4; foe.y+=(foe.y-P.y)/l*4;
     if(foe.hp<=0) killWolf(foe);
   }
