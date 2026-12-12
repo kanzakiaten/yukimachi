@@ -72,7 +72,52 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 .gcard .ic{grid-row:1/3;width:48px;height:48px;font-size:34px;display:flex;align-items:center;justify-content:center}.gcard b{font-size:16px}.gcard small{font-size:12px;color:#d8d0f0}
 .gcard.r1{border-color:#5ab8ff}.gcard.r2{border-color:#c58aff;background:#c58aff22}.gcard.r3{border-color:#ffd84a;background:linear-gradient(90deg,#ffd84a33,#ff8ab033,#8ae0ff33);animation:gglow 1s ease-in-out infinite alternate}
 @keyframes gglow{from{box-shadow:0 0 6px #ffd84a}to{box-shadow:0 0 18px #ffd84a}}
-.gres.multi .gcard{padding:3px 8px}.gres:not(.multi) .gcard{grid-template-columns:110px 1fr;padding:10px}.gres:not(.multi) .gcard .ic,.gres:not(.multi) .gcard .ic img{width:104px!important;height:104px!important}.gcard .ic.av img{border-radius:50%}.gkaku{margin:6px 0 10px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff);border-radius:10px;padding:6px;text-shadow:0 2px 0 #000}
+.gres.multi .gcard{padding:3px 8px}
+/* ---- ガチャ(3D演出) ---- */
+#gacha.g3{background:#0b0718;display:block;overflow:hidden;touch-action:none;user-select:none}
+.g3bg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 42%,#4a2a7a 0,#1a0f33 45%,#07040f 100%)}
+#gacha[data-rr="1"] .g3bg{background:radial-gradient(circle at 50% 42%,#2a6ac0 0,#0f2550 45%,#040a18 100%)}
+#gacha[data-rr="2"] .g3bg{background:radial-gradient(circle at 50% 42%,#9a4ae0 0,#3a1470 45%,#0f0420 100%)}
+#gacha[data-rr="3"] .g3bg{background:radial-gradient(circle at 50% 42%,#ffd84a 0,#c0408a 40%,#2a0838 100%);animation:g3hue 2.4s linear infinite}
+@keyframes g3hue{to{filter:hue-rotate(360deg)}}
+.g3rays{position:absolute;left:50%;top:42%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,#ffffff14 0 6deg,transparent 6deg 18deg);animation:g3spin 30s linear infinite;mask:radial-gradient(circle,#000 0,transparent 60%);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%)}
+@keyframes g3spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.g3stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent),radial-gradient(2px 2px at 64% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 80%,#fff,transparent),radial-gradient(2px 2px at 90% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 50%,#fff,transparent);animation:g3tw 2s ease-in-out infinite alternate}
+@keyframes g3tw{from{opacity:.4}to{opacity:1}}
+.g3cv{position:absolute;inset:0;display:block}
+.g3top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;pointer-events:none}
+.g3top b{display:inline-block;font:900 17px system-ui;letter-spacing:.12em;color:#fff3c0;padding:6px 16px;border-radius:20px;background:linear-gradient(90deg,#ff5a8a55,#ffd84a55,#5ab8ff55);border:1px solid #ffe9a0aa;text-shadow:0 0 10px #ffcf33}
+.g3top small{display:block;margin-top:4px;color:#fff9;font:700 12px system-ui;letter-spacing:.2em}
+.g3msg{position:absolute;left:0;right:0;top:24%;text-align:center;font:900 46px system-ui;color:#fff;opacity:0;pointer-events:none;text-shadow:0 0 20px #ff5ad8,0 4px 0 #000}
+.g3msg.show{animation:g3pop .5s cubic-bezier(.2,1.6,.4,1) forwards}.g3msg.hot{color:#ffe27a;font-size:54px;text-shadow:0 0 24px #ff3b30,0 0 50px #ffcf33,0 4px 0 #000}
+@keyframes g3pop{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
+.g3rev{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(40px);transition:all .45s cubic-bezier(.2,1.4,.4,1)}
+.g3rev.show{opacity:1;transform:none}
+.g3card{position:relative;min-width:250px;max-width:88vw;padding:12px 22px 14px;border-radius:18px;text-align:center;color:#fff;background:linear-gradient(180deg,#1e1636f0,#0e0a1ef0);border:2px solid #ffffff55;box-shadow:0 10px 40px #0009}
+.g3card.r1{border-color:#5ab8ff;box-shadow:0 0 24px #5ab8ff88}.g3card.r2{border-color:#c58aff;box-shadow:0 0 30px #c58affaa}
+.g3card.r3{border:3px solid transparent;background:linear-gradient(#1e1636,#0e0a1e) padding-box,linear-gradient(90deg,#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff,#ff5a5a) border-box;box-shadow:0 0 40px #ffd84aaa;animation:g3glow 1.2s ease-in-out infinite alternate}
+@keyframes g3glow{to{box-shadow:0 0 60px #ffd84a}}
+.g3stars.r0{color:#c8d0dc}.g3stars{font-size:22px;letter-spacing:.15em;position:static;background:none;animation:none;color:#ffd84a;text-shadow:0 0 8px #ffcf33}
+.g3rname{font:900 12px system-ui;letter-spacing:.3em;color:#fffa;margin-top:2px}.g3name{font:900 24px system-ui;margin-top:6px}.g3sub{font:600 13px system-ui;color:#e8e0ffcc;margin-top:4px}
+.g3new{position:absolute;right:-10px;top:-12px;background:#ff3b30;color:#fff;font:900 13px system-ui;padding:4px 10px;border-radius:12px;transform:rotate(8deg);box-shadow:0 2px 8px #0008}
+.g3hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;color:#fff8;font:700 12px system-ui;letter-spacing:.1em;pointer-events:none;animation:g3tw 1.2s ease-in-out infinite alternate}
+#gacha.g3.res{display:flex;align-items:center;justify-content:center}
+.g3res{position:relative;width:min(94vw,440px);max-height:90vh;overflow:auto;padding:16px 14px;border-radius:22px;background:linear-gradient(180deg,#24183ef2,#120c22f2);border:2px solid #ffe9a0aa;box-shadow:0 0 40px #ffcf3355;text-align:center}
+.g3rhd{font:900 22px system-ui;letter-spacing:.1em;color:#ffe9a0;text-shadow:0 0 12px #ffcf33;margin-bottom:12px}
+.g3grid{display:grid;grid-template-columns:repeat(var(--cols,1),1fr);gap:8px;margin-bottom:12px}.g3res.multi .g3grid{--cols:2}
+.g3cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px 8px;border-radius:14px;background:linear-gradient(180deg,#ffffff14,#ffffff06);border:2px solid #8a94a8;color:#fff;overflow:hidden;opacity:0;animation:g3in .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.g3cell b{font:800 13px system-ui;line-height:1.25}.g3cell .ic{width:64px!important;height:64px!important}.g3cell .ic img{width:64px!important;height:64px!important;border-radius:50%}
+.g3res:not(.multi) .g3cell .ic,.g3res:not(.multi) .g3cell .ic img{width:120px!important;height:120px!important}.g3res:not(.multi) .g3cell b{font-size:18px}
+.g3cell.r1{border-color:#5ab8ff;background:linear-gradient(180deg,#5ab8ff33,#ffffff06)}.g3cell.r2{border-color:#c58aff;background:linear-gradient(180deg,#c58aff44,#ffffff06)}
+.g3cell.r3{border-color:#ffd84a;background:linear-gradient(180deg,#ffd84a55,#ff8ad822)}
+.g3cell.r3::after,.g3cell.r2::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);animation:g3shine 2.2s ease-in-out infinite}
+@keyframes g3shine{0%{left:-60%}60%,100%{left:130%}}
+@keyframes g3in{0%{opacity:0;transform:rotateY(90deg) scale(.8)}100%{opacity:1;transform:none}}
+.g3rib{position:absolute;left:0;top:0;padding:2px 10px;border-radius:0 0 10px 0;font:900 11px system-ui;letter-spacing:.1em;background:#8a94a8;color:#fff}
+.g3cell.r1 .g3rib{background:#3a8ad8}.g3cell.r2 .g3rib{background:#9a5ae0}.g3cell.r3 .g3rib{background:linear-gradient(90deg,#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff)}
+.g3nw{position:absolute;right:4px;top:4px;background:#ff3b30;color:#fff;font:900 10px system-ui;font-style:normal;padding:2px 6px;border-radius:8px}
+.g3dp{position:absolute;right:6px;top:4px;font-style:normal;font-size:12px}
+.gres:not(.multi) .gcard{grid-template-columns:110px 1fr;padding:10px}.gres:not(.multi) .gcard .ic,.gres:not(.multi) .gcard .ic img{width:104px!important;height:104px!important}.gcard .ic.av img{border-radius:50%}.gkaku{margin:6px 0 10px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff);border-radius:10px;padding:6px;text-shadow:0 2px 0 #000}
 
 /* イベントのワーニング画面 */
 #warn{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;--c:#ff3b30;--c2:#2a0505;--tx:#fff}
@@ -3283,35 +3328,159 @@ function applyPrize(p){const m=meta2();let txt="",dup=false;
   if(p.kind==="mat"){S.mat[p.k]=matHave(p.k)+p.n;return {i:MATS[p.k].i,n:MATS[p.k].n+" ×"+p.n,sub:"素材"};}
   const g=p.n;S.coins+=g;return {i:"🪙",n:"コイン ×"+g,sub:"コイン"};}
 let gachaBusy=false;
+// ---- ガチャ演出(3D): 光沢のあるカプセルマシン → ハンドルが回る → カプセルが転がり出る → 開いて景品の3Dモデルが台座で回る ----
+let G3=null;
+const RRCOL=[0xb8c4d6,0x5ab8ff,0xc58aff,0xffd84a],RRSTAR=["★","★★","★★★","★★★★"],RRNAME=["NORMAL","RARE","SUPER RARE","SS RARE"];
+function g3Tex(draw,w=256,h=256){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function gachaScene(){
+  if(G3)return G3;
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+  const sc=new THREE.Scene();{const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(new FX.RoomEnvironment(),.04).texture;pm.dispose();}
+  sc.add(new THREE.HemisphereLight(0xfff4ff,0x302040,1.1));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,6,5);sc.add(key);
+  const rimA=new THREE.PointLight(0xff6ad8,30,12);rimA.position.set(-3,3,-2);sc.add(rimA);const rimB=new THREE.PointLight(0x6ad8ff,30,12);rimB.position.set(3,2.5,-2);sc.add(rimB);
+  const cam=new THREE.PerspectiveCamera(34,1,.05,100);
+  const M=(c,m=.3,r=.35,e)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e||0x000000});
+  const gold=M(0xf2c240,1,.22),red=M(0xe8304a,.25,.3),dark=M(0x1a1426,.4,.5);
+  const mach=new THREE.Group();sc.add(mach);
+  // 台座(光る輪)
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.9,.35,48),dark);ped.position.y=.175;mach.add(ped);
+  const ringMat=new THREE.MeshBasicMaterial({color:0xffd84a,toneMapped:false});const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,.035,8,64),ringMat);ring.rotation.x=Math.PI/2;ring.position.y=.36;mach.add(ring);
+  // 本体: 角の丸い箱
+  const shp=new THREE.Shape(),w=1.7,h=1.45,rr=.22;shp.moveTo(-w/2+rr,0);shp.lineTo(w/2-rr,0);shp.quadraticCurveTo(w/2,0,w/2,rr);shp.lineTo(w/2,h-rr);shp.quadraticCurveTo(w/2,h,w/2-rr,h);shp.lineTo(-w/2+rr,h);shp.quadraticCurveTo(-w/2,h,-w/2,h-rr);shp.lineTo(-w/2,rr);shp.quadraticCurveTo(-w/2,0,-w/2+rr,0);
+  const body=new THREE.Mesh(new THREE.ExtrudeGeometry(shp,{depth:1.3,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:4,curveSegments:10}),red);body.position.set(0,.4,-.65);mach.add(body);
+  const trimB=new THREE.Mesh(new THREE.BoxGeometry(1.95,.1,1.55),gold);trimB.position.y=.42;mach.add(trimB);const trimT=trimB.clone();trimT.position.y=1.88;mach.add(trimT);
+  // 正面の看板
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.36),new THREE.MeshBasicMaterial({map:g3Tex((x,W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#fff6c0");g.addColorStop(1,"#ffb820");x.fillStyle="#2a0a18";x.fillRect(0,0,W,H);
+    x.font="900 70px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillStyle=g;x.shadowColor="#ff6ad8";x.shadowBlur=18;x.fillText("✦ GACHA ✦",W/2,H/2+4);},512,140),toneMapped:false}));sign.position.set(0,1.62,.75);mach.add(sign);
+  // ハンドル
+  const crank=new THREE.Group();crank.position.set(0,1.05,.76);mach.add(crank);
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.1,32),gold);disc.rotation.x=Math.PI/2;crank.add(disc);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.1),gold);bar.position.z=.08;crank.add(bar);const knob=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),red);knob.position.set(.22,0,.16);crank.add(knob);
+  // 取り出し口
+  const chute=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.12),dark);chute.position.set(0,.66,.74);mach.add(chute);const cf=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,8,32,Math.PI),gold);cf.position.set(0,.58,.81);mach.add(cf);
+  // ガラスのドームと中のカプセル
+  const domeBack=new THREE.Mesh(new THREE.SphereGeometry(1.08,48,32),new THREE.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:.12,roughness:.05,metalness:0,side:THREE.BackSide,depthWrite:false}));domeBack.position.y=2.75;mach.add(domeBack);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.1,48,32),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.02,metalness:.1,envMapIntensity:2.5,depthWrite:false}));dome.position.y=2.75;dome.renderOrder=3;mach.add(dome);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),gold);cap.position.y=3.85;mach.add(cap);const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshBasicMaterial({color:0xfff3a0,toneMapped:false}));star.position.y=4.15;mach.add(star);
+  const capsGeo=[new THREE.SphereGeometry(.2,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.SphereGeometry(.2,20,12,0,Math.PI*2,Math.PI/2,Math.PI/2)];
+  const mkCapsule=(col,s=1)=>{const g=new THREE.Group();const top=new THREE.Mesh(capsGeo[0],M(0xffffff,.1,.15));const bot=new THREE.Mesh(capsGeo[1],M(col,.15,.2));const band=new THREE.Mesh(new THREE.TorusGeometry(.2,.018,6,24),gold.clone());band.rotation.x=Math.PI/2;g.add(top,bot,band);g.scale.setScalar(s);g.userData={top,bot};return g;};
+  const inside=[];const cols=[0xff5a5a,0xffd84a,0x6ae06a,0x5ab8ff,0xb07aff,0xff8ad8];
+  for(let i=0;i<20;i++){const c=mkCapsule(cols[i%cols.length]);const a=Math.random()*6.283,r=Math.random()*.7,y=1.95+Math.random()*.75*(1-r/1.1);c.position.set(Math.cos(a)*r,y,Math.sin(a)*r);c.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);c.userData.base=c.position.clone();mach.add(c);inside.push(c);}
+  // 光の放射とキラキラ
+  const burstTex=g3Tex((x,W,H)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.25,"rgba(255,240,180,.8)");g.addColorStop(1,"rgba(255,200,80,0)");x.fillStyle=g;x.fillRect(0,0,W,H);});
+  const rayTex=g3Tex((x,W,H)=>{x.translate(W/2,H/2);for(let k=0;k<16;k++){x.rotate(Math.PI/8);const g=x.createLinearGradient(0,0,W/2,0);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(W/2,-10);x.lineTo(W/2,10);x.fill();}},512,512);
+  const burst=new THREE.Sprite(new THREE.SpriteMaterial({map:burstTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));burst.visible=false;sc.add(burst);
+  const rays=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:rayTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));rays.visible=false;sc.add(rays);
+  const sparkTex=g3Tex((x,W,H)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);g.addColorStop(0,"#fff");g.addColorStop(.3,"rgba(255,255,255,.6)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);},64,64);
+  const sparks=[];for(let i=0;i<70;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));s.visible=false;sc.add(s);sparks.push({s,v:new THREE.Vector3(),life:0});}
+  const stand=new THREE.Group();sc.add(stand);const standTop=new THREE.Mesh(new THREE.CylinderGeometry(.9,1,.22,48),gold);standTop.position.y=.11;stand.add(standTop);
+  const standRing=new THREE.Mesh(new THREE.TorusGeometry(.95,.03,8,64),ringMat);standRing.rotation.x=Math.PI/2;standRing.position.y=.23;stand.add(standRing);stand.visible=false;
+  G3={R,sc,cam,mach,crank,inside,mkCapsule,burst,rays,sparks,stand,ringMat,star,rimA,rimB};return G3;}
+// 景品の3Dモデル(またはアイコンの板)
+function prizeObj(a){
+  const p=a.p||{},norm=(o,hgt)=>{if(o.parent)o.parent.remove(o);const g=new THREE.Group();g.add(o);o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());const s=hgt/Math.max(.01,sz.y,sz.x*.8);o.scale.multiplyScalar(s);o.position.set(-c.x*s,-bb.min.y*s,-c.z*s);return g;};
+  const ch=C();
+  try{
+    if(p.kind==="pet"){const v=petModel(p.id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);return {o:norm(v.o,1.0),model:true};}
+    if(p.kind==="cos"){const c=COS[p.id];if(c.t==="skin"){const h=person(c.coat,c.hat,ch.hair,ch.style);return {o:norm(h.o,1.35),model:true};}
+      if(c.t==="acc"){const h=person(ch.coat,ch.hat,ch.hair,ch.style),ac=accModel(p.id);const hb=new THREE.Box3().setFromObject(h.head),top=h.head.worldToLocal(hb.max.clone()).y;ac.position.set(0,top-.08,0);h.head.add(ac);return {o:norm(h.o,1.35),model:true};}}
+  }catch(e){}
+  // 板: 足あと・遺物・素材・コイン
+  const src=a.rel?relImg(a.rel):(typeof a.i==="string"&&a.i.startsWith("data:"))?a.i:p.kind==="mat"?"assets/icons/m_"+p.k+".webp":p.kind==="coin"?"assets/icons/coin.webp":null;
+  const g=new THREE.Group();if(src){const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,side:THREE.DoubleSide}));m.position.y=.75;g.add(m);}
+  return {o:g,model:false};}
 function runGacha(times,after){
   if(gachaBusy)return;makePrizeIcons();gachaBusy=true;const res=[];let kaku=false;
-  for(let i=0;i<times;i++){let rr=rollRarity();if(times>=10&&i===times-1&&!res.some(a=>a.rr>=2)&&rr<2)rr=2;const pr=gachaPrize(rr);const a=applyPrize(pr);a.rr=rr;res.push(a);
+  for(let i=0;i<times;i++){let rr=rollRarity();if(times>=10&&i===times-1&&!res.some(a=>a.rr>=2)&&rr<2)rr=2;const pr=gachaPrize(rr);const a=applyPrize(pr);a.rr=rr;a.p=pr;a.isNew=(pr.kind==="cos"||pr.kind==="pet")&&!a.dup;res.push(a);
     if(!kaku&&rr>=2&&Math.random()<.12&&!(meta2().kakuhen>0)){kaku=true;meta2().kakuhen=3;}}
   stat("gacha",times);quest("gacha",times);for(const a of res)if(a.rr===3)stat("ssr");save();
-  const g=$("gacha");g.hidden=false;g.innerHTML="";g.className="";
-  const best=Math.max(...res.map(a=>a.rr));
-  const stage=mk("div","gst"),mach=mk("div","gmach"),cap=mk("div","gcap"),txt=mk("div","gtxt");mach.append(mk("div","gdome"),mk("div","gbody"),mk("div","gknob"));stage.append(mach,cap,txt);g.append(stage);
-  const skip=mk("button","gskip","スキップ ▶▶");g.append(skip);
-  let step=0,tm=[];const T_=(f,ms)=>tm.push(setTimeout(f,ms));
-  const fin=()=>{tm.forEach(clearTimeout);tm=[];showRes();};
-  skip.onclick=fin;
-  // 演出: 機械が揺れる → カプセルが落ちる(色でレア度) → SSRは虹の「激アツ」
-  SND.play("page",{vol:.6});mach.classList.add("shake");
-  const pre=best===3?(Math.random()<.5?2:3):best; // 昇格演出: 先に低い色を見せることがある
-  T_(()=>{cap.className="gcap drop r"+pre;SND.play("coin2",{vol:.6});},900);
-  if(pre<best)T_(()=>{cap.className="gcap drop up r"+best;txt.textContent="……!? 昇格!!";txt.className="gtxt hot";SND.jingle("rare");},1900);
-  if(best===3)T_(()=>{g.classList.add("rainbow");txt.textContent="激アツ!!";txt.className="gtxt hot";SND.jingle("rare");try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160]);}catch(_){}},pre<best?2700:1800);
-  else if(best===2)T_(()=>{txt.textContent="チャンス!";txt.className="gtxt";SND.jingle("up");},1700);
-  T_(fin,best===3?(pre<best?4200:3400):2600);
-  function showRes(){g.className=best===3?"rainbow":"";g.innerHTML="";
-    const box=mk("div","gres"+(times>1?" multi":""));box.append(mk("div","ghd",times>1?"🎰 "+times+"連 の結果":"🎰 結果"));
-    const list=mk("div","glist");
-    for(const a of res){const c=mk("div","gcard r"+a.rr);c.append(a.rel?relicIc(a.rel):iconEl(a.i));c.append(mk("b",null,a.n));c.append(mk("small",null,RRN[a.rr]+" ・ "+a.sub));list.append(c);}
+  const wasPaused=paused;paused=true;
+  const best=Math.max(...res.map(a=>a.rr)),bestA=res.find(a=>a.rr===best);
+  const g=$("gacha");g.hidden=false;g.innerHTML="";g.className="g3";
+  const bg=mk("div","g3bg");bg.append(mk("div","g3rays"),mk("div","g3stars"));g.append(bg);
+  const G=gachaScene();const cv=G.R.domElement;cv.className="g3cv";g.append(cv);
+  const top=mk("div","g3top");top.append(mk("b",null,"✦ SNOW FESTIVAL GACHA ✦"),mk("small",null,times>1?times+"連":"1回"));g.append(top);
+  const msg=mk("div","g3msg");g.append(msg);
+  const rev=mk("div","g3rev");g.append(rev);
+  const hint=mk("div","g3hint","タップで進む ・ 長押しでスキップ");g.append(hint);
+  const resize=()=>{const W=innerWidth,H=innerHeight;G.R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";G.cam.aspect=W/H;G.cam.fov=W/H<.7?44:34;G.cam.updateProjectionMatrix();};resize();addEventListener("resize",resize);
+  // 状態
+  const pre=best===3&&Math.random()<.5?2:best===2&&Math.random()<.35?1:best; // 昇格演出
+  let ph="spin",t=0,raf=0,last=performance.now(),idx=0,capsule=null,prize=null,done=false,skipAll=false;
+  const camP=new THREE.Vector3(0,2.3,7.4),camL=new THREE.Vector3(0,1.7,0);G.cam.position.copy(camP);
+  const setBg=rr=>{g.dataset.rr=rr;};setBg(0);
+  const say_=(t,cls)=>{msg.textContent=t;msg.className="g3msg show"+(cls?" "+cls:"");};
+  const clearObj=()=>{G.mach.visible=true;if(capsule){G.sc.remove(capsule);capsule=null;}if(prize){G.stand.remove(prize);prize=null;}G.stand.visible=false;G.burst.visible=false;G.rays.visible=false;};
+  const burstFx=(col,n)=>{for(let i=0;i<n;i++){const s=G.sparks[i%G.sparks.length];s.s.visible=true;s.s.material.color.set(Array.isArray(col)?col[i%col.length]:col);s.s.position.set(0,1.25,1.6);s.v.set((Math.random()-.5)*6,Math.random()*5+1,(Math.random()-.5)*4);s.life=1+Math.random()*.6;s.s.scale.setScalar(.12+Math.random()*.18);}};
+  function startReveal(a,first){
+    clearObj();t=0;ph="drop";
+    const col=RRCOL[first?pre:a.rr];capsule=G.mkCapsule(col,1);capsule.position.set(0,.66,.85);G.sc.add(capsule);
+    SND.play("coin2",{vol:.7});msg.className="g3msg";rev.className="g3rev";
+  }
+  function showCard(a){
+    rev.innerHTML="";const card=mk("div","g3card r"+a.rr);
+    card.append(mk("div","g3stars r"+a.rr,RRSTAR[a.rr]),mk("div","g3rname",RRNAME[a.rr]));
+    card.append(mk("div","g3name",a.n));card.append(mk("div","g3sub",a.sub));if(a.isNew)card.append(mk("div","g3new","NEW!"));
+    rev.append(card);rev.className="g3rev show";
+  }
+  function finish(){
+    if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener("resize",resize);clearObj();
+    g.innerHTML="";g.className="g3 res";g.dataset.rr=best;const bg2=mk("div","g3bg");bg2.append(mk("div","g3rays"),mk("div","g3stars"));g.append(bg2);
+    const box=mk("div","g3res"+(times>1?" multi":""));box.append(mk("div","g3rhd",times>1?"✦ "+times+"連 の結果 ✦":"✦ 結果 ✦"));
+    const list=mk("div","g3grid");res.forEach((a,i)=>{const c=mk("div","g3cell r"+a.rr);c.style.animationDelay=(i*.07)+"s";
+      const ic=a.rel?relicIc(a.rel):iconEl(a.i);c.append(mk("div","g3rib",RRN[a.rr]),ic,mk("b",null,a.n));if(a.isNew)c.append(mk("i","g3nw","NEW"));if(a.dup)c.append(mk("i","g3dp","💎"));list.append(c);});
     box.append(list);
     if(kaku)box.append(mk("div","gkaku","🌈 確変突入! 次の3回は SR 以上が確定"));
-    const ok=mk("button","mc big","OK");ok.onclick=()=>{g.hidden=true;g.className="";gachaBusy=false;applyLook();after&&after();};box.append(ok);g.append(box);
+    const ok=mk("button","mc big","OK");ok.onclick=()=>{g.hidden=true;g.className="";g.innerHTML="";gachaBusy=false;paused=wasPaused;applyLook();after&&after();};box.append(ok);g.append(box);
     if(best>=3)SND.jingle("treasure");else if(best>=2)SND.jingle("up");else SND.play("coin",{vol:.5});
-    if(kaku){setTimeout(()=>{SND.jingle("rare");},400);}}
+    if(kaku)setTimeout(()=>SND.jingle("rare"),500);}
+  // 入力: タップで次へ、長押しで最後まで
+  let downT=0;g.onpointerdown=()=>{downT=performance.now();};
+  g.onpointerup=()=>{if(done)return;if(performance.now()-downT>600){skipAll=true;finish();return;}
+    if(ph==="card"){finish();}
+    else if(ph!=="spin"){ // 演出を早送り
+      if(ph==="drop"||ph==="wait"||ph==="promo"){t=99;}}};
+  function loop(now){
+    raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;const T_=now/1000;
+    G.star.rotation.y+=dt*2;G.ringMat.color.setHSL((T_*.1)%1,.8,.65);G.rimA.intensity=24+8*Math.sin(T_*3);G.rimB.intensity=24+8*Math.cos(T_*2.5);
+    for(const s of G.sparks){if(s.life<=0)continue;s.life-=dt;s.v.y-=9*dt;s.s.position.addScaledVector(s.v,dt);s.s.material.opacity=Math.min(1,s.life);if(s.life<=0)s.s.visible=false;}
+    const a=bestA;
+    if(ph==="spin"){ // ハンドルが回り、中のカプセルが揺れる
+      G.crank.rotation.z=-Math.min(1,t/1.1)*Math.PI*2;G.mach.position.x=Math.sin(t*40)*.02*(t<1.1?1:0);
+      for(const c of G.inside){c.position.y=c.userData.base.y+Math.abs(Math.sin(t*14+c.userData.base.x*7))*.12*(t<1.1?1:0);c.rotation.x+=dt*3;}
+      if(t>.05&&t<.07)SND.play("page",{vol:.7});
+      camP.set(0,2.3,7.4);camL.set(0,1.7,0);
+      if(t>1.25){startReveal(a,true);}
+    }else if(ph==="drop"){ // 取り出し口から転がり出て、手前で弾む
+      const k=Math.min(1,t/.9),z=.85+k*1.1,b=Math.abs(Math.sin(k*Math.PI*2.5))*(1-k)*.5;capsule.position.set(0,.66-.3*k+b+(k>.3?0:0),z);capsule.rotation.x+=dt*10*(1-k);capsule.scale.setScalar(1+k*.9);
+      camP.set(0,1.8,5.6);camL.set(0,.9,1.4);
+      if(t>=.9){t=0;ph=(capsule.userData.bot.material.color.getHex()!==RRCOL[a.rr])?"promo":"wait";if(a.rr>=2&&idx===0)say_(a.rr===3?"激アツ!!":"チャンス!",a.rr===3?"hot":"");}
+    }else if(ph==="promo"){ // 昇格: 揺れて光り、色が変わる
+      capsule.rotation.z=Math.sin(t*30)*.25;capsule.position.y=.36+Math.abs(Math.sin(t*12))*.1;
+      if(t>.7&&!capsule.userData.up){capsule.userData.up=1;capsule.userData.bot.material.color.set(RRCOL[a.rr]);capsule.userData.bot.material.emissive.set(RRCOL[a.rr]);capsule.userData.bot.material.emissiveIntensity=.5;
+        SND.jingle("rare");say_("……!? 昇格!!","hot");burstFx(RRCOL[a.rr],30);try{navigator.vibrate&&navigator.vibrate([60,40,120]);}catch(_){}}
+      if(t>1.6){t=0;ph="wait";}
+    }else if(ph==="wait"){ // ためてから開く
+      capsule.rotation.z=Math.sin(t*(a.rr>=2?24:10))*(.08+t*.12);capsule.rotation.x*=.9;
+      if(t>(a.rr>=3?1.1:a.rr>=2?.7:.35)){t=0;ph="open";setBg(a.rr);
+        G.burst.visible=true;G.burst.position.set(0,1.1,1.9);G.burst.material.color.set(RRCOL[a.rr]);G.rays.visible=a.rr>=1;G.rays.position.set(0,1.1,1.0);G.rays.material.color.set(a.rr===3?0xffffff:RRCOL[a.rr]);
+        burstFx(a.rr===3?[0xff5a5a,0xffd84a,0x6ae06a,0x5ab8ff,0xb07aff]:RRCOL[a.rr],a.rr>=2?70:30);
+        SND.play("hit1",{vol:.6});if(a.rr===3){SND.jingle("rare");try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160]);}catch(_){}}else if(a.rr===2)SND.jingle("up");else SND.play("coin",{vol:.6,rate:1.3});
+        const po=prizeObj(a);prize=po.o;prize.userData.model=po.model;G.stand.visible=true;G.mach.visible=false;G.stand.position.set(0,0,1.7);G.stand.add(prize);prize.position.y=.23;prize.scale.setScalar(.01);}
+    }else if(ph==="open"){ // カプセルが割れて景品が飛び出す
+      const k=Math.min(1,t/.5);const tp=capsule.userData.top,bt=capsule.userData.bot;tp.position.set(-k*.6,k*.9,0);tp.rotation.z=k*1.4;bt.position.set(k*.5,-k*.3,0);bt.rotation.z=-k*1.1;capsule.children.forEach(o=>{if(o.material){o.material.transparent=true;o.material.opacity=1-k;}});
+      G.burst.scale.setScalar(.5+k*4.5);G.burst.material.opacity=1-k*.6;G.rays.scale.setScalar(1+k*6);G.rays.rotation.z+=dt;
+      const e=k<1?1-Math.pow(1-k,3)*Math.cos(k*8):1;prize.scale.setScalar(Math.max(.01,e));
+      camP.set(0,1.55,5.7);camL.set(0,.75,1.7);
+      if(t>=.6){G.sc.remove(capsule);capsule=null;t=0;ph="card";showCard(a);msg.className="g3msg";}
+    }else if(ph==="card"){
+      G.burst.material.opacity=.16+.06*Math.sin(T_*3);G.burst.scale.setScalar(3.6);G.rays.rotation.z+=dt*.3;
+      if(prize){if(prize.userData.model)prize.rotation.y+=dt*1.2;else{prize.position.y=.23+Math.sin(T_*2)*.06;prize.rotation.y=Math.sin(T_*1.3)*.35;}}
+    }
+    G.cam.position.lerp(camP,Math.min(1,dt*3));G.cam.lookAt(camL);
+    G.R.render(G.sc,G.cam);
+  }
+  raf=requestAnimationFrame(loop);
 }
 function openGacha(){sheet("🎰 ガチャ",body=>{const m=meta2();
   body.append(mk("div","sub","🎫 ガチャ券: "+m.tk+" 枚"+(m.kakuhen>0?"   🌈確変中(のこり"+m.kakuhen+"回)":"")+"\n着せ替え・ペット・遺物・素材が当たる。60回で SSR 確定(いま "+m.gp+"/60)。\n確率: SSR 3% / SR 12% / R 30%\nガチャ券はデイリーお題・実績・町の人のお願いでもらえる。町の「ガチャ小屋」ではコインでも回せる。"));
@@ -3526,11 +3695,11 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る"]],
+  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"f";
+const UPD_VER=UPD[0][0]+"g";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
