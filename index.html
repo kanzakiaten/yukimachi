@@ -3224,9 +3224,17 @@ requestAnimationFrame(loop);
 const SPLASH=["木を運んで町をつくろう!","オオカミに注意!","呪いの遺物は諸刃の剣!","3ステージごとに城門の主!","記憶のかけらを集めよう","きこりを増やそう!","城壁で町を守れ!","毎回ちがうマップ!"];
 function startGame(){
   if(!titleOn)return;SND.unlock();S.started=true;titleOn=false;paused=false;$("title").hidden=true;document.body.classList.remove("ontitle");
-  const go=()=>{SND.jingle("start");banner("ステージ "+S.stage,(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));};
+  const go0=()=>{SND.jingle("start");banner("ステージ "+S.stage,(mod()!=="calm"?MODS[mod()].n+" — "+MODS[mod()].d:TH.n)+(gateLocked()?"  /  城門の主が待つ":""));};
+  const go=()=>{go0();setTimeout(pickCarryIn,900);};
   if(!S.st||S.st.t<3)showStageCard(go);else go();
 }
+// ガチャで出た遺物は「倉庫」にしまわれ、冒険のはじめ(ステージ1)に1つだけ選んで持ち込める
+function vaultIds(){const v=meta2().vault||{};return Object.keys(v).filter(id=>v[id]>0&&RELICS[id]).sort((a,b)=>RELICS[b].r-RELICS[a].r);}
+function pickCarryIn(){
+  if(ENDLESS||S.stage!==1||S.carryIn||S.total>0||S.built>0)return;const ids=vaultIds();if(!ids.length)return;if(!$("modal").hidden||gachaBusy){setTimeout(pickCarryIn,800);return;}
+  modal("🎒 遺物を1つ持ち込む","ガチャで集めた遺物の倉庫から、この冒険に1つだけ持っていける。\n(倉庫の遺物はなくならない。次の冒険でまた選べる)",
+    [...ids.slice(0,12).map(id=>({rel:id,n:RELICS[id].n+"  ["+TAGNAME[RELICS[id].r]+"]",d:RELICS[id].d,icon:RELICS[id].icon,tag:RELICS[id].r,go:()=>{S.carryIn=id;gain(id);SND.jingle("up");save();}})),
+     {icon:"🚫",n:"持ち込まない",d:"",go:()=>{S.carryIn="none";save();}}]);}
 function showTitle(){
   const resume=S.total>0||S.stage>1||S.built>0;
   $("tplay").textContent=resume?"つづきから  (ステージ "+S.stage+")":"冒険をはじめる";
@@ -3356,7 +3364,8 @@ function rollRarity(){const m=meta2();m.gp++;
 function applyPrize(p){const m=meta2();let txt="",dup=false;
   if(p.kind==="cos"){const c=COS[p.id];if(m.cos.own.includes(p.id)){dup=true;S.soul=(S.soul||0)+c.rr;txt="(もう持っている → 💎+"+c.rr+")";}else m.cos.own.push(p.id);return {i:prizeIc(c),n:c.n,sub:{skin:"服の色",acc:"頭のかざり",trail:"足あと"}[c.t]+" "+txt,dup};}
   if(p.kind==="pet"){const c=PETS[p.id];if(m.pets.own.includes(p.id)){dup=true;petXp(p.id,c.rr===3?40:25);txt="(もう仲間 → 経験値+"+(c.rr===3?40:25)+")";}else{m.pets.own.push(p.id);if(!m.pets.cur)m.pets.cur=p.id;}return {i:prizeIc(c),n:c.n,sub:"ペット: "+petDesc(p.id)+" "+txt,dup};}
-  if(p.kind==="rel"){S.relics={...S.relics,[p.id]:R_(p.id)+1};if(Array.isArray(m.seen)&&!m.seen.includes(p.id))m.seen.push(p.id);return {rel:p.id,i:RELICS[p.id].icon,n:RELICS[p.id].n,sub:"遺物 ["+TAGNAME[RELICS[p.id].r]+"] "+RELICS[p.id].d};}
+  if(p.kind==="rel"){m.vault=m.vault||{};const had=(m.vault[p.id]||0)>0;m.vault[p.id]=(m.vault[p.id]||0)+1;if(Array.isArray(m.seen)&&!m.seen.includes(p.id))m.seen.push(p.id);
+    return {rel:p.id,i:RELICS[p.id].icon,n:RELICS[p.id].n,sub:"遺物 ["+TAGNAME[RELICS[p.id].r]+"] → 倉庫へ"+(had?"(もう持っている)":"")+" ・ "+RELICS[p.id].d,dup:had};}
   if(p.kind==="mat"){S.mat[p.k]=matHave(p.k)+p.n;return {i:MATS[p.k].i,n:MATS[p.k].n+" ×"+p.n,sub:"素材"};}
   const g=p.n;S.coins+=g;return {i:"🪙",n:"コイン ×"+g,sub:"コイン"};}
 let gachaBusy=false;
@@ -3518,7 +3527,10 @@ function openGacha(){sheet("🎰 ガチャ",body=>{const m=meta2();
   body.append(mk("div","sub","🎫 ガチャ券: "+m.tk+" 枚"+(m.kakuhen>0?"   🌈確変中(のこり"+m.kakuhen+"回)":"")+"\n着せ替え・ペット・遺物・素材が当たる。60回で SSR 確定(いま "+m.gp+"/60)。\n確率: SSR 3% / SR 12% / R 30%\nガチャ券はデイリーお題・実績・町の人のお願いでもらえる。町の「ガチャ小屋」ではコインでも回せる。"));
   body.append(rowEl("🎰","1回まわす","🎫 ×1","まわす",m.tk<1,()=>{m.tk--;closeSheet();runGacha(1,openGacha);}));
   body.append(rowEl("🎰","10連まわす","🎫 ×10 (SR以上1つ確定)","まわす",m.tk<10,()=>{m.tk-=10;closeSheet();if(!(m.kakuhen>0))m.kakuhen=Math.max(m.kakuhen||0,0);runGacha(10,openGacha);}));
-  body.append(rowEl("👕","きせかえ・ペットを見る","持っているものを装備する","開く",false,()=>openWardrobe()));});}
+  body.append(rowEl("👕","きせかえ・ペットを見る","持っているものを装備する","開く",false,()=>openWardrobe()));
+  body.append(rowEl("🎒","遺物の倉庫 ("+vaultIds().length+"種)","ガチャの遺物はここにしまわれ、冒険のはじめに1つ持ち込める","見る",!vaultIds().length,()=>openVault()));});}
+function openVault(){sheet("🎒 遺物の倉庫",body=>{body.append(mk("div","sub","ガチャで出た遺物。新しい冒険のはじめ(ステージ1)に、ここから1つ選んで持ち込める。"));
+  for(const id of vaultIds())body.append(rowEl({rel:id},RELICS[id].n+"  ["+TAGNAME[RELICS[id].r]+"]"+(meta2().vault[id]>1?" ×"+meta2().vault[id]:""),RELICS[id].d,"",true,()=>{},RELICS[id].r));});}
 function openWardrobe(){makePrizeIcons();sheet("👕 きせかえ・ペット",body=>{const m=meta2();
   const sec=(t,type,list,cur,set)=>{body.append(mk("div","sec",t));
     body.append(rowEl("🚫","なし","","選ぶ",cur==="",()=>{set("");}));
@@ -3809,11 +3821,11 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍"]],
+  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャを重く(1回400〜)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"h";
+const UPD_VER=UPD[0][0]+"i";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
