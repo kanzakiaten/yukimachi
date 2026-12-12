@@ -100,6 +100,7 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 .g3stars.r0{color:#c8d0dc}.g3stars{font-size:22px;letter-spacing:.15em;position:static;background:none;animation:none;color:#ffd84a;text-shadow:0 0 8px #ffcf33}
 .g3rname{font:900 12px system-ui;letter-spacing:.3em;color:#fffa;margin-top:2px}.g3name{font:900 24px system-ui;margin-top:6px}.g3sub{font:600 13px system-ui;color:#e8e0ffcc;margin-top:4px}
 .g3new{position:absolute;right:-10px;top:-12px;background:#ff3b30;color:#fff;font:900 13px system-ui;padding:4px 10px;border-radius:12px;transform:rotate(8deg);box-shadow:0 2px 8px #0008}
+.g3skip{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:3;background:#0007;color:#fff;border:1px solid #fff8;border-radius:16px;padding:6px 12px;font:800 13px system-ui}
 .g3hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;color:#fff8;font:700 12px system-ui;letter-spacing:.1em;pointer-events:none;animation:g3tw 1.2s ease-in-out infinite alternate}
 #gacha.g3.res{display:flex;align-items:center;justify-content:center}
 .g3res{position:relative;width:min(94vw,440px);max-height:90vh;overflow:auto;padding:16px 14px;border-radius:22px;background:linear-gradient(180deg,#24183ef2,#120c22f2);border:2px solid #ffe9a0aa;box-shadow:0 0 40px #ffcf3355;text-align:center}
@@ -3520,7 +3521,7 @@ function runGacha(times,after){
   const top=mk("div","g3top");top.append(mk("b",null,"✦ SNOW FESTIVAL GACHA ✦"),mk("small",null,times>1?times+"連":"1回"));g.append(top);
   const msg=mk("div","g3msg");g.append(msg);
   const rev=mk("div","g3rev");g.append(rev);
-  const hint=mk("div","g3hint","タップで進む ・ 長押しでスキップ");g.append(hint);
+  const hint=mk("div","g3hint","景品が出たらタップで結果へ");g.append(hint);
   const resize=()=>{const W=innerWidth,H=innerHeight;G.R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";G.cam.aspect=W/H;G.cam.fov=W/H<.7?44:34;G.cam.updateProjectionMatrix();};resize();addEventListener("resize",resize);
   // 状態
   const pre=best===3&&Math.random()<.5?2:best===2&&Math.random()<.35?1:best; // 昇格演出
@@ -3553,11 +3554,10 @@ function runGacha(times,after){
     if(best>=3)SND.jingle("treasure");else if(best>=2)SND.jingle("up");else SND.play("coin",{vol:.5});
     if(kaku)setTimeout(()=>SND.jingle("rare"),500);}
   // 入力: タップで次へ、長押しで最後まで
-  let downT=0;g.onpointerdown=()=>{downT=performance.now();};
-  g.onpointerup=()=>{if(done)return;if(performance.now()-downT>600){skipAll=true;finish();return;}
-    if(ph==="card"){finish();}
-    else if(ph!=="spin"){ // 演出を早送り
-      if(ph==="drop"||ph==="wait"||ph==="promo"){t=99;}}};
+  // 操作: 演出中のタップでは飛ばさない(誤タップ対策)。景品が出たあとにタップで結果へ。飛ばしたいときは右上の「スキップ」
+  const openedAt=performance.now();
+  const skipB=mk("button","g3skip","スキップ ▶▶");skipB.onclick=e=>{e.stopPropagation();if(!done&&performance.now()-openedAt>500)finish();};g.append(skipB);
+  g.onclick=e=>{if(done||e.target===skipB)return;if(ph==="card"&&t>.6)finish();};
   function loop(now){
     raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;const T_=now/1000;
     G.star.rotation.y+=dt*2;G.ringMat.color.setHSL((T_*.1)%1,.8,.65);G.rimA.intensity=24+8*Math.sin(T_*3);G.rimB.intensity=24+8*Math.cos(T_*2.5);
