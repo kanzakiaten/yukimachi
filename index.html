@@ -3304,13 +3304,13 @@ const PET_AB={atk:"近くの敵にかみつく(攻撃力の{v}%)",fire:"離れ�
   twin:"切った木が増えることがある({v}%)",guard:"受けるダメージ -{v}%・体力が少し回復",map:"隠し場所が地図に遠くから見える(+{v}m)"};
 const PET_BASE={atk:30,fire:40,spd:5,coin:5,mat:20,regen:.6,catcoin:10,crew:10,collect:6,chop:12,twin:10,guard:6,map:10};
 const PETS={
-  wolf:{rr:2,i:"🐺",n:"子狼 シロ",ab:"atk",v:30},rabbit:{rr:2,i:"🐰",n:"雪うさぎ モチ",ab:"spd",v:5},
-  penguin:{rr:2,i:"🐧",n:"ペンギン ペン",ab:"coin",v:5},fox:{rr:2,i:"🦊",n:"キツネ コン",ab:"mat",v:20},
-  owl:{rr:2,i:"🦉",n:"フクロウ ホー",ab:"map",v:10},snowman:{rr:2,i:"⛄",n:"雪だるま ユッキー",ab:"regen",v:.6},
-  cat:{rr:2,i:"🐱",n:"ネコ タマ",ab:"catcoin",v:10},bird:{rr:2,i:"🐦",n:"シマエナガ チュン",ab:"crew",v:10},
-  deer:{rr:3,i:"🦌",n:"白い子鹿 ユキ",ab:"collect",v:6},bear:{rr:3,i:"🐻",n:"子グマ クー",ab:"chop",v:15},
-  gwolf:{rr:3,i:"✨",n:"黄金の子狼 コガネ",ab:"atk",v:35,d:"かみつく({v}%)・得るコイン +10%"},panda:{rr:3,i:"🐼",n:"パンダ ササ",ab:"twin",v:12},
-  unicorn:{rr:3,i:"🦄",n:"ユニコーン ルナ",ab:"guard",v:8},dragon:{rr:3,i:"🐉",n:"子ドラゴン ドラ",ab:"fire",v:45}
+  wolf:{rr:2,i:"🐺",n:"子狼 シロ",ab:"atk",v:30,look:{c:0xb8c4d4,b:0xf4f8ff,e:"cat",t:"fluffy"}},rabbit:{rr:2,i:"🐰",n:"雪うさぎ モチ",ab:"spd",v:5,look:{c:0xffffff,e:"bunny",t:"puff",x:["nose"]}},
+  penguin:{rr:2,i:"🐧",n:"ペンギン ペン",ab:"coin",v:5,look:{c:0x2a3048,b:0xffffff,e:"none",t:"none",bk:0xffa030,w:"flip",x:["faceW"]}},fox:{rr:2,i:"🦊",n:"キツネ コン",ab:"mat",v:20,look:{c:0xe8772e,b:0xfff6ea,e:"cat",t:"fluffy",x:["muzzle"]}},
+  owl:{rr:2,i:"🦉",n:"フクロウ ホー",ab:"map",v:10,look:{c:0x8a5a3a,b:0xf6e6c8,e:"tuft",t:"none",bk:0xf2b632,w:"bird",x:["faceW"],f:1}},snowman:{rr:2,i:"⛄",n:"雪だるま ユッキー",ab:"regen",v:.6,look:{c:0xffffff,e:"none",t:"none",x:["bucket","scarf","carrot"],pc:0xd8283a}},
+  cat:{rr:2,i:"🐱",n:"ネコ タマ",ab:"catcoin",v:10,look:{c:0xf2a24a,b:0xfff6ea,e:"cat",t:"long",x:["stripes"],pc:0xd47a2a}},bird:{rr:2,i:"🐦",n:"シマエナガ チュン",ab:"crew",v:10},
+  deer:{rr:3,i:"🦌",n:"白い子鹿 ユキ",ab:"collect",v:6,look:{c:0xf6f8ff,b:0xffffff,e:"cat",t:"puff",x:["antler","spots"],pc:0xdfe8ff}},bear:{rr:3,i:"🐻",n:"子グマ クー",ab:"chop",v:15,look:{c:0x8a5a36,b:0xd8b48a,e:"round",t:"puff",x:["muzzle"]}},
+  gwolf:{rr:3,i:"✨",n:"黄金の子狼 コガネ",ab:"atk",v:35,d:"かみつく({v}%)・得るコイン +10%",look:{c:0xf2c240,b:0xfff3c8,e:"cat",t:"fluffy",x:["sparkle"]}},panda:{rr:3,i:"🐼",n:"パンダ ササ",ab:"twin",v:12,look:{c:0xffffff,e:"round",t:"puff",x:["panda"],pc:0x22222a}},
+  unicorn:{rr:3,i:"🦄",n:"ユニコーン ルナ",ab:"guard",v:8,look:{c:0xfdfbff,e:"cat",t:"mane",x:["horn1","mane"],pc:0xff9ad8}},dragon:{rr:3,i:"🐉",n:"子ドラゴン ドラ",ab:"fire",v:45,look:{c:0x5ccf74,b:0xfff3c0,e:"none",t:"long",w:"bat",x:["horns2","spikes"],pc:0xfff8e0,f:1}}
 };
 // ---- 追加のペット50種(ぬいぐるみ風。見た目は look の組み合わせで作る) ----
 // look: c=体 b=おなか e=耳 t=しっぽ w=羽 bk=くちばし x=飾り pc=模様の色 f=飛ぶ
@@ -3603,7 +3603,105 @@ function accModel(id){const g=new THREE.Group();const o=(r,c,x,y,z,sx=1,sy=1,sz=
   if(id==="acc_halo"){const h=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,28),new THREE.MeshBasicMaterial({color:0xfff3a0,toneMapped:false}));h.rotation.x=Math.PI/2;h.position.y=.28;g.add(h);}
   return g;}
 let petObj=null,petSt={x:0,y:0,cd:0,tg:null,kind:""};
+// ---- キューブ風のペット: 大きな四角い頭に短い手足。顔は大きなうるうるの目・ほっぺ・小さな口 ----
+function cubePet(k){const L_=PETS[k].look,X=L_.x||[],pc=L_.pc||0x3a3a44,C_=L_.c,fly=!!L_.f;
+  const o=group(0,0),body=group(0,0,o),legs=[],wings=[];let tail=null;
+  const T=(c,op)=>{const m=new THREE.MeshToonMaterial({color:c,gradientMap:grad});if(op){m.transparent=true;m.opacity=op;}return m;};
+  const RB=(w,h,d,r=.06)=>{const sh=new THREE.Shape(),x0=-w/2,y0=-h/2;sh.moveTo(x0+r,y0);sh.lineTo(x0+w-r,y0);sh.quadraticCurveTo(x0+w,y0,x0+w,y0+r);sh.lineTo(x0+w,y0+h-r);sh.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);sh.lineTo(x0+r,y0+h);sh.quadraticCurveTo(x0,y0+h,x0,y0+h-r);sh.lineTo(x0,y0+r);sh.quadraticCurveTo(x0,y0,x0+r,y0);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.01,d-r*2),bevelEnabled:true,bevelThickness:r,bevelSize:r*.9,bevelSegments:3,curveSegments:4});g.translate(0,0,-(d-r*2)/2);return g;};
+  const op=X.includes("jelly")?.72:0;
+  const bx=(w,h,d,c,x,y,z,par=body,r=.05,ol=true)=>{const m=new THREE.Mesh(RB(w,h,d,Math.max(.004,Math.min(r,w/2-.005,h/2-.005,d/2-.004))),T(c,op));m.position.set(x,y,z);m.castShadow=true;par.add(m);if(ol&&typeof addOutline==="function")try{addOutline(m);}catch(e){}return m;};
+  const flat=(geo,c,x,y,z,par)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);par.add(m);return m;};
+  // 体と頭
+  const ghost=X.includes("ghost"),noLegs=ghost||X.includes("tentacles")||X.includes("jelly");
+  const BY=noLegs?.2:.3,HY=noLegs?.66:.78,HW=.66,HH=.58,HD=.58;
+  bx(.5,.38,.58,C_,0,BY,-.02,body,.08);
+  if(L_.b)bx(.36,.26,.04,L_.b,0,BY-.01,.27,body,.04,false);
+  const head=group(0,0,body);head.position.set(0,HY,.02);
+  bx(HW,HH,HD,C_,0,0,0,head,.12);
+  const F=HD/2+.003; // 顔の面
+  const mzz=(L_.b&&!X.includes("faceW"))||X.includes("muzzle");if(mzz)bx(.24,.14,.05,X.includes("muzzle")?(L_.b||0xfff4e8):L_.b,0,-.16,F+.005,head,.05,false);
+  if(X.includes("faceW"))bx(.54,.4,.03,L_.b||0xffffff,0,-.03,F-.005,head,.1,false);
+  if(X.includes("panda")){for(const s_ of [-1,1]){const p=flat(new THREE.CircleGeometry(.09,20),pc,s_*.15,.02,F+.006,head);p.scale.set(1,1.25,1);p.rotation.z=s_*-.4;}}
+  if(X.includes("mask"))bx(.6,.13,.04,pc,0,.02,F-.005,head,.05,false);
+  // 目: 大きな黒い目に光を2つ(うるうる)
+  const darkC=new THREE.Color(C_).getHSL({}).l<.22&&!X.includes("faceW");
+  for(const s_ of [-1,1]){const e=flat(new THREE.CircleGeometry(.074,24),0x1c1a20,s_*.155,.0,F+.022,head);e.scale.y=1.12;
+    if(darkC){const rim=flat(new THREE.CircleGeometry(.092,24),0xf4f0ea,s_*.155,0,F+.016,head);rim.scale.y=1.12;}
+    flat(new THREE.CircleGeometry(.029,16),0xffffff,s_*.155-.024,.034,F+.024,head);flat(new THREE.CircleGeometry(.013,12),0xffffff,s_*.155+.026,-.03,F+.024,head);
+    const bl=flat(new THREE.CircleGeometry(.05,20),0xffa8bc,s_*.245,-.1,F+.018,head);bl.scale.y=.55;bl.material.transparent=true;bl.material.opacity=.85;}
+  // 口・くちばし・鼻
+  if(L_.bk){bx(.13,.07,.08,L_.bk,0,-.09,F+.04,head,.03);}
+  else if(X.includes("snout")){bx(.18,.12,.08,0xff9ab0,0,-.1,F+.03,head,.05);for(const s_ of [-1,1])flat(new THREE.CircleGeometry(.018,10),0x7a3a4a,s_*.035,-.1,F+.072,head);}
+  else if(X.includes("carrot")){const n=part(new THREE.ConeGeometry(.045,.2,8),0xff8a1a,0,-.06,F+.1,head);n.rotation.x=Math.PI/2;}
+  else if(X.includes("trunk")){bx(.12,.26,.12,C_,0,-.2,F+.05,head,.05);}
+  else{const mz=mzz?.03:0.01;flat(new THREE.CircleGeometry(.022,12),0x5a3a3a,0,-.075,F+.012+mz,head).scale.set(1.3,.8,1);
+    for(const s_ of [-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(.022,.006,5,12,Math.PI),new THREE.MeshBasicMaterial({color:0x5a3a3a}));m.rotation.z=Math.PI;m.position.set(s_*.022,-.105,F+.013+mz);head.add(m);}}
+  if(X.includes("nose"))flat(new THREE.CircleGeometry(.028,12),0xffa0b4,0,-.07,F+.03,head);
+  if(X.includes("whisker"))for(const s_ of [-1,1])for(const dy of [0,-.035]){const w=box(.14,.008,.008,0x5a4a4a,s_*.3,-.08+dy,F+.01,head);w.rotation.z=s_*(dy?-.1:.08);}
+  // 耳
+  const E_=L_.e;for(const s_ of [-1,1]){
+    if(E_==="cat"){const e=part(new THREE.ConeGeometry(.14,.24,4),C_,s_*.2,HH/2+.1,-.06,head);e.rotation.y=Math.PI/4;e.rotation.z=s_*-.18;const ei=part(new THREE.ConeGeometry(.075,.13,4),0xffb0c4,s_*.2,HH/2+.08,.02,head,false);ei.rotation.y=Math.PI/4;ei.rotation.z=s_*-.18;}
+    if(E_==="round"||E_==="small"){const r=E_==="small"?.08:.12;const e=part(new THREE.CylinderGeometry(r,r,.09,18),C_,s_*.24,HH/2+.05,-.06,head);e.rotation.x=Math.PI/2;flat(new THREE.CircleGeometry(r*.55,14),0xffc0d0,s_*.24,HH/2+.05,-.012,head);}
+    if(E_==="bunny"){const e=bx(.11,.34,.07,C_,s_*.13,HH/2+.17,-.05,head,.05);e.rotation.z=s_*-.12;const ei=flat(new THREE.PlaneGeometry(.06,.26),0xffb0c4,s_*.13,HH/2+.17,-.012,head);ei.rotation.z=s_*-.12;}
+    if(E_==="floppy"){const e=bx(.1,.26,.14,X.includes("fluff")?pc:new THREE.Color(C_).multiplyScalar(.8).getHex(),s_*(HW/2+.04),-.02,0,head,.05);e.rotation.z=s_*.15;}
+    if(E_==="big"){bx(.06,.36,.3,C_,s_*(HW/2+.06),0,-.04,head,.03);}
+    if(E_==="tri"){const e=part(new THREE.ConeGeometry(.07,.15,4),C_,s_*(HW/2+.02),HH/2-.04,0,head);e.rotation.z=s_*-1.2;}
+    if(E_==="tuft"){const e=part(new THREE.ConeGeometry(.06,.16,4),C_,s_*.22,HH/2+.06,-.02,head);e.rotation.z=s_*-.35;}}
+  // 飾り
+  if(X.includes("horns2"))for(const s_ of [-1,1]){const h=part(new THREE.ConeGeometry(.045,.16,8),k==="devil"?0x2a1a3a:(L_.pc&&k==="dragon"?pc:0xfff0d0),s_*.15,HH/2+.07,-.04,head);h.rotation.z=s_*-.25;}
+  if(X.includes("horn1")){const h=part(new THREE.ConeGeometry(.05,.26,12),0xf2c240,0,HH/2+.12,.06,head);h.rotation.x=.3;}
+  if(X.includes("antler"))for(const s_ of [-1,1]){const a=box(.03,.22,.03,0xc8a070,s_*.14,HH/2+.12,-.05,head);a.rotation.z=s_*-.3;const b=box(.025,.1,.025,0xc8a070,s_*.2,HH/2+.18,-.05,head);b.rotation.z=s_*-1.1;}
+  if(X.includes("antenna"))for(const s_ of [-1,1]){const a=box(.015,.2,.015,0x2a2a33,s_*.12,HH/2+.1,0,head);a.rotation.z=s_*-.3;orb(.04,pc,s_*.15,HH/2+.2,0,head,false);}
+  if(X.includes("crest"))for(let q=0;q<3;q++)bx(.06,.1+(q===1?.05:0),.08,k==="phoenix"?0xffd84a:0xe8303a,0,HH/2+.05+(q===1?.03:0),.12-q*.1,head,.03);
+  if(X.includes("tuft"))bx(.05,.1,.05,C_,0,HH/2+.05,.05,head,.02);
+  if(X.includes("leaf")){const l=bx(.16,.03,.1,0x4ac46a,.06,HH/2+.05,0,head,.015);l.rotation.z=-.4;}
+  if(X.includes("halo")){const h=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,8,24),new THREE.MeshBasicMaterial({color:0xfff3a0,toneMapped:false}));h.rotation.x=Math.PI/2.4;h.position.set(0,HH/2+.16,-.04);head.add(h);}
+  if(X.includes("bow"))for(const s_ of [-1,1]){const w=part(new THREE.ConeGeometry(.07,.13,4),0x8ad8ff,s_*.1,HH/2+.04,.08,head);w.rotation.z=s_*Math.PI/2;}
+  if(X.includes("bucket")){bx(.36,.2,.36,pc,0,HH/2+.1,0,head,.04);bx(.46,.04,.46,pc,0,HH/2+.01,0,head,.02);}
+  if(X.includes("scarf")){bx(.56,.08,.62,0x3a78e0,0,BY+.2,-.02,body,.04);bx(.1,.22,.05,0x3a78e0,.14,BY+.05,.3,body,.03);}
+  if(X.includes("cap"))bx(HW+.02,.14,HD+.02,pc,0,HH/2-.05,0,head,.08);
+  if(X.includes("neckband"))bx(.54,.07,.62,pc,0,BY+.18,-.02,body,.035);
+  if(X.includes("beard"))bx(.1,.12,.06,0xf4f0ea,0,-HH/2-.02,F-.02,head,.04);
+  if(X.includes("bolts"))for(const s_ of [-1,1]){const b=part(new THREE.CylinderGeometry(.05,.05,.08,10),pc,s_*(HW/2+.03),0,0,head);b.rotation.z=Math.PI/2;}
+  if(X.includes("marks"))for(const s_ of [-1,1])bx(.04,.1,.02,pc,s_*.1,.2,F,head,.015,false);
+  if(X.includes("sparkle"))for(const [x,y] of [[-.22,.22],[.24,.18]]){const st=part(new THREE.OctahedronGeometry(.04),0xffffff,x,y,F+.01,head,false);st.material=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});}
+  if(X.includes("mane"))for(let q=0;q<9;q++){const a=q/8*Math.PI;bx(.12,.12,.12,pc,Math.cos(a)*(HW/2+.02),Math.sin(a)*(HH/2+.02)-.02,-.1,head,.04);}
+  if(X.includes("stripes")){if(k==="bee"){for(let q=0;q<2;q++)bx(.52,.06,.6,pc,0,BY-.08+q*.14,-.02,body,.03);}else for(let q=0;q<3;q++)bx(.05,.12,.02,pc,(q-1)*.09,HH/2-.08,F-.004,head,.015,false);}
+  if(X.includes("spots")){const rr2=rng(k.length*13+7);for(let q=0;q<6;q++){const sp=flat(new THREE.CircleGeometry(.04+rr2()*.03,12),pc,(rr2()-.5)*.36,BY+(rr2()-.5)*.26,.282,body);}
+    for(let q=0;q<4;q++){const s_=q%2?1:-1;const sp=flat(new THREE.CircleGeometry(.04+rr2()*.02,12),pc,s_*.252,BY+(rr2()-.5)*.24,(rr2()-.5)*.4,body);sp.rotation.y=s_*Math.PI/2;}}
+  if(X.includes("spikes"))for(let q=0;q<3;q++){const sp=part(new THREE.ConeGeometry(.06,.12,4),pc,0,BY+.24,.1-q*.16,body);sp.rotation.x=-.2;}
+  if(X.includes("shell"))bx(.62,.24,.64,pc,0,BY+.24,-.04,body,.1);
+  if(X.includes("fluff")){const fc=L_.pc||0xffffff;for(const [x,y,z] of [[-.2,.12,.2],[.2,.12,.2],[-.2,.12,-.22],[.2,.12,-.22],[0,.2,0],[-.22,-.04,0],[.22,-.04,0]])bx(.22,.22,.22,fc,x,BY+y,z-.02,body,.09);
+    for(const [x,z] of [[-.22,0],[.22,0],[0,-.2]])bx(.2,.18,.2,fc,x,HH/2+.02,z,head,.08);}
+  if(X.includes("tentacles"))for(let q=0;q<6;q++){const a=q/6*6.283;bx(.08,.14,.08,C_,Math.cos(a)*.18,.02,Math.sin(a)*.18,body,.035);}
+  if(ghost)for(let q=0;q<4;q++)bx(.13,.12,.13,C_,(q-1.5)*.13,.02,.16,body,.05);
+  // 羽
+  if(L_.w)for(const s_ of [-1,1]){const w=group(0,0,body);w.position.set(s_*.27,BY+.08,-.05);
+    if(L_.w==="bat"){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.3,.16);sh.lineTo(.26,.02);sh.lineTo(.32,-.06);sh.lineTo(.18,-.04);sh.lineTo(.12,-.12);sh.lineTo(0,0);const mm=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshToonMaterial({color:k==="seiryu"?0x8ac0ff:k==="dragon"?0x8fe8a4:0x9a6ad8,side:THREE.DoubleSide,gradientMap:grad}));mm.scale.set(s_,1,1);mm.rotation.y=s_*.4;w.add(mm);}
+    else if(L_.w==="angel"){for(let q=0;q<3;q++)bx(.06,.16-q*.03,.12,0xffffff,s_*(.05+q*.07),.04-q*.03,0,w,.03);}
+    else if(L_.w==="bug"){const m=bx(.03,.16,.24,0xdff4ff,s_*.05,.12,0,w,.03,false);m.material.transparent=true;m.material.opacity=.6;}
+    else if(L_.w==="flip"){bx(.06,.24,.14,C_,s_*.02,-.04,0,w,.03);}
+    else bx(.06,.22,.3,k==="phoenix"?0xffd84a:new THREE.Color(C_).multiplyScalar(.85).getHex(),s_*.02,0,0,w,.03);
+    wings.push(w);}
+  // しっぽ
+  const T_=L_.t;if(T_&&T_!=="none"){tail=group(0,0,body);tail.position.set(0,BY+.04,-.32);
+    if(T_==="puff")bx(.14,.14,.12,C_,0,0,-.02,tail,.06);
+    if(T_==="long"){const t=bx(.08,.08,.3,C_,0,.08,-.12,tail,.035);t.rotation.x=-.5;}
+    if(T_==="curl"){bx(.1,.18,.1,C_,0,.12,-.04,tail,.04);bx(.1,.1,.12,C_,0,.22,.02,tail,.04);}
+    if(T_==="fluffy"){const t=bx(.18,.18,.3,C_,0,.12,-.12,tail,.08);t.rotation.x=-.6;bx(.12,.12,.1,L_.b||0xfff0e0,0,.22,-.24,tail,.05);}
+    if(T_==="ring")for(let q=0;q<4;q++)bx(.11,.09,.11,q%2?pc:C_,0,.04+q*.08,-.04-q*.04,tail,.04);
+    if(T_==="fin"){const t=bx(.24,.04,.12,C_,0,0,-.06,tail,.02);}
+    if(T_==="mane")for(let q=0;q<3;q++)bx(.1,.1,.1,pc,0,.02-q*.07,-.04-q*.05,tail,.04);
+    if(T_==="nine")for(let q=0;q<9;q++){const a=(q-4)*.3;const t=bx(.1,.3,.1,0xffffff,Math.sin(a)*.18,.18+Math.cos(a)*.05,-.06,tail,.05);t.rotation.z=-a;bx(.08,.06,.08,pc,Math.sin(a)*.32,.18+Math.cos(a)*.18,-.06,tail,.03);}
+    if(T_==="devil"){const t=bx(.03,.03,.3,0x2a1a3a,0,.08,-.12,tail,.012);t.rotation.x=-.5;const tip=part(new THREE.ConeGeometry(.05,.08,3),0x2a1a3a,0,.16,-.27,tail,false);tip.rotation.x=-1.2;}}
+  // 足
+  if(!noLegs&&!fly){const fc=C_===0xffffff||C_===0xfafafa?0xf0e4e8:new THREE.Color(C_).multiplyScalar(.85).getHex();
+    for(const [x,z] of [[-.15,.16],[.15,.16],[-.15,-.2],[.15,-.2]]){const j=group(x,z,body);j.position.y=BY-.16;bx(.13,.14,.13,fc,0,-.06,0,j,.045);legs.push(j);}}
+  else if(fly&&!noLegs)for(const s_ of [-1,1]){const j=group(s_*.12,.12,body);j.position.y=BY-.18;bx(.08,.06,.1,0x6a4a3a,0,0,0,j,.025);legs.push(j);}
+  o.scale.setScalar(.85);return {o,body,legs,fly,wings,tail};}
 function petModel(k){
+  if(PETS[k]&&PETS[k].look)return cubePet(k);
   if(k==="wolf"||k==="gwolf"||k==="fox"){const v=wolfModel(false,k==="gwolf"?"gold":k==="fox"?"fox":"pup");v.bar.visible=false;v.o.scale.setScalar(.6);return v;}
   if(k==="bear"){const v=bearModel();v.bar.visible=false;v.o.scale.setScalar(.55);return v;}
   const o=group(0,0),body=group(0,0,o),legs=[];
@@ -3835,7 +3933,7 @@ function prizeIconMake(kind,id){const c=kind==="pet"?PETS[id]:COS[id];if(!c||c.i
           else{x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,r*.7,0,7);x.fill();}}
         x.restore();c.img=cv.toDataURL("image/png");}
     }
-  else{const v=petModel(id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);if(v.fly)v.o.position.y=0;c.img=shot(v.o,c.rr,{yaw:(["bird","rabbit","penguin","owl","cat","unicorn","dragon"].includes(id)||c.look)?.2:id==="dragon"?.45:.7,zoom:2.5});}}catch(e){console.warn("icon",id,e);}}
+  else{const v=petModel(id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);if(v.fly)v.o.position.y=0;c.img=shot(v.o,c.rr,{yaw:(id==="bird"||c.look)?.35:id==="dragon"?.45:.7,zoom:2.5});}}catch(e){console.warn("icon",id,e);}}
 for(const id in COS){COS[id]._k="cos";COS[id]._id=id;}for(const id in PETS){PETS[id]._k="pet";PETS[id]._id=id;}
 const prizeIc=c=>{if(c&&!c.img&&c._k)prizeIconMake(c._k,c._id);return c&&c.img?c.img:c.i;};
 let trailT=0;
@@ -3957,11 +4055,11 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🏠 プレイ中のメニューからタイトルへ戻れる"]],
+  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"k";
+const UPD_VER=UPD[0][0]+"l";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
