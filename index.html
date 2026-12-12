@@ -1861,7 +1861,7 @@ function padState(p){
   const key=padKey(p);
   if(!key)return {ic:"🏆",name:"すべて強化済み",lv:"",cost:1,coin:!p.wood,lock:null,max:true,key:null};
   if(/^tw\d$/.test(key)){const t=TOWERS[+key[2]];return {ic:"🏯",name:t.ruin?"壊れたやぐらを直す":"やぐらを建てる",lv:t.ruin?"修理なら安い":"新しく建てる",cost:towerCost(t),coin:false,lock:null,max:false,key};}
-  if(key==="gacha"){const tk=meta2().tk;return {custom:true,ic:"🎰",name:"ガチャ小屋",l2:tk>0?"🎫 ガチャ券で回す(のこり"+tk+")":"コインで1回まわす",cost:tk>0?1:gachaCost(),coin:true,tk:tk>0,key};}
+  if(key==="gacha"){const tk=meta2().tk;return {custom:true,ic:"🎰",name:"ガチャ小屋",l2:"🎫"+tk+"枚 ・ 🪙"+gachaCost()+"で1回",l3:"立ち止まると選べる(10連も)",key};}
   if(key==="req"){const q=S.req;if(!q)return {custom:true,ic:"📜",name:"お願いの掲示板",l2:"いまはお願いなし",l3:"しばらく待とう",key:null};
     const ok=q.kind==="mat"?matHave(q.k)>=q.n:q.got;return {custom:true,ic:"📜",name:q.who.length>7?"町の人のお願い":q.who+"のお願い",l2:reqText(),l3:ok?"✅ 届けられる! 立ち止まろう":q.kind==="mat"?"いま "+Math.min(matHave(q.k),q.n)+" / "+q.n:"地図の金色の点へ",ok,key};}
   if(key==="trade")return {ic:"💎",name:"記憶のかけらと交換",lv:"交換 "+(S.traded||0)+"回",cost:Math.round(300*(1+.5*(S.stage-1))*(1+.3*(S.traded||0))),coin:true,lock:null,max:false,key};
@@ -1893,6 +1893,17 @@ function padDraw(p,on){
   else{const k=Math.min(1,paid/s.cost);r(26,104,204,16,8);x.fillStyle="#0008";x.fill();if(k>0){r(26,104,Math.max(16,204*k),16,8);x.fillStyle=s.coin?"#ffd33d":"#c8925a";x.fill();}
     richText(x,(s.coin?"🪙 ":"🪵 ")+paid+" / "+s.cost,128,148,29,"#ffe27a");}
   p.tex.needsUpdate=true;}
+// 町のガチャ: 立ち止まるとメニュー(1回・10連、ガチャ券かコイン)。いちど離れるまでは開き直さない
+let gachaPadLock=false;
+function openTownGacha(){const m=meta2(),c1=gachaCost(),c10=c1*9;
+  sheet("🎰 ガチャ小屋",body=>{
+    body.append(mk("div","sub","🎫 ガチャ券 "+m.tk+" 枚 ・ 🪙 "+S.coins+(m.kakuhen>0?"\n🌈 確変中(のこり"+m.kakuhen+"回)":"")+"\n10連はSR以上が1つ確定。コインの10連は1回分おトク。"));
+    const go=(n,pay)=>{closeSheet();pay();runGacha(n,()=>{});};
+    body.append(rowEl("🎫","1回まわす(ガチャ券)","🎫 ×1","まわす",m.tk<1,()=>go(1,()=>{m.tk--;})));
+    body.append(rowEl("🎫","10連まわす(ガチャ券)","🎫 ×10","まわす",m.tk<10,()=>go(10,()=>{m.tk-=10;})));
+    body.append(rowEl("🪙","1回まわす(コイン)","🪙 "+c1,"まわす",S.coins<c1,()=>go(1,()=>{S.coins-=c1;})));
+    body.append(rowEl("🪙","10連まわす(コイン)","🪙 "+c10+"(1回分おトク)","まわす",S.coins<c10,()=>go(10,()=>{S.coins-=c10;})));
+    const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);});}
 function padsUpdate(dt){
   if(Math.hypot(P.x-padLast.x,P.y-padLast.y)>.5)padStill=0;else padStill+=dt;padLast={x:P.x,y:P.y};
   padT-=dt;
@@ -1904,18 +1915,18 @@ function padsUpdate(dt){
     if(!p.m){padArt(p);if(p.k==="tw"){p.m.material.depthTest=false;p.m.renderOrder=6;}} /* やぐら跡の看板は、がれきに隠れないよう手前に描く */
     p.m.visible=!titleOn&&!(p.k==="tw"&&towerOn(p.ti));if(p.k==="tw"&&towerOn(p.ti))continue;p.m.position.x=U(p.x);p.m.position.z=U(p.y);
     const on=Math.abs(P.x-p.x)<46&&Math.abs(P.y-p.y)<29;
+    if(p.k==="gacha"&&!on)gachaPadLock=false;
     padDraw(p,on);
     if(!on||paused||padStill<.2||padT>0)continue;
     const s=padState(p);if(s.max||s.lock||!s.key)continue;
     if(s.key==="req"){if(s.ok&&!gachaBusy){padT=1;reqDone();}continue;}
-    if(s.key==="gacha"&&s.tk){if(!gachaBusy&&padStill>.6){padT=1.5;meta2().tk--;runGacha(1);}continue;}
+    if(s.key==="gacha"){if(!gachaBusy&&!gachaPadLock&&padStill>.5){gachaPadLock=true;openTownGacha();}continue;}
     const k=s.key;let paid=padPaid(k);
     if(s.mat&&s.mat.have<s.mat.need){if(padT<=0){padT=2.5;say(MATS[s.mat.k].i+" "+MATS[s.mat.k].n+"が "+(s.mat.need-s.mat.have)+" 足りない("+MATWHY[s.mat.k]+")",3);}continue;}
     if(s.coin){if(S.coins<=0)continue;const a=Math.min(S.coins,Math.max(1,Math.ceil(s.cost/28)),s.cost-paid);S.coins-=a;paid+=a;padT=.06;SND.play("coin2",{vol:.35,gap:.12});}
     else{if(S.carry<=0)continue;S.carry--;paid++;padT=.07;SND.play("wood",{vol:.3,gap:.07,vary:.2});fly(V(U(P.x),1,U(P.y)),V(U(p.x),.2,U(p.y)),0xc89a5a,.25,.3);}
     S.padPaid[k]=paid;
     if(paid>=s.cost&&/^tw\d$/.test(k)){S.padPaid[k]=0;const t=TOWERS[+k[2]];S.tw[t.i]=1;S.tower=S.tw.filter(Boolean).length;SND.jingle("up");pop(p.x,p.y,t.ruin?"修理!":"完成!","#7dff9a",true);say("🏯 やぐらが"+(t.ruin?"直った":"建った")+"!(兵舎で兵士を雇うと上から敵を撃つ)",4);save();continue;}
-    if(paid>=s.cost&&k==="gacha"){S.padPaid[k]=0;padT=1.5;runGacha(1);continue;}
     if(paid>=s.cost){S.padPaid[k]=0;if(s.mat){S.mat[s.mat.k]=Math.max(0,matHave(s.mat.k)-s.mat.need);}
       if(k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
       else if(k==="trade"){S.soul++;S.traded=(S.traded||0)+1;say("💎 記憶のかけらを1つ手に入れた(遺産の間で使える)",3);}
@@ -3118,6 +3129,7 @@ function openMenu(){
     body.append(mk("div","sec","冒険"));
     body.append(rowEl("🏛️","遺産の間","かけらで永続強化・キャラ解放 (💎"+S.soul+")","開く",0,()=>openMeta(false)));
     body.append(rowEl("📈","記録","最高ステージ "+S.best+" ・ 倒した敵 "+S.kills+" ・ 冒険 "+(S.meta.runs||0)+"回"));
+    if(!titleOn)body.append(rowEl("🏠","タイトルにもどる","いまの冒険はセーブされ、続きから遊べる","もどる",false,async()=>{closeSheet();if(ENDLESS){leaveEndless();return;}try{await save();}catch(e){}location.reload();}));
     const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);
   });
 }
