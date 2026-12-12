@@ -32,6 +32,48 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 #banner b{display:block;font:900 36px "DotGothic16",system-ui;letter-spacing:3px}
 #banner span{font:700 15px "DotGothic16",system-ui}
 #banner.show{animation:ban 3.4s ease-out}
+/* ---- コンボ ---- */
+#combo{position:fixed;right:10px;top:42%;z-index:5;pointer-events:none;text-align:center;font-family:"DotGothic16",system-ui;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000a;line-height:1}
+#combo b{display:block;font-size:44px;font-weight:900}#combo span{font-size:13px;font-weight:900;letter-spacing:.1em}#combo small{display:block;font-size:13px;color:#ffe27a;font-weight:900}
+#combo.c2 b{color:#8ae0ff}#combo.c3 b{color:#ffd84a;text-shadow:0 0 14px #ffcf33,0 2px 0 #000}#combo.c4 b{background:linear-gradient(90deg,#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+#combo.bump b{animation:cbump .25s ease-out}@keyframes cbump{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+#wavebox{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);z-index:4;background:#2a0a0ad0;color:#ffd0c0;border:2px solid #ff6a4a;border-radius:12px;padding:4px 12px;font:900 14px "DotGothic16",system-ui;pointer-events:none}
+/* ---- タイトルの追加ボタン ---- */
+.tbtns2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px auto 0;max-width:340px}
+.tb2{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px!important;position:relative;min-height:0!important}.tb2 .ic{font-size:22px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center}.tb2 small{font-size:12px;font-weight:900}
+#tnews.new::after{content:"NEW";position:absolute;right:-4px;top:-6px;background:#ff3b30;color:#fff;font:900 10px system-ui;border-radius:8px;padding:2px 5px}
+#tgacha[data-n]:not([data-n=""])::after{content:"🎫" attr(data-n);position:absolute;right:-4px;top:-6px;background:#ffcf33;color:#3a2a00;font:900 10px system-ui;border-radius:8px;padding:2px 5px}
+.ttitle{text-align:center;color:#ffe27a;font:900 14px "DotGothic16",system-ui;text-shadow:0 2px 4px #000;margin-top:-4px;min-height:1px}
+/* ---- ガチャ ---- */
+#gacha[hidden]{display:none!important}
+#gacha{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#3a2a5a,#0e0a1e);display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:"DotGothic16",system-ui;color:#fff}
+#gacha.rainbow{animation:grain 1.2s linear infinite}
+@keyframes grain{0%{background:radial-gradient(circle at 50% 40%,#ff5a5a,#2a0a2a)}25%{background:radial-gradient(circle at 50% 40%,#ffd84a,#2a1a0a)}50%{background:radial-gradient(circle at 50% 40%,#6ae06a,#0a2a1a)}75%{background:radial-gradient(circle at 50% 40%,#5ab8ff,#0a1a2a)}100%{background:radial-gradient(circle at 50% 40%,#b07aff,#1a0a2a)}}
+.gst{position:relative;width:240px;height:380px}
+.gmach{position:absolute;left:20px;top:0;width:200px;height:300px}
+.gdome{position:absolute;left:10px;top:0;width:180px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffcc,#bfe8ff55 40%,#5ab8ff33);border:5px solid #fff;box-shadow:inset 0 0 0 0 #0000,0 0 24px #5ab8ff88;
+  background-image:radial-gradient(circle at 30% 70%,#ff5a5a 0 16px,transparent 17px),radial-gradient(circle at 60% 75%,#ffd84a 0 16px,transparent 17px),radial-gradient(circle at 45% 55%,#6ae06a 0 16px,transparent 17px),radial-gradient(circle at 72% 50%,#b07aff 0 16px,transparent 17px),radial-gradient(circle at 25% 45%,#5ab8ff 0 16px,transparent 17px),radial-gradient(circle at 35% 30%,#ffffffaa,#bfe8ff44 45%)}
+.gbody{position:absolute;left:0;top:150px;width:200px;height:150px;border-radius:18px;background:linear-gradient(#ff4a6a,#c8283a);border:5px solid #fff;box-shadow:0 8px 0 #7a1020}
+.gknob{position:absolute;left:70px;top:190px;width:60px;height:60px;border-radius:50%;background:#ffd84a;border:5px solid #fff;box-shadow:inset 0 -6px 0 #c8a020}
+.gmach.shake{animation:gshake .12s linear 7}.gmach.shake .gknob{animation:gknob .9s ease-in-out}
+@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-1deg)}75%{transform:translateX(6px) rotate(1deg)}}
+@keyframes gknob{to{transform:rotate(360deg)}}
+.gcap{position:absolute;left:85px;top:240px;width:70px;height:70px;border-radius:50%;opacity:0;border:4px solid #fff;background:linear-gradient(#fff 50%,#888 50%)}
+.gcap.drop{animation:gdrop .6s cubic-bezier(.3,1.6,.5,1) forwards}.gcap.up{animation:gup .6s ease-out forwards}
+.gcap.r0{background:linear-gradient(#fff 50%,#aab 50%)}.gcap.r1{background:linear-gradient(#fff 50%,#5ab8ff 50%);box-shadow:0 0 18px #5ab8ff}.gcap.r2{background:linear-gradient(#fff 50%,#c58aff 50%);box-shadow:0 0 24px #c58aff}
+.gcap.r3{background:conic-gradient(#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff,#ff5a5a);box-shadow:0 0 40px #ffd84a,0 0 80px #fff}
+@keyframes gdrop{0%{opacity:1;transform:translateY(-60px) scale(.6)}100%{opacity:1;transform:translateY(60px) scale(1.2)}}
+@keyframes gup{0%{opacity:1;transform:translateY(60px) scale(1.2)}50%{transform:translateY(40px) scale(1.7)}100%{opacity:1;transform:translateY(60px) scale(1.4)}}
+.gtxt{position:absolute;left:-40px;right:-40px;top:330px;text-align:center;font-size:30px;font-weight:900;text-shadow:0 3px 0 #000}.gtxt.hot{font-size:44px;color:#ffe27a;animation:wblink .18s steps(2) 8;text-shadow:0 0 18px #ff5a5a,0 3px 0 #000}
+.gskip{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#0008;color:#fff;border:1px solid #fff8;border-radius:16px;padding:6px 12px;font:700 13px system-ui}
+.gres{width:min(92vw,420px);max-height:86vh;overflow:auto;background:#1a1430ee;border:3px solid #ffd84a;border-radius:18px;padding:14px;text-align:center}
+.ghd{font-size:22px;font-weight:900;color:#ffe27a;margin-bottom:8px}.glist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.gcard{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;background:#ffffff12;border-radius:12px;padding:6px 8px;border-left:6px solid #889}
+.gcard .ic{grid-row:1/3;width:48px;height:48px;font-size:34px;display:flex;align-items:center;justify-content:center}.gcard b{font-size:16px}.gcard small{font-size:12px;color:#d8d0f0}
+.gcard.r1{border-color:#5ab8ff}.gcard.r2{border-color:#c58aff;background:#c58aff22}.gcard.r3{border-color:#ffd84a;background:linear-gradient(90deg,#ffd84a33,#ff8ab033,#8ae0ff33);animation:gglow 1s ease-in-out infinite alternate}
+@keyframes gglow{from{box-shadow:0 0 6px #ffd84a}to{box-shadow:0 0 18px #ffd84a}}
+.gres.multi .gcard{padding:3px 8px}.gkaku{margin:6px 0 10px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff5a5a,#ffd84a,#6ae06a,#5ab8ff,#b07aff);border-radius:10px;padding:6px;text-shadow:0 2px 0 #000}
+
 /* イベントのワーニング画面 */
 #warn{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;--c:#ff3b30;--c2:#2a0505;--tx:#fff}
 #warn.on{display:block;animation:wfade 3s ease-in-out forwards}
@@ -561,6 +603,7 @@ span.ic>.gi{width:82%;height:82%;vertical-align:middle;background-size:contain}
   <div id="ovsc"></div><div id="ovst"></div><div id="ovwait"></div>
   <div class="mcbtns"><button class="mc" id="ovmeta" disabled>🏛 遺産の間へ</button><button class="mc" id="ovtitle" disabled>タイトルへもどる</button></div>
 </div>
+<div id="combo" hidden><b>0</b><span>COMBO</span><small>×1.00</small></div><div id="wavebox" hidden></div><div id="gacha" hidden></div>
 <div id="modal" hidden></div>
 <div id="story" hidden><div class="sbox"><div class="sname">📜 語り部</div><div id="stext"></div><div id="snext">▼ つぎへ</div></div><button id="sskip">スキップ</button></div>
 <div id="stagecard" hidden><div class="sc"><div class="scact" id="scact"></div><div class="scno" id="scno"></div><div class="scname" id="scname"></div><div class="scrows" id="scrows"></div><button class="mc big" id="scgo">出発!</button></div></div>
@@ -792,7 +835,7 @@ var thunderN=0,galeT=0,alchAcc=0;
 const heroReach=()=>62+Math.min(30,(C().range||0)+RS("range")); // 狩人と遺物を合わせても+30まで
 const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"))*(1+RS("atk"))*(1+(nightF>.5?RS("night"):0));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5+RS("cap"));
-const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1)*(galeT>0&&L("gale")?2:1);
+const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1)*(galeT>0&&L("gale")?2:1)*(pet()==="rabbit"?1.05:1);
 const BASE_RATE = 0.24;
 const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard"))*(1+RS("crew")); // きこり1人あたり 本/秒
 let toast="", toastT=0;
@@ -1004,7 +1047,7 @@ const coinMul=()=>mod()==="storm"?1.6:1;
 const gateLocked=()=>S.stage%3===0&&!S.bossDown; // 3ステージごとに城門の主がいる
 const R_=id=>(S.relics&&S.relics[id])||0;
 const need=b=>Math.max(1,Math.ceil(b.cost*(C().cost||1)*Math.pow(.9,R_("plan"))*Math.pow(.75,R_("hoard"))*Math.max(.5,1-RS("plan"))));
-const coins=n=>Math.round(n*(C().coin||1)*(1+.3*R_("gold"))*(1+.8*R_("greed"))*(1+.05*perkLv("coin"))*coinMul()*Math.max(.2,1+RS("coin")));
+const coins=n=>Math.round(n*petCoin()*(C().coin||1)*(1+.3*R_("gold"))*(1+.8*R_("greed"))*(1+.05*perkLv("coin"))*coinMul()*Math.max(.2,1+RS("coin")));
 let paused=false,heroRef=null,titleOn=true;
 function reloadGame(){try{sessionStorage.setItem("yk-skip","1");}catch(_){}location.reload();}
 let SKIP=false;try{SKIP=sessionStorage.getItem("yk-skip")==="1";sessionStorage.removeItem("yk-skip");}catch(_){}
@@ -1114,6 +1157,7 @@ async function newLoop(nk,bonus){
   S.coins=perkLv("start")*15;paused=true;await save();try{sessionStorage.removeItem("yk-skip");}catch(_){}location.reload();
 }
 function stageClear(){
+  if(ENDLESS)return;
   if(clearShown)return;clearShown=true;
   if(isFinalClear()){SND.jingle("clear");banner("🌸 最後の町が完成!","春の泉はすぐそこだ");setTimeout(endingFlow,3200);return;}
   SND.jingle("clear");banner("🏰 町が完成!",TH.n+"に人々が暮らしはじめた");
@@ -1555,7 +1599,7 @@ function hauling(dt){
 }
 function payCheck(b){
   if(b.repair){ if(S.paid>=need(b)){SND.play("repair");S.paid=0;b.broken=false;b.hp=b.max;S.fb=(S.fb||[]).filter(i=>i!==b.i);say("🔧 柵を修理した!",3);save();} return; }
-    if(S.paid>=need(b)){SND.jingle("build");S.built++;S.paid=0;{const pp=PLOTS[S.built-1];if(pp)pp.hp=pp.max=bmax();}if(S.built%5===0)S.picks++;const r=coins(8+S.built*3);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
+    if(S.paid>=need(b)){SND.jingle("build");S.built++;quest("build");S.paid=0;{const pp=PLOTS[S.built-1];if(pp)pp.hp=pp.max=bmax();}if(S.built%5===0)S.picks++;const r=coins(8+S.built*3);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
     if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 城壁が完成! 町は安全だ。遺物を手に入れた",6);}
     else if(S.built===PLOTS.length) say("🧱 次は町の囲いを城壁にしよう(オオカミは外側から来る)",6);
     save();}
@@ -1581,7 +1625,7 @@ function update(dt){
   for(const t of trees){if(t.wait>0&&!t.gone){t.wait=Math.max(0,t.wait-dt);if(t.wait===0&&inTown(t)){t.gone=true;t.wait=Infinity;}}}
   picksUpdate(dt);
   const t=trees.find(t=>!t.wait&&near(t,45));
-  if(t&&S.carry<cap()&&chop>Math.max(.06,.3/(1+S.axe*.15)/(C().chop||1)/(1+RS("chop")))){chop=0;SND.play("chop",{vol:.55,gap:.06});S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")+RS("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=(curse("thin")?3:4)){t.hits=0;t.wait=L("forest")?2.5:REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
+  if(t&&S.carry<cap()&&chop>Math.max(.06,.3/(1+S.axe*.15)/(C().chop||1)/(1+RS("chop"))/(wx()==="sun"?1.3:1)/(pet()==="bear"?1.15:1))){chop=0;addCombo("chop");quest("wood");SND.play("chop",{vol:.55,gap:.06});S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")+RS("twin")?1:0));t.hits=(t.hits||0)+1;if(t.hits>=(curse("thin")?3:4)){t.hits=0;t.wait=L("forest")?2.5:REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
 
   take+=dt;
   if(near(PILE,45)&&S.pile>0&&S.carry<cap()&&take>.06){take=0;S.pile--;S.carry++;}
@@ -1637,7 +1681,7 @@ function buy(u){
   say(u.n+" が Lv"+S[u.k]+" になった"); trig(heroRef,"power",.8); save();
 }
 function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.bear?.55:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
-  foe.dead=.01;const c=coins(foe.coin||foeCoin())*(blood>0?2:1);if(blood>0)dropMats(foe);S.coins+=c;if(S.st)S.st.earn+=c;hp=Math.min(maxHp(),hp+8*R_("leech")+RS("leech"));dropMats(foe);if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
+  foe.dead=.01;const c=Math.round(coins(foe.coin||foeCoin())*(blood>0?2:1)*comboMul());addCombo("kill");stat("kills");quest("kill");if(foe.bear){stat("bear");quest("bear");}if(blood>0)dropMats(foe);S.coins+=c;if(S.st)S.st.earn+=c;hp=Math.min(maxHp(),hp+8*R_("leech")+RS("leech"));dropMats(foe);if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
   if(L("fear"))for(const o of wolves){if(o!==foe&&!o.dead&&!o.boss&&!o.gold&&Math.hypot(o.x-foe.x,o.y-foe.y)<320)o.flee=3;}
   if(foe.gold){const pool=legPool().sort(()=>Math.random()-.5).slice(0,2);pool.forEach(id=>gain(id));rareSeen("gold");SND.jingle("treasure");banner("✨ 黄金の狼を倒した!","伝説の遺物「"+pool.map(id=>RELICS[id].n).join("」「")+"」を手に入れた","rare");save();}
   if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
@@ -1727,7 +1771,7 @@ const PADS=[
 ];
 // 次に強化する項目を決める(順番どおり。最大・未解放は飛ばす)
 function padKey(p){
-  if(p.k==="hire")return "hire";if(p.k==="trade")return "trade";
+  if(p.k==="hire")return "hire";if(p.k==="trade")return "trade";if(p.k==="gacha")return "gacha";if(p.k==="req")return "req";
   if(p.order){const cnt={};for(const k of p.order){cnt[k]=(cnt[k]||0)+1;const u=upOf(k);if((S[k]||0)<cnt[k]&&!upMax(u))return k;}return null;}
   let best=null,bl=1e9;for(const k of p.keys){const u=upOf(k);if(upMax(u)||upLock(u))continue;const lv=S[k]||0;if(lv<bl){bl=lv;best=k;}}return best;
 }
@@ -1744,6 +1788,9 @@ if(!S.mat||typeof S.mat!=="object")S.mat={};if(!Array.isArray(S.cacheOpen))S.cac
 function padState(p){
   const key=padKey(p);
   if(!key)return {ic:"🏆",name:"すべて強化済み",lv:"",cost:1,coin:!p.wood,lock:null,max:true,key:null};
+  if(key==="gacha"){const tk=meta2().tk;return {custom:true,ic:"🎰",name:"ガチャ小屋",l2:tk>0?"🎫 ガチャ券で回す(のこり"+tk+")":"コインで1回まわす",cost:tk>0?1:gachaCost(),coin:true,tk:tk>0,key};}
+  if(key==="req"){const q=S.req;if(!q)return {custom:true,ic:"📜",name:"お願いの掲示板",l2:"いまはお願いなし",l3:"しばらく待とう",key:null};
+    const ok=q.kind==="mat"?matHave(q.k)>=q.n:q.got;return {custom:true,ic:"📜",name:q.who.length>7?"町の人のお願い":q.who+"のお願い",l2:reqText(),l3:ok?"✅ 届けられる! 立ち止まろう":q.kind==="mat"?"いま "+Math.min(matHave(q.k),q.n)+" / "+q.n:"地図の金色の点へ",ok,key};}
   if(key==="trade")return {ic:"💎",name:"記憶のかけらと交換",lv:"交換 "+(S.traded||0)+"回",cost:Math.round(300*(1+.5*(S.stage-1))*(1+.3*(S.traded||0))),coin:true,lock:null,max:false,key};
   if(key==="hire"){const n=Math.min(4,S.tower||0),room=n>(S.soldiers||0);return {ic:"🛡",name:"兵士を雇う",lv:"兵士 "+Math.min(4,S.soldiers||0)+"/"+n,cost:soldierCost(),coin:true,lock:!room?(n<4?"やぐらが必要":"満員"):null,max:false,key};}
   const u=upOf(key),lv=S[key]||0,mk_=UPMAT[key],mat=mk_?{k:mk_,need:matNeed(key,lv),have:matHave(mk_)}:null;
@@ -1756,9 +1803,14 @@ function padArt(p){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.94),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2+.42;m.position.y=.06+Math.sin(.42)*.97;m.renderOrder=2;scene.add(m);
   p.m=m;p.cv=x;p.tex=tex;p.key="";}
 function padDraw(p,on){
-  const s=padState(p),paid=s.key?padPaid(s.key):0,key=[s.name,s.lv,s.cost,paid,s.lock,s.max,on,s.mat?s.mat.have:"",ICONV].join("|");if(key===p.key)return;p.key=key;
+  const s=padState(p),paid=s.key?padPaid(s.key):0,key=[s.name,s.lv,s.l2,s.l3,s.cost,paid,s.lock,s.max,on,s.mat?s.mat.have:"",ICONV].join("|");if(key===p.key)return;p.key=key;
   const x=p.cv;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,512,320);x.setTransform(2,0,0,2,0,0);x.__ol=5;
   const r=(a,b,w,hh,rr)=>{x.beginPath();x.moveTo(a+rr,b);x.arcTo(a+w,b,a+w,b+hh,rr);x.arcTo(a+w,b+hh,a,b+hh,rr);x.arcTo(a,b+hh,a,b,rr);x.arcTo(a,b,a+w,b,rr);x.closePath();};
+  if(s.custom){r(6,6,244,148,22);x.fillStyle=on?"#3a2a08f0":"#2a1438eb";x.fill();x.lineWidth=7;x.strokeStyle=s.ok?"#7dff9a":"#ff9ad8";x.stroke();
+    richText(x,s.ic+" "+s.name,128,46,s.name.length>7?Math.max(22,Math.floor(230/(s.name.length+1.6))):33,"#fff");richText(x,s.l2,128,86,s.l2.length>11?Math.max(18,Math.floor(232/(s.l2.length+1))):26,"#ffe0f4");
+    if(s.l3)richText(x,s.l3,128,128,s.l3.length>12?20:24,s.ok?"#7dff9a":"#cfe0ff");
+    else{const k=Math.min(1,paid/s.cost);r(26,108,204,14,7);x.fillStyle="#0008";x.fill();if(k>0){r(26,108,Math.max(14,204*k),14,7);x.fillStyle="#ffd33d";x.fill();}richText(x,s.tk?"🎫 立ち止まると回る":"🪙 "+paid+" / "+s.cost,128,146,24,"#ffe27a");}
+    p.tex.needsUpdate=true;return;}
   r(6,6,244,148,22);x.fillStyle=s.lock?"#1a2233e6":on?"#3a2a08f0":"#0e1a2eeb";x.fill();x.lineWidth=7;x.setLineDash(s.max||s.lock?[]:[16,10]);x.strokeStyle=s.max?"#7dff9a":s.lock?"#7a8499":on?"#fff3b0":"#ffd36b";x.stroke();x.setLineDash([]);
   richText(x,s.ic+" "+s.name,128,50,s.name.length>7?Math.max(22,Math.floor(230/(s.name.length+1.6))):35,"#fff");
   richText(x,s.lv+(s.mat&&!s.max&&!s.lock?"   "+MATS[s.mat.k].i+" "+Math.min(s.mat.have,s.mat.need)+"/"+s.mat.need:""),128,88,28,s.mat&&s.mat.have<s.mat.need&&!s.max&&!s.lock?"#ffb0a0":"#cfe0ff");
@@ -1781,11 +1833,14 @@ function padsUpdate(dt){
     padDraw(p,on);
     if(!on||paused||padStill<.2||padT>0)continue;
     const s=padState(p);if(s.max||s.lock||!s.key)continue;
+    if(s.key==="req"){if(s.ok&&!gachaBusy){padT=1;reqDone();}continue;}
+    if(s.key==="gacha"&&s.tk){if(!gachaBusy&&padStill>.6){padT=1.5;meta2().tk--;runGacha(1);}continue;}
     const k=s.key;let paid=padPaid(k);
     if(s.mat&&s.mat.have<s.mat.need){if(padT<=0){padT=2.5;say(MATS[s.mat.k].i+" "+MATS[s.mat.k].n+"が "+(s.mat.need-s.mat.have)+" 足りない("+MATWHY[s.mat.k]+")",3);}continue;}
     if(s.coin){if(S.coins<=0)continue;const a=Math.min(S.coins,Math.max(1,Math.ceil(s.cost/28)),s.cost-paid);S.coins-=a;paid+=a;padT=.06;SND.play("coin2",{vol:.35,gap:.12});}
     else{if(S.carry<=0)continue;S.carry--;paid++;padT=.07;SND.play("wood",{vol:.3,gap:.07,vary:.2});fly(V(U(P.x),1,U(P.y)),V(U(p.x),.2,U(p.y)),0xc89a5a,.25,.3);}
     S.padPaid[k]=paid;
+    if(paid>=s.cost&&k==="gacha"){S.padPaid[k]=0;padT=1.5;runGacha(1);continue;}
     if(paid>=s.cost){S.padPaid[k]=0;if(s.mat){S.mat[s.mat.k]=Math.max(0,matHave(s.mat.k)-s.mat.need);}
       if(k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
       else if(k==="trade"){S.soul++;S.traded=(S.traded||0)+1;say("💎 記憶のかけらを1つ手に入れた(遺産の間で使える)",3);}
@@ -1834,7 +1889,7 @@ function dayUpdate(dt){
   S.tod=((S.tod||0)+dt/DAY_LEN)%1; const t=S.tod;
   if(nightF>.5&&!titleOn&&Math.random()<dt/28)SND.howl(.35+Math.random()*.25);
   nightF=t<.5?0:t<.6?(t-.5)/.1:t<.88?1:t<.98?1-(t-.88)/.1:0;
-  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(nt){nightRaid();setTimeout(()=>SND.howl(.8),1600);}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
+  const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(!nt)setTimeout(newWeather,2500);if(nt){nightRaid();setTimeout(()=>SND.howl(.8),1600);}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
 }
 function cutting(dt){
   const n=Math.min(12,workers());
@@ -1865,7 +1920,7 @@ function combat(dt){
   if(hp===null) hp=S.hp>0?Math.min(S.hp,maxHp()):maxHp();
   sell+=dt;
   if(near(SHOP,60)&&S.carry>0&&sell>.1){sell=0;S.carry--;SND.play("coin2",{vol:.3,gap:.15});const sv=coins(1)*(mod()==="caravan"?1.5:1),got=Math.floor(sv)+(Math.random()<sv%1?1:0);S.coins+=got;if(S.st)S.st.earn+=got;if(popT<=0){pop(SHOP.x,SHOP.y,"🪙+"+got,"#ffcf33");popT=.3;}}
-  hurtT=Math.max(0,hurtT-dt);galeT=Math.max(0,galeT-dt);
+  hurtT=Math.max(0,hurtT-dt);galeT=Math.max(0,galeT-dt);extrasUpdate(dt);
   if(L("alchemy")&&S.carry>0){alchAcc+=S.carry*.05*dt;if(alchAcc>=1){const g=coins(Math.floor(alchAcc));alchAcc%=1;S.coins+=g;if(S.st)S.st.earn+=g;}}
   if(L("banner"))for(const f of FENCE){if(!f.broken&&f.hp<f.max)f.hp=Math.min(f.max,f.hp+f.max*.015*dt);}
   if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*(1+RS("fire"))*dt); else if(hurtT<=0||aurora>0) hp=Math.min(maxHp(),hp+(aurora>0?maxHp()*.05*dt:0)+RS("regen")*dt+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
@@ -1946,6 +2001,7 @@ function combat(dt){
     if(!(w.frozen>0)&&(mode!=="flee"||w.gold)&&(wIn===hIn?hd<Math.max(58,heroReach()+6)+(w.bear?12:0):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=w.bear?2.2:1.5;if(w.bear)SND.at("w_growl",w.x,w.y,{vol:.7,gap:.5,rate:.6,vary:.05});w.bite=0;const dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));if(L("shadow")&&Math.random()<.25){pop(P.x,P.y,"すり抜け!","#c8b8ff",true);}else{hp-=dd;galeT=3;if(L("reflect")){w.hp-=dd*.5;w.flash=.2;if(w.hp<=0)killWolf(w);}if(L("icecore")){w.frozen=2;for(let k=0;k<6;k++)fly(V(U(w.x),.6,U(w.y)),V(U(w.x)+Math.random()-.5,1.4,U(w.y)+Math.random()-.5),0xbfe8ff,.4,.25);}}hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0&&L("phoenix")&&!S.phx){S.phx=1;hp=maxHp();hurtT=0;for(const w of wolves)if(!w.boss&&Math.hypot(w.x-P.x,w.y-P.y)<300)w.flee=3;for(let k=0;k<20;k++)fly(V(U(P.x),.3,U(P.y)),V(U(P.x)+Math.random()*3-1.5,2.5,U(P.y)+Math.random()*3-1.5),0xff9a3a,.7,.35);warn("🪶 不死鳥の羽","炎の中からよみがえった!(このステージではあと0回)","rare");}
+  if(hp<=0&&ENDLESS){hp=0;endlessOver();return;}
   if(hp<=0){
     hp=maxHp();S.carry=0;P.x=FIRE.x;P.y=FIRE.y;wolves.length=0;spawn=15;joy=null;chest=null;blizzard=0;deer=null;star=null;aurora=0;blood=0;
     if(PERMADEATH){die();return;}
@@ -2083,7 +2139,7 @@ function picksUpdate(dt){
     if(p.wait>0){p.wait-=dt;if(p.wait<=0){p.g.visible=true;}continue;}
     p.life-=dt;if(p.life<=0){scene.remove(p.g);PICKS.splice(i,1);continue;}
     if(L("magnet")){if(p.hx===undefined){p.hx=p.x;p.hy=p.y;}const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy);if(d<280&&d>1){const v=Math.min(d,300*dt);p.x+=dx/d*v;p.y+=dy/d*v;p.g.position.x=U(p.x);p.g.position.z=U(p.y);}}
-    if(Math.hypot(P.x-p.x,P.y-p.y)<44){S.mat[p.k]=matHave(p.k)+1;SND.play("coin",{vol:.35,gap:.08,rate:1.3});pop(p.x,p.y,MATS[p.k].i+"+1","#fff3c0");
+    if(Math.hypot(P.x-p.x,P.y-p.y)<44){S.mat[p.k]=matHave(p.k)+1;quest("mat");SND.play("coin",{vol:.35,gap:.08,rate:1.3});pop(p.x,p.y,MATS[p.k].i+"+1","#fff3c0");
       if(firstMat){firstMat=false;say(MATS[p.k].i+" 素材を拾った! 武器屋・集会所の強化に使う(キャラ画面で確認できる)",5);}
       if(p.res>0){p.wait=p.res;p.g.visible=false;if(p.hx!==undefined){p.x=p.hx;p.y=p.hy;p.g.position.x=U(p.x);p.g.position.z=U(p.y);}}else{scene.remove(p.g);PICKS.splice(i,1);}}}
   for(const c of CACHES){if(c.open)continue;if(Math.hypot(P.x-c.x,P.y-c.y)<52)openCache(c);}
@@ -2713,7 +2769,7 @@ function draw(now,dt){
   { const n=nightF; _c.set(TH.sky).lerp(NIGHT_SKY,n*.88);if(seasonOn&&SEASON)glowMat.color.setScalar(.55+.35*Math.sin(T*2.6)+.15*Math.sin(T*7.3)+n*.5); /* 季節の電球をちかちか光らせる(夜はより明るく) */if(aurora>0)_c.lerp(_rc.set(0x3fc7a0).lerp(_rc.clone().set(0x8a5ad8),.5+.5*Math.sin(T*.7)),.45*Math.min(1,aurora/2));if(blood>0)_c.lerp(_rc.set(0x7a1a1a),.45*Math.min(1,blood/2)); scene.background.copy(_c); scene.fog.color.copy(_c);
     hemi.intensity=TH.hi*(1-.55*n); sun.intensity=TH.si*(1-.8*n); sun.color.set(TH.sun).lerp(_c.set(0x7f9bff),n*.7); rim.intensity=.5*(1-.4*n);
     glow.intensity=3+n*4; R.toneMappingExposure=TH.ex*(1-.12*n);
-    const cl=$("clock");const ct=n>.5?"🌙 夜":"☀️ 昼";if(cl.dataset.v!==ct){cl.dataset.v=ct;cl.textContent=ct;cl.classList.toggle("n",n>.5);} }
+    const cl=$("clock");const ct=(n>.5?"🌙 夜":"☀️ 昼")+(wx()!=="snow"?" "+WEATHER[wx()].i:"");if(cl.dataset.v!==ct){cl.dataset.v=ct;cl.textContent=ct;cl.classList.toggle("n",n>.5);} }
   drawWolves(dt);
   for(const p of PICKS){if(!p.g.visible)continue;p.m.position.y=.25+Math.sin(T*3+p.x)*.06;p.m.rotation.y+=dt*1.5;p.ring.material.opacity=.45+.3*Math.sin(T*4+p.y);}
   for(const c of CACHES){if(!c.open)c.glow.material.opacity=.22+.14*Math.sin(T*3);}
@@ -2812,7 +2868,7 @@ function draw(now,dt){
 
   if(titleOn){const a=T*.1;cam.position.set(Math.sin(a)*13,21,1.5+Math.cos(a)*13);cam.lookAt(0,.4,1.5);prevCam=false;}
   else{const ch=(isPC()?25:27)*ZOOM;cam.position.lerp(V(px,ch,pz+7.5*ZOOM),prevCam?Math.min(1,dt*6):1);prevCam=true;cam.lookAt(cam.position.x,.3,cam.position.z-8.4*ZOOM*cam.position.y/ch);}
-  scene.fog.near=45*Math.max(1,ZOOM);scene.fog.far=90*Math.max(1,ZOOM);
+  {const fk=wx()==="fog"&&!titleOn?.42:1;scene.fog.near=45*Math.max(1,ZOOM)*fk;scene.fog.far=90*Math.max(1,ZOOM)*fk;}
   sun.position.set(px-8,14,pz+6);sun.target.position.set(px,0,pz);
   printT+=dt;
   if(moving&&printT>.2){printT=0;printSide=-printSide;const p=prints[printI++%prints.length],a=hero.o.rotation.y;
@@ -2989,6 +3045,7 @@ $("modal").onclick=e=>{if(e.target.id==="modal"&&$("modal").querySelector(".x"))
 // ---- 保存 ----
 let db=null,user=null,cloudReady=false,saving=false;
 async function save(){
+  if(ENDLESS)return;
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   if(!cloudReady||saving) return;
   saving=true;
@@ -3077,6 +3134,7 @@ function showTitle(){
   $("tver").textContent=(LOOP()?(LOOP()+1)+"周目 ・ ":"")+"最高ステージ "+S.best+" ・ 冒険 "+((S.meta&&S.meta.runs)||0)+"回";
   $("splash").textContent=SPLASH[Math.floor(Math.random()*SPLASH.length)];
   $("title").hidden=false;
+  {const t=$("ttitle");if(t)t.textContent=titleName()?"称号: "+titleName():"";const nb=$("tnews");if(nb)nb.classList.toggle("new",meta2().upd!==UPD_VER);const g=$("tgacha");if(g)g.dataset.n=meta2().tk>0?meta2().tk:"";}
 }
 $("tplay").onclick=()=>{
   if(!S.started&&S.stage===1&&S.built===0){ // 新しい旅: 物語と地図から始める
@@ -3102,6 +3160,308 @@ $("tcred").onclick=()=>sheet("📜 クレジット",body=>{
   body.append(mk("div","sub","このゲームは次の無料素材を使っています。作者の皆さんに感謝します。"));
   for(const [ic,n,d] of [["🏠","建物・やぐらの3Dモデル","Quaternius (quaternius.com) / CC0"],["🖼","UIの枠・ボタン・地図","Kenney UI Pack - Adventure (kenney.nl) / CC0"],["🔔","効果音","lavender.pet CC0 SFX (100 CC0 wood/metal SFX・80 CC0 RPG SFX・100 CC0 SFX 2・breaking/falling/hit) / CC0"],["🎒","描き下ろしアイコン","画面・遺物・素材・地図のアイコン(制作者がChatGPTで作成)"],["⚔","その他のアイコン","game-icons.net — Lorc, Delapouite ほか / CC BY 3.0"],["📜","フォント","DotGothic16 (Fontworks) / SIL OFL"],["🎵","BGM","Snow Stage・Final Boss Battle (MintoDog) / land of snow (haruta) / Happy Town (Guy G. Gamerson) / Snow Theme (Cleyton Kauffman) — OpenGameArt / CC0"],["🔔","ジングル","Beatscribe / Kenney Music Jingles — CC0"],["🌬️","狼の声・環境音","lavender.pet CC0 SFX (creature) / 風・焚き火: garsipal (Red Eclipse ambience) — CC0"],["🐺","キャラ・狼","ゲーム内で作成したオリジナル"]])
     body.append(rowEl(ic,n,d,"",true,()=>{}));});
+// =====================================================================
+// 追加要素: コンボ / デイリーお題 / ガチャ(着せ替え・ペット) / 町の人のお願い / 天気 / 発展ランク / 実績と称号 / 無限モード / お知らせ
+// =====================================================================
+function meta2(){const m=S.meta||(S.meta={});
+  if(typeof m.tk!=="number")m.tk=3; // ガチャ券(はじめに3枚)
+  m.cos=m.cos||{own:[],skin:"",acc:"",trail:""};m.pets=m.pets||{own:[],cur:""};m.gp=m.gp||0;m.st=m.st||{};m.ach=m.ach||{};m.title=m.title||"";
+  return m;}
+meta2();
+const stat=(k,a=1,max=false)=>{const s=meta2().st;s[k]=max?Math.max(s[k]||0,a):(s[k]||0)+a;};
+
+// ---------------- コンボ ----------------
+let combo={n:0,t:0,best:0};
+const comboMul=()=>1+Math.min(30,combo.n)*.05; // 最大2.5倍
+function addCombo(kind){
+  combo.n++;combo.t=kind==="kill"?4:2.4;combo.best=Math.max(combo.best,combo.n);stat("combo",combo.n,true);quest("combo",combo.n,true);
+  const el=$("combo");if(el){el.hidden=false;el.className="c"+(combo.n>=50?4:combo.n>=25?3:combo.n>=10?2:1);el.querySelector("b").textContent=combo.n;
+    el.querySelector("small").textContent="×"+comboMul().toFixed(2);el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");}
+  SND.play("coin",{vol:.25,gap:.03,rate:1+Math.min(24,combo.n)*.045});
+  if(combo.n%10===0){const g=coins(combo.n*(1+S.stage*.5));S.coins+=g;if(S.st)S.st.earn+=g;pop(P.x,P.y-20,combo.n+" COMBO! 🪙+"+g,"#ffe27a",true);
+    if(combo.n%25===0){SND.jingle("rare");warn("🔥 "+combo.n+" COMBO!!","ボーナス 🪙+"+g+" / いまの倍率 ×"+comboMul().toFixed(2),"rare");}else SND.jingle("up");}
+}
+function comboTick(dt){if(combo.n>0){combo.t-=dt;if(combo.t<=0){combo.n=0;const el=$("combo");if(el)el.hidden=true;}}}
+
+// ---------------- デイリーお題 ----------------
+const QDEF={kill:["🐺","狼を{n}匹倒す",[10,20,30]],bear:["🐻","クマを{n}匹倒す",[1,2]],wood:["🪓","木を{n}本切る",[80,150,250]],build:["🏠","建物を{n}軒建てる",[3,5,8]],
+  combo:["🔥","{n}コンボを出す",[15,25,40]],gacha:["🎰","ガチャを{n}回まわす",[1,3]],req:["📜","町の人のお願いを{n}回かなえる",[1,2]],mat:["🎒","素材を{n}個拾う",[8,15]]};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
+function daily(){const m=meta2();if(!m.daily||m.daily.d!==today()){const r=rng(Number(today().replace(/-/g,""))|0),keys=Object.keys(QDEF),q=[];
+    while(q.length<3){const k=keys.splice(Math.floor(r()*keys.length),1)[0],ns=QDEF[k][2];q.push({k,n:ns[Math.floor(r()*ns.length)],p:0,ok:false});}
+    m.daily={d:today(),q,all:false};}
+  return m.daily;}
+function quest(k,a=1,max=false){if(typeof ENDLESS!=="undefined"&&ENDLESS)return;const d=daily();let changed=false;
+  for(const q of d.q){if(q.k!==k||q.ok)continue;q.p=max?Math.max(q.p,a):q.p+a;changed=true;
+    if(q.p>=q.n){q.p=q.n;q.ok=true;const m=meta2();m.tk++;S.soul=(S.soul||0)+1;SND.jingle("up");banner("📅 お題達成!","🎫+1 💎+1");}}
+  if(changed&&!d.all&&d.q.every(q=>q.ok)){d.all=true;meta2().tk+=2;setTimeout(()=>{SND.jingle("rare");warn("📅 今日のお題 ぜんぶ達成!","ボーナス 🎫ガチャ券 +2","rare");},1600);}
+  if(changed)stat("q_"+k,0);}
+function openDaily(){sheet("📅 今日のお題",body=>{const d=daily();
+  body.append(mk("div","sub","毎日3つのお題が変わります。達成するとガチャ券🎫と記憶のかけら💎。3つぜんぶで🎫+2。\nいまのガチャ券: 🎫 "+meta2().tk+" 枚"));
+  for(const q of d.q){const [ic,t]=QDEF[q.k];body.append(rowEl(ic,t.replace("{n}",q.n),(q.ok?"✅ 達成  ":"")+Math.min(q.p,q.n)+" / "+q.n,"",true,()=>{}));}
+  body.append(mk("div","sub",d.all?"🎉 今日はぜんぶ達成! また明日。":"明日の朝(0時)に新しいお題になります。"));});}
+
+// ---------------- 着せ替え・ペット・ガチャ ----------------
+// rr: 1=R 2=SR 3=SSR
+const COS={
+  skin_sky:{t:"skin",rr:1,i:"🩵",n:"空色の服",coat:0x4a9be0,hat:0x2d6fb0},skin_leaf:{t:"skin",rr:1,i:"💚",n:"若草の服",coat:0x6abf4b,hat:0x3f8a2e},
+  skin_sakura:{t:"skin",rr:1,i:"🩷",n:"桜の服",coat:0xf29bb8,hat:0xd96a90},skin_night:{t:"skin",rr:1,i:"💜",n:"夜空の服",coat:0x3b3f73,hat:0x262a52},
+  skin_santa:{t:"skin",rr:2,i:"🎅",n:"サンタの服",coat:0xd8283a,hat:0xf4f0e8},skin_ninja:{t:"skin",rr:2,i:"🥷",n:"忍びの服",coat:0x2a2a33,hat:0x1a1a22},
+  skin_snow:{t:"skin",rr:2,i:"⛄",n:"雪だるまの服",coat:0xf4f6ff,hat:0x3a6ae0},
+  skin_gold:{t:"skin",rr:3,i:"👑",n:"黄金の服",coat:0xf2c240,hat:0xd09a20},skin_king:{t:"skin",rr:3,i:"🤴",n:"王様の服",coat:0x7a2bd2,hat:0xf2c240},
+  acc_santa:{t:"acc",rr:2,i:"🎅",n:"サンタ帽"},acc_cat:{t:"acc",rr:2,i:"🐱",n:"ネコ耳"},acc_flower:{t:"acc",rr:2,i:"🌼",n:"花かんむり"},
+  acc_deer:{t:"acc",rr:2,i:"🦌",n:"トナカイの角"},acc_crown:{t:"acc",rr:3,i:"👑",n:"王冠"},acc_halo:{t:"acc",rr:3,i:"😇",n:"天使の輪"},
+  tr_spark:{t:"trail",rr:2,i:"✨",n:"きらきらの足あと",c:[0xfff3a0,0xffffff]},tr_heart:{t:"trail",rr:2,i:"💗",n:"ハートの足あと",c:[0xff6a9a,0xffb0c8]},
+  tr_snow:{t:"trail",rr:2,i:"❄️",n:"雪の結晶の足あと",c:[0xbfe8ff,0xffffff]},tr_fire:{t:"trail",rr:3,i:"🔥",n:"炎の足あと",c:[0xff8a1a,0xffd84a]},
+  tr_rainbow:{t:"trail",rr:3,i:"🌈",n:"虹の足あと",c:[0xff5a5a,0xffd84a,0x6ae06a,0x5ab8ff,0xb07aff]}
+};
+const PETS={
+  wolf:{rr:2,i:"🐺",n:"子狼 シロ",d:"近くの敵にかみついて戦う"},rabbit:{rr:2,i:"🐰",n:"雪うさぎ モチ",d:"足が5%速くなる"},
+  penguin:{rr:2,i:"🐧",n:"ペンギン ペン",d:"得るコイン +5%"},deer:{rr:3,i:"🦌",n:"白い子鹿 ユキ",d:"落ちている素材を拾ってきてくれる"},
+  bear:{rr:3,i:"🐻",n:"子グマ クー",d:"伐採の速さ +15%"},gwolf:{rr:3,i:"✨",n:"黄金の子狼 コガネ",d:"かみついて戦う・得るコイン +10%"}
+};
+const curSkin=()=>COS[meta2().cos.skin]||null;
+function pet(){return meta2().pets.cur||"";}
+function petCoin(){const k=pet();return k==="penguin"?1.05:k==="gwolf"?1.1:1;}
+const RRN=["N","R","SR","SSR"],RRC=["","#5ab8ff","#c58aff","#ffd84a"];
+function gachaPrize(rr){
+  // 未所持の着せ替え・ペットを優先。持っていればかけらに変わる
+  const m=meta2(),cand=[];
+  for(const id in COS)if(COS[id].rr===rr)cand.push({kind:"cos",id});
+  for(const id in PETS)if(PETS[id].rr===rr)cand.push({kind:"pet",id});
+  if(rr===1){const r=Math.random();if(r<.45){const ids=Object.keys(RELICS).filter(id=>RELICS[id].r===0);return {kind:"rel",id:ids[Math.floor(Math.random()*ids.length)]};}
+    if(r<.75){const ks=Object.keys(MATS),k=ks[Math.floor(Math.random()*ks.length)];return {kind:"mat",k,n:3};}}
+  if(rr===2&&Math.random()<.3){const ids=Object.keys(RELICS).filter(id=>RELICS[id].r===1);return {kind:"rel",id:ids[Math.floor(Math.random()*ids.length)]};}
+  if(rr===3&&Math.random()<.3){const lp=legPool();if(lp.length)return {kind:"rel",id:lp[Math.floor(Math.random()*lp.length)]};}
+  if(rr===0||!cand.length){return Math.random()<.5?{kind:"coin",n:Math.round(30+40*S.stage)}:{kind:"mat",k:Object.keys(MATS)[Math.floor(Math.random()*7)],n:2};}
+  return cand[Math.floor(Math.random()*cand.length)];}
+function rollRarity(){const m=meta2();m.gp++;
+  if(m.kakuhen>0){m.kakuhen--;return Math.random()<.3?3:2;}
+  if(m.gp>=60){m.gp=0;return 3;}
+  const r=Math.random();const rr=r<.03?3:r<.15?2:r<.45?1:0;if(rr===3)m.gp=0;return rr;}
+function applyPrize(p){const m=meta2();let txt="",dup=false;
+  if(p.kind==="cos"){const c=COS[p.id];if(m.cos.own.includes(p.id)){dup=true;S.soul=(S.soul||0)+c.rr;txt="(もう持っている → 💎+"+c.rr+")";}else m.cos.own.push(p.id);return {i:c.i,n:c.n,sub:{skin:"服の色",acc:"頭のかざり",trail:"足あと"}[c.t]+" "+txt,dup};}
+  if(p.kind==="pet"){const c=PETS[p.id];if(m.pets.own.includes(p.id)){dup=true;S.soul=(S.soul||0)+c.rr;txt="(もう仲間 → 💎+"+c.rr+")";}else{m.pets.own.push(p.id);if(!m.pets.cur)m.pets.cur=p.id;}return {i:c.i,n:c.n,sub:"ペット: "+c.d+" "+txt,dup};}
+  if(p.kind==="rel"){S.relics={...S.relics,[p.id]:R_(p.id)+1};if(Array.isArray(m.seen)&&!m.seen.includes(p.id))m.seen.push(p.id);return {rel:p.id,i:RELICS[p.id].icon,n:RELICS[p.id].n,sub:"遺物 ["+TAGNAME[RELICS[p.id].r]+"] "+RELICS[p.id].d};}
+  if(p.kind==="mat"){S.mat[p.k]=matHave(p.k)+p.n;return {i:MATS[p.k].i,n:MATS[p.k].n+" ×"+p.n,sub:"素材"};}
+  const g=p.n;S.coins+=g;return {i:"🪙",n:"コイン ×"+g,sub:"コイン"};}
+let gachaBusy=false;
+function runGacha(times,after){
+  if(gachaBusy)return;gachaBusy=true;const res=[];let kaku=false;
+  for(let i=0;i<times;i++){let rr=rollRarity();if(times>=10&&i===times-1&&!res.some(a=>a.rr>=2)&&rr<2)rr=2;const pr=gachaPrize(rr);const a=applyPrize(pr);a.rr=rr;res.push(a);
+    if(!kaku&&rr>=2&&Math.random()<.12&&!(meta2().kakuhen>0)){kaku=true;meta2().kakuhen=3;}}
+  stat("gacha",times);quest("gacha",times);for(const a of res)if(a.rr===3)stat("ssr");save();
+  const g=$("gacha");g.hidden=false;g.innerHTML="";g.className="";
+  const best=Math.max(...res.map(a=>a.rr));
+  const stage=mk("div","gst"),mach=mk("div","gmach"),cap=mk("div","gcap"),txt=mk("div","gtxt");mach.append(mk("div","gdome"),mk("div","gbody"),mk("div","gknob"));stage.append(mach,cap,txt);g.append(stage);
+  const skip=mk("button","gskip","スキップ ▶▶");g.append(skip);
+  let step=0,tm=[];const T_=(f,ms)=>tm.push(setTimeout(f,ms));
+  const fin=()=>{tm.forEach(clearTimeout);tm=[];showRes();};
+  skip.onclick=fin;
+  // 演出: 機械が揺れる → カプセルが落ちる(色でレア度) → SSRは虹の「激アツ」
+  SND.play("page",{vol:.6});mach.classList.add("shake");
+  const pre=best===3?(Math.random()<.5?2:3):best; // 昇格演出: 先に低い色を見せることがある
+  T_(()=>{cap.className="gcap drop r"+pre;SND.play("coin2",{vol:.6});},900);
+  if(pre<best)T_(()=>{cap.className="gcap drop up r"+best;txt.textContent="……!? 昇格!!";txt.className="gtxt hot";SND.jingle("rare");},1900);
+  if(best===3)T_(()=>{g.classList.add("rainbow");txt.textContent="激アツ!!";txt.className="gtxt hot";SND.jingle("rare");try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160]);}catch(_){}},pre<best?2700:1800);
+  else if(best===2)T_(()=>{txt.textContent="チャンス!";txt.className="gtxt";SND.jingle("up");},1700);
+  T_(fin,best===3?(pre<best?4200:3400):2600);
+  function showRes(){g.className=best===3?"rainbow":"";g.innerHTML="";
+    const box=mk("div","gres"+(times>1?" multi":""));box.append(mk("div","ghd",times>1?"🎰 "+times+"連 の結果":"🎰 結果"));
+    const list=mk("div","glist");
+    for(const a of res){const c=mk("div","gcard r"+a.rr);c.append(a.rel?relicIc(a.rel):iconEl(a.i));c.append(mk("b",null,a.n));c.append(mk("small",null,RRN[a.rr]+" ・ "+a.sub));list.append(c);}
+    box.append(list);
+    if(kaku)box.append(mk("div","gkaku","🌈 確変突入! 次の3回は SR 以上が確定"));
+    const ok=mk("button","mc big","OK");ok.onclick=()=>{g.hidden=true;g.className="";gachaBusy=false;applyLook();after&&after();};box.append(ok);g.append(box);
+    if(best>=3)SND.jingle("treasure");else if(best>=2)SND.jingle("up");else SND.play("coin",{vol:.5});
+    if(kaku){setTimeout(()=>{SND.jingle("rare");},400);}}
+}
+function openGacha(){sheet("🎰 ガチャ",body=>{const m=meta2();
+  body.append(mk("div","sub","🎫 ガチャ券: "+m.tk+" 枚"+(m.kakuhen>0?"   🌈確変中(のこり"+m.kakuhen+"回)":"")+"\n着せ替え・ペット・遺物・素材が当たる。60回で SSR 確定(いま "+m.gp+"/60)。\n確率: SSR 3% / SR 12% / R 30%\nガチャ券はデイリーお題・実績・町の人のお願いでもらえる。町の「ガチャ小屋」ではコインでも回せる。"));
+  body.append(rowEl("🎰","1回まわす","🎫 ×1","まわす",m.tk<1,()=>{m.tk--;closeSheet();runGacha(1,openGacha);}));
+  body.append(rowEl("🎰","10連まわす","🎫 ×10 (SR以上1つ確定)","まわす",m.tk<10,()=>{m.tk-=10;closeSheet();if(!(m.kakuhen>0))m.kakuhen=Math.max(m.kakuhen||0,0);runGacha(10,openGacha);}));
+  body.append(rowEl("👕","きせかえ・ペットを見る","持っているものを装備する","開く",false,()=>openWardrobe()));});}
+function openWardrobe(){sheet("👕 きせかえ・ペット",body=>{const m=meta2();
+  const sec=(t,type,list,cur,set)=>{body.append(mk("div","sec",t));
+    body.append(rowEl("🚫","なし","","選ぶ",cur==="",()=>{set("");}));
+    for(const [id,c] of list){const own=type==="pet"?m.pets.own.includes(id):m.cos.own.includes(id);
+      if(!own){body.append(rowEl("❔","？？？",RRN[c.rr]+" ・ ガチャで出る","",true,()=>{}));continue;}
+      body.append(rowEl(c.i,c.n+(cur===id?"  (装備中)":""),RRN[c.rr]+(c.d?" ・ "+c.d:""),cur===id?"装備中":"装備",cur===id,()=>set(id)));}};
+  const rd=()=>{closeSheet();openWardrobe();};
+  sec("🐾 ペット","pet",Object.entries(PETS),m.pets.cur,id=>{m.pets.cur=id;save();applyLook();rd();});
+  sec("🎩 頭のかざり","acc",Object.entries(COS).filter(([,c])=>c.t==="acc"),m.cos.acc,id=>{m.cos.acc=id;save();applyLook();rd();});
+  sec("👣 足あと","trail",Object.entries(COS).filter(([,c])=>c.t==="trail"),m.cos.trail,id=>{m.cos.trail=id;save();rd();});
+  sec("👕 服の色(選ぶと読み込み直します)","skin",Object.entries(COS).filter(([,c])=>c.t==="skin"),m.cos.skin,id=>{m.cos.skin=id;save();setTimeout(()=>location.reload(),300);});});}
+// 頭のかざり(主人公の頭に付ける)
+let accObj=null;
+function accModel(id){const g=new THREE.Group();const o=(r,c,x,y,z,sx=1,sy=1,sz=1)=>orb(r,c,x,y,z,g,true,sx,sy,sz);
+  if(id==="acc_santa"){part(new THREE.ConeGeometry(.3,.5,14),0xd8283a,0,.25,-.03,g).rotation.x=-.35;part(new THREE.TorusGeometry(.28,.07,8,20),0xf4f0e8,0,.02,0,g).rotation.x=Math.PI/2;o(.08,0xf4f0e8,0,.45,-.2);}
+  if(id==="acc_cat"){for(const s of [-1,1]){const e=part(new THREE.ConeGeometry(.12,.22,4),0x2a2a33,s*.2,.08,0,g);e.rotation.z=s*-.3;const i=part(new THREE.ConeGeometry(.06,.12,4),0xff9ab8,s*.2,.07,.04,g,false);i.rotation.z=s*-.3;}}
+  if(id==="acc_flower"){for(let k=0;k<8;k++){const a=k/8*6.283;o(.07,[0xffd84a,0xff8ab0,0xffffff,0x8ad8ff][k%4],Math.cos(a)*.27,0,Math.sin(a)*.27);}}
+  if(id==="acc_deer"){for(const s of [-1,1]){const an=new THREE.Group();an.position.set(s*.16,0,0);an.rotation.z=s*-.4;g.add(an);part(new THREE.CylinderGeometry(.025,.035,.36,6),0x8a5a33,0,.18,0,an);const t1=part(new THREE.CylinderGeometry(.02,.025,.18,6),0x8a5a33,s*.07,.24,0,an);t1.rotation.z=s*-.9;}o(.06,0xff3030,0,-.25,.32);}
+  if(id==="acc_crown"){const b=part(new THREE.CylinderGeometry(.22,.2,.14,12,1,true),0xf2c240,0,.06,0,g);b.material.side=THREE.DoubleSide;for(let k=0;k<6;k++){const a=k/6*6.283;part(new THREE.ConeGeometry(.05,.14,4),0xf2c240,Math.cos(a)*.21,.18,Math.sin(a)*.21,g,false);}o(.05,0xd8283a,0,.07,.21);}
+  if(id==="acc_halo"){const h=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,28),new THREE.MeshBasicMaterial({color:0xfff3a0,toneMapped:false}));h.rotation.x=Math.PI/2;h.position.y=.28;g.add(h);}
+  return g;}
+let petObj=null,petSt={x:0,y:0,cd:0,tg:null,kind:""};
+function petModel(k){
+  if(k==="wolf"||k==="gwolf"){const v=wolfModel(false,k==="gwolf"?"gold":"pup");v.bar.visible=false;v.o.scale.setScalar(.6);return v;}
+  if(k==="bear"){const v=bearModel();v.bar.visible=false;v.o.scale.setScalar(.55);return v;}
+  const o=group(0,0),body=group(0,0,o),legs=[];
+  if(k==="deer"){orb(.26,0xf6f8ff,0,.72,0,body,true,.85,.85,1.35);const h=group(0,0,body);h.position.set(0,1.1,.34);orb(.15,0xf6f8ff,0,0,0,h,true,.9,1,1.2);orb(.04,0x2a2430,0,-.02,.18,h,false);for(const s of [-1,1]){orb(.03,0x2a2430,s*.08,.04,.12,h,false);orb(.07,0xf6f8ff,s*.14,.12,-.02,h,true,.6,1.3,.5);}
+    for(const [x,z] of [[-.12,.2],[.12,.2],[-.12,-.22],[.12,-.22]]){const j=group(x,z,body);j.position.y=.55;pill(.04,.4,0xf6f8ff,0,-.27,0,j,false);legs.push(j);}o.scale.setScalar(.72);}
+  if(k==="rabbit"){orb(.3,0xffffff,0,.32,0,body,true,1,.9,1.1);const h=group(0,0,body);h.position.set(0,.62,.2);orb(.2,0xffffff,0,0,0,h,true);for(const s of [-1,1]){orb(.08,0xffffff,s*.09,.28,-.03,h,true,.6,1.9,.5);orb(.03,0xd84a6a,s*.08,.03,.18,h,false);}orb(.1,0xffffff,0,.3,-.32,body,false);o.scale.setScalar(.8);}
+  if(k==="penguin"){orb(.3,0x2a2a3a,0,.4,0,body,true,1,1.25,1);orb(.22,0xf4f6ff,0,.36,.12,body,false,1,1.1,.8);const h=group(0,0,body);h.position.set(0,.85,0);orb(.2,0x2a2a3a,0,0,0,h,true);orb(.14,0xf4f6ff,0,-.02,.1,h,false,1,.9,.8);orb(.05,0xffa030,0,-.03,.24,h,false,1,.6,1.4);for(const s of [-1,1])orb(.025,0x111111,s*.07,.04,.19,h,false);
+    for(const s of [-1,1]){const j=group(s*.12,0,body);j.position.y=.12;orb(.07,0xffa030,0,-.08,.06,j,false,1,.4,1.4);legs.push(j);}o.scale.setScalar(.8);}
+  return {o,body,legs};}
+function applyLook(){
+  if(accObj){accObj.parent&&accObj.parent.remove(accObj);accObj=null;}
+  const a=meta2().cos.acc;if(a&&COS[a]&&heroRef&&heroRef.head){accObj=accModel(a);const hb=new THREE.Box3().setFromObject(heroRef.head),top=heroRef.head.worldToLocal(hb.max.clone()).y;accObj.position.set(0,top-.08,0);heroRef.head.add(accObj);}
+  const k=pet();if(petObj&&petSt.kind!==k){petObj.o.parent&&petObj.o.parent.remove(petObj.o);petObj=null;}
+  if(k&&!petObj&&PETS[k]){petObj=petModel(k);petSt.kind=k;petSt.x=P.x-40;petSt.y=P.y+30;}
+}
+function petUpdate(dt){
+  if(!petObj)return;const k=petSt.kind;petObj.o.visible=!titleOn;
+  let tx=P.x-34,ty=P.y+26,fast=false;petSt.cd-=dt;
+  if((k==="wolf"||k==="gwolf")&&!titleOn){let best=null,bd=160;for(const w of wolves){if(w.dead||inn(w.x,w.y)!==inn(P.x,P.y))continue;const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;best=w;}}
+    if(best){tx=best.x;ty=best.y;fast=true;if(Math.hypot(best.x-petSt.x,best.y-petSt.y)<40&&petSt.cd<=0){petSt.cd=1;const dmg=heroAtk()*.3;best.hp-=dmg;best.flash=.15;pop(best.x,best.y,String(Math.round(dmg)),"#cfe8ff");SND.play("hit0",{vol:.35,gap:.1});if(best.hp<=0&&!best.dead)killWolf(best);}}}
+  if(k==="deer"&&!titleOn){let best=-1,bd=240;PICKS.forEach((p,i)=>{if(p.wait>0)return;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;best=i;}});
+    if(best>=0){const p=PICKS[best];tx=p.x;ty=p.y;fast=true;if(Math.hypot(p.x-petSt.x,p.y-petSt.y)<26){S.mat[p.k]=matHave(p.k)+1;quest("mat");pop(p.x,p.y,MATS[p.k].i+"+1","#fff3c0");SND.play("coin",{vol:.3,rate:1.4});
+      if(p.res>0){p.wait=p.res;p.g.visible=false;}else{scene.remove(p.g);PICKS.splice(best,1);}}}}
+  const dx=tx-petSt.x,dy=ty-petSt.y,d=Math.hypot(dx,dy),sp=(fast?speed()*1.25:speed()*1.05)*dt,mv=d>(fast?6:20);
+  if(mv){const s=Math.min(d,sp*(d>200?2:1));petSt.x+=dx/d*s;petSt.y+=dy/d*s;petObj.o.rotation.y=Math.atan2(dx,dy);}
+  petObj.o.position.set(U(petSt.x),0,U(petSt.y));
+  const ph=T*14;(petObj.legs||[]).forEach((l,i)=>l.rotation.x=mv?Math.sin(ph+(i%2?Math.PI:0))*.7:0);
+  if(petObj.body)petObj.body.position.y=mv?Math.abs(Math.sin(ph))*.05:0;
+  if(petObj.tail)petObj.tail.rotation.y=Math.sin(T*8)*.5;}
+let trailT=0;
+function trailUpdate(dt){const t=COS[meta2().cos.trail];if(!t||titleOn)return;trailT-=dt;const mv=Math.hypot(P.x-(trailUpdate.px||P.x),P.y-(trailUpdate.py||P.y))>.5;trailUpdate.px=P.x;trailUpdate.py=P.y;
+  if(mv&&trailT<=0){trailT=.07;const c=t.c[Math.floor(Math.random()*t.c.length)];fly(V(U(P.x)+Math.random()*.4-.2,.15,U(P.y)+Math.random()*.4-.2),V(U(P.x)+Math.random()*.6-.3,.9+Math.random()*.6,U(P.y)+Math.random()*.6-.3),c,.6,.16);}}
+
+// ---------------- 町の人のお願い ----------------
+const REQ_WHO=["パン屋のおばあさん","木こりのトム","宿屋のおかみ","鍛冶屋の親方","小さな女の子","見張りの兵士"];
+function newReq(){const r=Math.random(),who=REQ_WHO[Math.floor(Math.random()*REQ_WHO.length)];
+  if(r<.55){const ks=Object.keys(MATS),k=ks[Math.floor(Math.random()*ks.length)];S.req={kind:"mat",k,n:2+Math.floor(Math.random()*3),who};}
+  else{let q=null;for(let i=0;i<20;i++){const a=Math.random()*6.283,d=MAP*(.45+Math.random()*.35);const c={x:Math.cos(a)*d,y:Math.sin(a)*d};if(!ROCKS.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<o.r+50)&&!inn(c.x,c.y)){q=c;break;}}
+    if(!q){S.req={kind:"mat",k:"stone",n:3,who};}else S.req={kind:"fetch",x:Math.round(q.x),y:Math.round(q.y),got:false,who,dir:dirName(q.x,q.y)};}
+  S.req.rw=Math.round(60+40*S.stage);}
+const dirName=(x,y)=>{const a=Math.atan2(y,x)*180/Math.PI;return a>-45&&a<=45?"東":a>45&&a<=135?"南":a>-135&&a<=-45?"北":"西";};
+function reqText(){const q=S.req;if(!q)return "";return q.kind==="mat"?MATS[q.k].i+" "+MATS[q.k].n+"を "+q.n+" つ":"📦 "+q.dir+"の荷物を取ってくる";}
+const parcelView=group(0,0);{const b=box(.7,.5,.6,0xc89a5a,0,.25,0,parcelView);box(.72,.08,.62,0xd8283a,0,.5,0,parcelView);box(.1,.52,.64,0xd8283a,0,.25,0,parcelView);
+  const gl=new THREE.Mesh(new THREE.RingGeometry(.5,.8,28),new THREE.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.5,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.05;parcelView.add(gl);parcelView.visible=false;}
+function reqUpdate(dt){
+  if(!S.req&&!ENDLESS){S.reqT=(S.reqT??20)-dt;if(S.reqT<=0){newReq();S.reqT=40;say("📜 町の人からお願いが届いた: "+reqText()+"(広場の掲示板)");}}
+  const q=S.req;parcelView.visible=!!(q&&q.kind==="fetch"&&!q.got&&!titleOn);
+  if(parcelView.visible){parcelView.position.set(U(q.x),Math.abs(Math.sin(T*3))*.15,U(q.y));parcelView.rotation.y+=dt;if(Math.hypot(P.x-q.x,P.y-q.y)<45){q.got=true;SND.play("coin2",{vol:.6});say("📦 荷物を拾った! 広場の掲示板へ届けよう");save();}}}
+function reqDone(){const q=S.req,g=coins(q.rw);S.coins+=g;if(S.st)S.st.earn+=g;if(q.kind==="mat")S.mat[q.k]=Math.max(0,matHave(q.k)-q.n);
+  let extra="";if(Math.random()<.4){meta2().tk++;extra=" / 🎫ガチャ券+1";}
+  stat("req");quest("req");SND.jingle("treasure");banner("📜 お願いをかなえた!",q.who+"「ありがとう!」 🪙+"+g+extra);S.req=null;S.reqT=30;save();}
+
+// 掲示板とガチャ小屋の看板パネル
+PADS.push({slot:"gacha",k:"gacha",x:-80,y:240,where:"ガチャ小屋"},{slot:"req",k:"req",x:85,y:240,where:"お願いの掲示板"});
+const gachaCost=()=>Math.round(120*(1+.5*(S.stage-1)));
+// 小屋と掲示板の見た目
+{const g=group(U(-95),U(350));box(1.6,1.1,1.2,0xe0a0c0,0,.55,0,g);const roof=part(new THREE.ConeGeometry(1.25,.8,4),0xd8283a,0,1.5,0,g);roof.rotation.y=Math.PI/4;
+  orb(.42,0xbfe8ff,0,2.15,0,g,true);orb(.3,0xffd84a,0,1.95,0,g,false);const sign=box(1.2,.32,.06,0xfff3c0,0,1.1,.62,g);
+  for(let k=0;k<5;k++)orb(.09,[0xff5a5a,0xffd84a,0x6ae06a,0x5ab8ff,0xb07aff][k],-.45+k*.22,.75,.62,g,false);}
+{const g=group(U(95),U(350));box(.12,1.3,.12,0x6b4426,-.6,.65,0,g);box(.12,1.3,.12,0x6b4426,.6,.65,0,g);box(1.5,.9,.1,0x9a6a3f,0,1.05,0,g);
+  for(let k=0;k<4;k++)box(.32,.36,.02,[0xfff3c0,0xffffff,0xffe0a0,0xe8f0ff][k],-.48+k*.32,1.08+(k%2)*.08,.07,g);box(1.7,.12,.3,0x6b4426,0,1.55,0,g);}
+
+// ---------------- 天気 ----------------
+const WEATHER={sun:{i:"☀️",n:"晴れ",d:"伐採が速い"},snow:{i:"🌨",n:"雪",d:""},fog:{i:"🌫",n:"霧",d:"遠くが見えない"}};
+function newWeather(){const r=Math.random();S.wx=r<.35?"sun":r<.8?"snow":"fog";const w=WEATHER[S.wx];if(S.wx!=="snow")banner(w.i+" 今日は"+w.n,w.d);}
+function wx(){return S.wx||"snow";}
+
+// ---------------- 発展ランク ----------------
+const RANKS=[["村","🛖"],["町","🏘"],["城下町","🏯"]];
+const townRank=()=>{const k=S.built/Math.max(1,PLOTS.length);return k>=.7?2:k>=.35?1:0;};
+const rankDeco=new THREE.Group();scene.add(rankDeco);const lampsG=new THREE.Group(),flagsG=new THREE.Group();rankDeco.add(lampsG,flagsG);
+for(let k=0;k<8;k++){const a=k/8*6.283+.39,x=U(FIRE.x+Math.cos(a)*150),z=U(FIRE.y+Math.sin(a)*150);const p=new THREE.Group();p.position.set(x,0,z);lampsG.add(p);
+  box(.1,1.4,.1,0x3a3a44,0,.7,0,p);box(.3,.06,.3,0x3a3a44,0,1.42,0,p);const l=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),new THREE.MeshBasicMaterial({color:0xffe6a0,toneMapped:false}));l.position.y=1.62;p.add(l);}
+for(let k=0;k<6;k++){const a=k/6*6.283,x=U(FIRE.x+Math.cos(a)*215),z=U(FIRE.y+Math.sin(a)*215);const p=new THREE.Group();p.position.set(x,0,z);flagsG.add(p);
+  box(.07,2.6,.07,0xd8d8e0,0,1.3,0,p);const f=box(.7,.45,.03,[0xd8283a,0x3a78e0,0xf2c230][k%3],.36,2.3,0,p);p.userData.f=f;}
+let lastRank=-1;
+function rankUpdate(){const r=townRank();lampsG.visible=r>=1&&!titleOn;flagsG.visible=r>=2&&!titleOn;
+  if(lastRank>=0&&r>lastRank&&!titleOn){SND.jingle("clear");warn(RANKS[r][1]+" 「"+RANKS[r][0]+"」に発展した!",r===1?"広場に街灯がともった":"旗がひるがえる城下町になった","rare");stat("rank",r,true);}
+  lastRank=r;for(const p of flagsG.children)p.userData.f.rotation.y=Math.sin(T*3+p.position.x)*.3;}
+
+// ---------------- 実績と称号 ----------------
+const ACH=[
+  ["kill10","🐺","はじめての狼退治","狼を10匹倒す",m=>(S.kills||0)>=10||(m.st.kills||0)>=10],
+  ["kill300","⚔️","狼ハンター","通算300匹倒す",m=>(m.st.kills||0)>=300],["bear","🐻","クマ殺し","クマを倒す",m=>(m.st.bear||0)>=1],
+  ["bear10","🪓","森の王者","クマを10匹倒す",m=>(m.st.bear||0)>=10],["gold","✨","黄金狩り","黄金の狼を倒す",m=>(m.rare&&m.rare.gold)>0],
+  ["combo25","🔥","コンボ職人","25コンボを出す",m=>(m.st.combo||0)>=25],["combo100","💥","止まらない斧","100コンボを出す",m=>(m.st.combo||0)>=100],
+  ["stage3","🗺","旅人","ステージ3に着く",m=>(S.best||0)>=3],["stage7","🏔","冒険家","ステージ7に着く",m=>(S.best||0)>=7],
+  ["leg1","🌟","伝説を手に","伝説の遺物を手に入れる",m=>Object.keys(S.relics||{}).some(id=>RELICS[id]&&RELICS[id].r===3)],
+  ["leg5","📜","伝説コレクター","伝説の遺物を5つ持つ",m=>Object.keys(S.relics||{}).filter(id=>RELICS[id]&&RELICS[id].r===3).length>=5],
+  ["codex100","📖","物知り","遺物図鑑を100種うめる",m=>(m.seen||[]).length>=100],["gacha10","🎰","ガチャデビュー","ガチャを10回まわす",m=>(m.st.gacha||0)>=10],
+  ["ssr","🌈","神引き","SSRを引く",m=>(m.st.ssr||0)>=1],["pet3","🐾","動物なかよし","ペットを3匹仲間にする",m=>m.pets.own.length>=3],
+  ["cos8","👗","おしゃれさん","着せ替えを8つ集める",m=>m.cos.own.length>=8],["req5","🤝","町の人気者","お願いを5回かなえる",m=>(m.st.req||0)>=5],
+  ["rank2","🏯","城下町の主","町を城下町に発展させる",m=>(m.st.rank||0)>=2],["village","🏯","隠れ里の客人","隠れ里にたどり着く",m=>(m.rare&&m.rare.village)>0],
+  ["deer","🦌","白い鹿の友","白い鹿にふれる",m=>(m.rare&&m.rare.deer)>0],["endless10","♾","不屈","無限モードでWAVE10",m=>(m.st.endless||0)>=10],
+  ["endless25","🛡","鉄壁","無限モードでWAVE25",m=>(m.st.endless||0)>=25],["daily","📅","毎日えらい","お題を3つ同時に達成",m=>!!(m.daily&&m.daily.all)]
+];
+let achT=0;
+function achCheck(dt){achT-=dt;if(achT>0)return;achT=2;const m=meta2();
+  for(const [id,ic,n,d,f] of ACH){if(m.ach[id])continue;let ok=false;try{ok=f(m);}catch(e){}if(ok){m.ach[id]=1;m.tk++;if(!m.title)m.title=id;SND.jingle("up");banner("🏅 実績「"+n+"」","🎫+1 ・ 称号にできる");save();break;}}}
+function openAch(){sheet("🏅 実績と称号",body=>{const m=meta2();const got=ACH.filter(a=>m.ach[a[0]]).length;
+  body.append(mk("div","sub","達成 "+got+" / "+ACH.length+"  ・ 達成ごとに🎫ガチャ券+1\n達成した実績は、タイトルに表示する「称号」に選べます。"));
+  for(const [id,ic,n,d] of ACH){const ok=!!m.ach[id];body.append(rowEl(ok?ic:"🔒",ok?n+(m.title===id?"  (称号)":""):"？？？",d,ok?(m.title===id?"表示中":"称号にする"):"",!ok||m.title===id,()=>{m.title=id;save();closeSheet();openAch();showTitle();}));}});}
+const titleName=()=>{const a=ACH.find(a=>a[0]===meta2().title);return a?a[1]+" "+a[2]:"";};
+
+// ---------------- 無限モード ----------------
+var ENDLESS=false;let wave=0,waveT=0,endKills=0;
+function startEndless(){
+  ENDLESS=true;try{sessionStorage.setItem("yk-endless","1");}catch(e){}
+  wave=0;waveT=6;endKills=S.kills||0;S.req=null;
+  startGame();setTimeout(()=>{$("stagecard").hidden=true;paused=false;warn("♾ 無限モード","WAVEごとに敵が強くなる。どこまで町を守れる?","danger");},400);
+}
+function endlessUpdate(dt){if(!ENDLESS)return;waveT-=dt;const el=$("wavebox");if(el){el.hidden=false;el.textContent="♾ WAVE "+wave+"  ・ 次まで "+Math.max(0,Math.ceil(waveT))+"秒";}
+  if(waveT<=0){wave++;waveT=Math.max(16,28-wave*.4);const n=3+Math.floor(wave*1.3);pack(Math.min(14,n),wave%5===0);
+    if(wave>=3)for(let k=0;k<Math.floor(wave/4);k++){const a=Math.random()*6.283,q=outsideSpawn(P.x+Math.cos(a)*380,P.y+Math.sin(a)*380);makeBear(q.x,q.y);}
+    for(const w of wolves){if(!w.dead&&!w.wv){w.wv=1;w.hp*=1+wave*.08;w.max=w.hp;w.atk*=1+wave*.05;}}
+    if(wave%5===0)warn("♾ WAVE "+wave,"大きな群れが来る!","danger");else SND.howl&&SND.howl(.5);}}
+const endScore=()=>wave*100+((S.kills||0)-endKills)*10;
+async function endlessOver(){paused=true;const sc=endScore();stat("endless",wave,true);const m=meta2();const best=m.endBest||0;m.endBest=Math.max(best,sc);
+  // メタ情報(実績・最高記録)だけはセーブに残す
+  try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw){raw.meta=m;localStorage.setItem(KEY,JSON.stringify(raw));}}catch(e){}
+  let posted="";if(user&&db){try{const nm=(user.user_metadata&&(user.user_metadata.user_name||user.user_metadata.name))||(user.email||"ななし").split("@")[0];
+      const {error}=await db.from("scores").insert({user_id:user.id,name:String(nm).slice(0,16),score:sc,wave,kills:(S.kills||0)-endKills});posted=error?"(ランキング送信に失敗)":"ランキングに記録した!";}catch(e){posted="(ランキング送信に失敗)";}}
+  else posted="ログインするとランキングに載る";
+  modal("♾ 無限モード 終了","WAVE "+wave+" まで守った!\n倒した敵 "+((S.kills||0)-endKills)+"\nスコア "+sc+(sc>best?"  🎉自己ベスト!":"  (ベスト "+best+")")+"\n"+posted,
+    [{icon:"🏆",n:"ランキングを見る",go:()=>openRank(()=>leaveEndless())},{icon:"🏠",n:"タイトルへ",go:leaveEndless}]);}
+function leaveEndless(){try{sessionStorage.removeItem("yk-endless");sessionStorage.removeItem("yk-skip");}catch(e){}location.reload();}
+async function openRank(after){sheet("🏆 無限モード ランキング",async body=>{body.append(mk("div","sub","読み込み中…"));
+  let rows=[];try{if(db){const {data}=await db.from("scores").select("name,score,wave").order("score",{ascending:false}).limit(60);rows=data||[];}}catch(e){}
+  body.innerHTML="";const seen=new Set(),top=[];for(const r of rows){if(seen.has(r.name))continue;seen.add(r.name);top.push(r);if(top.length>=20)break;}
+  body.append(mk("div","sub","自分のベスト: "+(meta2().endBest||0)+(user?"":"\n※ ログインするとランキングに記録されます")));
+  if(!top.length)body.append(mk("div","sub",db?"まだ記録がありません":"オフラインです"));
+  top.forEach((r,i)=>body.append(rowEl(i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅",(i+1)+"位  "+r.name,"スコア "+r.score+" ・ WAVE "+r.wave,"",true,()=>{})));
+  if(after){const b=mk("button","mc","とじる");b.onclick=()=>{closeSheet();after();};body.append(b);}});}
+function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","sub","今の町で、次々に押し寄せる敵からどこまで守れるか挑戦する。\n・WAVEごとに敵が強く・多くなる\n・倒れたら終わり(いまの冒険のセーブは変わらない)\n・スコア = WAVE×100 + 倒した数×10\n自己ベスト: "+(meta2().endBest||0)));
+  body.append(rowEl("♾","挑戦する","","はじめる",false,()=>{closeSheet();startEndless();}));
+  body.append(rowEl("🏆","ランキング","みんなの記録","見る",false,()=>openRank()));});}
+
+// ---------------- お知らせ(アップデート情報) ----------------
+const UPD=[
+  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく"]],
+  ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
+  ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
+];
+const UPD_VER=UPD[0][0]+"b";
+function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
+  sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
+
+// ---------------- まとめて毎フレーム ----------------
+function extrasUpdate(dt){comboTick(dt);if(!titleOn){reqUpdate(dt);rankUpdate();endlessUpdate(dt);}petUpdate(dt);trailUpdate(dt);achCheck(dt);}
+// タイトル画面のボタン
+{const row=mk("div","tbtns2");
+  for(const [id,ic,n,f] of [["tgacha","🎰","ガチャ",openGacha],["twear","👕","きせかえ",openWardrobe],["tdaily","📅","お題",openDaily],["tach","🏅","実績",openAch],["tend","♾","無限",openEndless],["tnews","📢","お知らせ",openNews]]){
+    const b=mk("button","mc tb2");b.id=id;b.append(mk("span","ic",ic),mk("small",null,n));b.onclick=()=>{SND.unlock();f();};row.append(b);}
+  $("tmain").querySelector(".mcbtns").after(row);
+  const tt=mk("div","ttitle");tt.id="ttitle";$("logo").after(tt);}
+applyLook();
+if(!S.wx)S.wx="snow";
+
 setDev();addEventListener("resize",setDev);mqCoarse.addEventListener&&mqCoarse.addEventListener("change",setDev);
 if(SKIP){startGame();}else showTitle();
 </script>
