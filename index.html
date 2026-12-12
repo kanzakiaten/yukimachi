@@ -685,7 +685,8 @@ const PLOTS=[];
     if(Math.abs(x)<240&&y>-370&&y<-60) continue;       // 資材置き場の倉庫の周り(角を回れるように広めに空ける)
     if(Math.hypot(x+230,y-35)<140) continue;           // 武器屋の周り
     if(Math.abs(x)<=150&&y>=WL-260) continue;          // 柵の強化場所(南の入口の内側)
-    slots.push({x:x+Math.round((rand()-.5)*20),y:y+Math.round((rand()-.5)*20),k:Math.hypot(x,y)+rand()*40});
+    // ゆらぎなしで格子にそろえる。内側の輪から順に、時計回りに建っていく(左右対称に広がる)
+    const ring=Math.max(Math.abs(gx),Math.abs(gy)),ang=(Math.atan2(x,y)+Math.PI*2)%(Math.PI*2);slots.push({x,y,k:ring*1000+Math.round(Math.hypot(x,y)/10)*10+ang});
   }
   slots.sort((a,b)=>a.k-b.k);
   slots.slice(0,count).forEach(s=>PLOTS.push({x:s.x,y:s.y}));
@@ -717,12 +718,14 @@ const WALLS=[];
 const TOTAL=PLOTS.length+WALLS.length;
 const ROCKS=[]; // 岩(当たり判定)
 S.built=Math.min(S.built,TOTAL);
-const site=i=>PLOTS[i]||WALLS[i-PLOTS.length]||GATE;
+// 城壁は南の入口から時計回りに順番に建てる(あちこちに飛ばない)
+const WORDER=[1,3,2,4,5,7,6,0],WRANK=[];WORDER.forEach((w,k)=>WRANK[w]=k);
+const site=i=>PLOTS[i]||WALLS[WORDER[i-PLOTS.length]]||GATE;
 // 柵(壁)のパネル。敵に壊されると穴があき、直さないと先へ進めない
 const FENCE=WALLS.map((w,i)=>({i,x:w.x,y:w.y,hor:w.hor,side:w.hor?(w.y>0?0:2):(w.x>0?1:3),al:w.hor?w.x:w.y,broken:(S.fb||[]).includes(i),hp:0,max:0,
   repair:true,done:false,n:"柵の修理",cost:Math.round(8*(1+.25*(S.stage-1))),flash:0}));
 S.fort=S.fort||0;S.squad=S.squad||0;S.fort2=S.fort2||0;S.tower=S.tower||0;S.soldiers=S.soldiers||0;
-const fmax=f=>Math.round((curse("brittle")?.8:1)*260*(1+.25*(S.stage-1))*(1+.25*S.fort)*(1+.6*(S.fort2||0))*(PLOTS.length+f.i<S.built?3:1)*(1+RS("fence")));
+const fmax=f=>Math.round((curse("brittle")?.8:1)*260*(1+.25*(S.stage-1))*(1+.25*S.fort)*(1+.6*(S.fort2||0))*(PLOTS.length+WRANK[f.i]<S.built?3:1)*(1+RS("fence")));
 function fixFence(){for(const f of FENCE){const m=fmax(f);if(!f.max){f.max=m;f.hp=f.broken?0:m;}else if(f.max!==m){const r=f.hp/f.max;f.max=m;f.hp=r*m;}}}
 const bmax=()=>Math.round(200*(1+.2*(S.stage-1))*(1+.25*S.fort)*(1+RS("fence")));
 function fixBuildings(){const m=bmax();for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.hp===undefined)continue;if(p.max!==m){const r=p.hp/p.max;p.max=m;p.hp=r*m;}}}
@@ -2578,7 +2581,7 @@ const GDOORS=[];
     add(.5,2.6,.5,x,1.3,z,0x6b4426);add(.7,.12,.7,x,2.64,z,TH.cap);add(.7,.3,.7,x,.15,z,0x4a2f1d);
     const f=mesh(new THREE.SphereGeometry(.15,10,8),0xffb347,x,2.9,z,scene);f.castShadow=false;}
   const gm=new THREE.Mesh(FX.merge(list),wallMat);gm.castShadow=gm.receiveShadow=true;scene.add(gm);
-  // 観音開きの扉: 人が近づくと内側へ開き、離れると閉まる(敵は通れない)
+  // 観音開きの扉: 人が近づくと外側へ開き、離れると閉まる(敵は通れない)
   const dMat=new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:.9}),bMat=new THREE.MeshStandardMaterial({color:0x4a2f1d,roughness:.8});
   for(const [gx,gz] of [[0,1],[1,0],[0,-1],[-1,0]]){
     const door={x:gx*GW*0+(gx?gx*WL:0),y:gz?gz*WL:0,open:0,leaves:[],gx,gz};
@@ -2623,16 +2626,18 @@ function wallSeg(n){
     const k=g.clone();k.deleteAttribute("uv");k.applyMatrix4(m);const col=new THREE.Color(c),cnt=k.attributes.position.count,a=new Float32Array(cnt*3);
     for(let i=0;i<cnt;i++){a[i*3]=col.r;a[i*3+1]=col.g;a[i*3+2]=col.b;}k.setAttribute("color",new THREE.BufferAttribute(a,3));list.push(k);};
   const Q=Math.PI/4;
-  for(let k=0;k<18;k++){const x=-4.95+k*.55,hh=1.7+((k*7)%4)*.12,lean=(((k*13)%5)-2)*.012,wood=k%2?0x8a5a33:0x7a4e2d;
+  // 城壁の長さは柵1枚の長さ(門柱から角まで)に合わせる。ステージで町が広がってもすき間ができない
+  const LEN=U(WL-GW)+.1,NK=Math.max(8,Math.round(LEN/.55)),SP=LEN/NK,X0=-LEN/2+SP/2;
+  for(let k=0;k<NK;k++){const x=X0+k*SP,hh=1.7+((k*7)%4)*.12,lean=(((k*13)%5)-2)*.012,wood=k%2?0x8a5a33:0x7a4e2d;
     add(W_BOX,wood,x,hh/2,0,0,0,lean,.34,hh,.34);
     add(W_CONE,wood,x,hh+.2,0,0,Q,lean,.24,.45,.24);
     add(W_CONE,TH.cap,x,hh+.3,0,0,Q,lean,.17,.22,.17);}
-  add(W_BOX,0x6b4426,0,.6,.2,0,0,0,L,.14,.1);add(W_BOX,0x6b4426,0,1.2,.2,0,0,0,L,.14,.1);
-  add(W_BOX,TH.cap,0,1.29,.2,0,0,0,L,.06,.14);
-  add(W_MOUND,TH.cap,0,.05,0,0,0,0,L/2,.18,.55);
-  for(const k of [3,9,15]){const x=-4.95+k*.55,hh=1.7+((k*7)%4)*.12;add(W_BOX,0x4a2f1d,x,hh+.35,.12,0,0,0,.06,.5,.06);
+  add(W_BOX,0x6b4426,0,.6,.2,0,0,0,LEN,.14,.1);add(W_BOX,0x6b4426,0,1.2,.2,0,0,0,LEN,.14,.1);
+  add(W_BOX,TH.cap,0,1.29,.2,0,0,0,LEN,.06,.14);
+  add(W_MOUND,TH.cap,0,.05,0,0,0,0,LEN/2,.18,.55);
+  for(const k of [Math.round(NK*.17),Math.round(NK*.5),Math.round(NK*.83)]){const x=X0+k*SP,hh=1.7+((k*7)%4)*.12;add(W_BOX,0x4a2f1d,x,hh+.35,.12,0,0,0,.06,.5,.06);
     const f=mesh(new THREE.SphereGeometry(.12,10,8),0xffb347,x,hh+.68,.12,inner);f.castShadow=false;}
-  if(b.tower){const X=-5;
+  if(b.tower){const X=-LEN/2;
     add(W_BOX,0x6b4426,X,1.15,0,0,0,0,1.5,2.3,1.5);add(W_BOX,0x4a2f1d,X,.12,0,0,0,0,1.65,.24,1.65);
     add(W_BOX,0x7a4e2d,X,2.4,0,0,0,0,2.2,.16,2.2);
     for(const sx of [-1,1]) for(const sz of [-1,1]){add(W_BOX,0x7a4e2d,X+sx*1,2.75,sz*1,0,0,0,.12,.7,.12);add(W_BOX,0x6b4426,X+sx*.9,3.05,sz*.9,0,0,0,.12,1.3,.12);}
@@ -2840,16 +2845,16 @@ function draw(now,dt){
   for(const p of pops){p.t=Math.min(1,p.t+dt*1.6);const k=p.t-1;p.h.scale.setScalar(Math.max(.01,1+2.7*k*k*k+1.7*k*k));}
   houses.forEach((h,i)=>{if(i<S.built&&!h.userData.wall&&Math.random()<dt*(h.userData.smoke?5:.7)){const y=h.userData.smoke||2.9;fly(V(h.position.x,y,h.position.z),V(h.position.x+.8,y+2,h.position.z),0xd5dbe2,1.8,0);}});
 
-  for(const f of FENCE){const wh=houses[PLOTS.length+f.i],walled=PLOTS.length+f.i<S.built;if(wh)wh.visible=!f.broken;f.mesh.visible=!f.broken&&!walled;f.rub.visible=f.broken;
+  for(const f of FENCE){const wh=houses[PLOTS.length+WRANK[f.i]],walled=PLOTS.length+WRANK[f.i]<S.built;if(wh)wh.visible=!f.broken;f.mesh.visible=!f.broken&&!walled;f.rub.visible=f.broken;
     f.mesh.position.x=f.flash>0?Math.sin(T*90)*.03:0;}
-  {const dm=[];for(const f of FENCE)if(!f.broken&&f.hp<f.max-.5)dm.push({n:PLOTS.length+f.i<S.built?"城壁":"柵",r:f.hp/f.max,x:f.x,y:f.y});
+  {const dm=[];for(const f of FENCE)if(!f.broken&&f.hp<f.max-.5)dm.push({n:PLOTS.length+WRANK[f.i]<S.built?"城壁":"柵",r:f.hp/f.max,x:f.x,y:f.y});
    for(let i=0;i<S.built&&i<PLOTS.length;i++){const p=PLOTS[i];if(p.hp!==undefined&&p.hp<p.max-.5)dm.push({n:p.n,r:p.hp/p.max,x:p.x,y:p.y});}
    dm.sort((a,b)=>a.r-b.r);dmgTags.forEach((tg,i)=>{const d=dm[i];tg.s.visible=!!d&&!titleOn;if(!d)return;tg.s.position.set(U(d.x),3.4,U(d.y));tg.set(d.n,Math.ceil(d.r*100)+"%");});}
   { const who=[P,...CUTTERS,...HAULERS,...CARPS,...GUARDS];
     for(const d of GDOORS){let near=false;for(const q of who){if(q&&Math.hypot(q.x-d.x,q.y-d.y)<150){near=true;break;}}
       if(near&&d.open<.05&&Math.hypot(P.x-d.x,P.y-d.y)<500)SND.play("creak",{vol:.4,gap:.8});
       d.open+=((near?1:0)-d.open)*Math.min(1,dt*5);const a=d.open*1.65;
-      for(const l of d.leaves) l.g.rotation.y=d.gz===0?d.gx*l.sg*a:-d.gz*l.sg*a;} }
+      for(const l of d.leaves) l.g.rotation.y=d.gz===0?-d.gx*l.sg*a:d.gz*l.sg*a; /* 外開き */} }
   plot.position.set(at.x,0,at.z);stacked.forEach((m,i)=>m.visible=i<Math.ceil(12*S.paid/need(site_)));
   { let tg=site_,msg,place;
     const tut=tutStep();
@@ -3415,10 +3420,10 @@ function reqDone(){const q=S.req,g=coins(q.rw);S.coins+=g;if(S.st)S.st.earn+=g;i
 PADS.push({slot:"gacha",k:"gacha",x:-80,y:240,where:"ガチャ小屋"},{slot:"req",k:"req",x:85,y:240,where:"お願いの掲示板"});
 const gachaCost=()=>Math.round(120*(1+.5*(S.stage-1)));
 // 小屋と掲示板の見た目
-{const g=group(U(-95),U(350));box(1.6,1.1,1.2,0xe0a0c0,0,.55,0,g);const roof=part(new THREE.ConeGeometry(1.25,.8,4),0xd8283a,0,1.5,0,g);roof.rotation.y=Math.PI/4;
+{const g=group(U(-80),U(158));box(1.6,1.1,1.2,0xe0a0c0,0,.55,0,g);const roof=part(new THREE.ConeGeometry(1.25,.8,4),0xd8283a,0,1.5,0,g);roof.rotation.y=Math.PI/4;
   orb(.42,0xbfe8ff,0,2.15,0,g,true);orb(.3,0xffd84a,0,1.95,0,g,false);const sign=box(1.2,.32,.06,0xfff3c0,0,1.1,.62,g);
   for(let k=0;k<5;k++)orb(.09,[0xff5a5a,0xffd84a,0x6ae06a,0x5ab8ff,0xb07aff][k],-.45+k*.22,.75,.62,g,false);}
-{const g=group(U(95),U(350));box(.12,1.3,.12,0x6b4426,-.6,.65,0,g);box(.12,1.3,.12,0x6b4426,.6,.65,0,g);box(1.5,.9,.1,0x9a6a3f,0,1.05,0,g);
+{const g=group(U(85),U(158));box(.12,1.3,.12,0x6b4426,-.6,.65,0,g);box(.12,1.3,.12,0x6b4426,.6,.65,0,g);box(1.5,.9,.1,0x9a6a3f,0,1.05,0,g);
   for(let k=0;k<4;k++)box(.32,.36,.02,[0xfff3c0,0xffffff,0xffe0a0,0xe8f0ff][k],-.48+k*.32,1.08+(k%2)*.08,.07,g);box(1.7,.12,.3,0x6b4426,0,1.55,0,g);}
 
 // ---------------- 天気 ----------------
@@ -3498,11 +3503,11 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に"]],
+  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"c";
+const UPD_VER=UPD[0][0]+"d";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
