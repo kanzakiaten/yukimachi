@@ -2753,7 +2753,10 @@ function draw(now,dt){
   hitT=Math.max(0,hitT-dt);
   {const pg=Math.min(1,S.built/TOTAL);townFloor.material.color.copy(DRY).lerp(LUSH,pg);townFloor.material.opacity=.92-.4*pg;}
   trees.forEach((t,i)=>{const v=treeViews[i],p=treePatch[i];
-    const grown=!t.wait,rec=t.gone?1:t.wait?1-t.wait/REGROW:1,sap=!grown&&!t.gone&&rec>.3,k=grown?1:sap?.2+.8*(rec-.3)/.7:0;
+    // 育ち途中の若木は7割の大きさまで。育ちきったら「ぽんっ」と大きくなって切れるようになる(見た目で区別できるように)
+    const grown=!t.wait,rec=t.gone?1:t.wait?1-t.wait/REGROW:1,sap=!grown&&!t.gone&&rec>.3;
+    if(grown&&v.wasSap){v.pop=.4;for(let k=0;k<8;k++)fly(V(v.o.position.x,1.5,v.o.position.z),V(v.o.position.x+Math.random()*2-1,2.6,v.o.position.z+Math.random()*2-1),0x9be36a,.5,.22);}v.wasSap=sap;
+    v.pop=Math.max(0,(v.pop||0)-dt);const k=grown?1+Math.sin(v.pop/.4*Math.PI)*.15:sap?.25+.4*(rec-.3)/.7:0;
     v.top.visible=v.o.children[1].visible=grown||sap;v.top.scale.setScalar(k||1);v.o.children[1].scale.setScalar(k||1);
     v.stump.visible=!!t.wait&&!t.gone&&!sap;
     if(grown){p.visible=false;}
