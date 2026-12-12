@@ -2114,8 +2114,48 @@ function pineGeo(v){
   return FX.merge(list);
 }
 const PINES=[pineGeo(0),pineGeo(1)];
+// ---- 季節の飾り: 端末の日付で木の飾りが変わる(設定でオフにできる) ----
+const SEASON=(()=>{const d=new Date(),m=d.getMonth()+1,dd=d.getDate();
+  if(m===12&&dd<=25)return "xmas";if((m===12&&dd>=26)||(m===1&&dd<=10))return "newyear";if(m===2&&dd<=14)return "valentine";
+  if((m===3&&dd>=15)||m===4)return "sakura";if(m===7||m===8)return "summer";if(m===10)return "halloween";return "";})();
+const SEASON_NAME={xmas:"🎄 クリスマス",newyear:"🎍 お正月",valentine:"💝 バレンタイン",sakura:"🌸 春(さくら)",summer:"✨ 夏(ほたる)",halloween:"🎃 ハロウィン"};
+let seasonOn=(()=>{try{return localStorage.getItem("yukimachi-season")!=="off";}catch(e){return true;}})();
+const DECOR=[];
+const decorMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.3,emissive:0xffffff,emissiveIntensity:.0,flatShading:true});
+const glowMat=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+// 飾りの形を作る。glow=true は夜に光る電球など(発光)
+function decorGeo(v,glow){
+  if(!SEASON)return null;
+  const tiers=v?[[1.2,1.2,1.0],[1.0,1.1,1.6],[.8,1.0,2.2],[.58,.95,2.75],[.34,.85,3.25]]:[[1.05,1.3,1.1],[.85,1.15,1.8],[.6,1.0,2.45]];
+  const PAL={xmas:[[0xd8283a,0xf2c230,0x3a78e0,0xe8e8f0],[0xffd84a,0xff6a6a,0x8ae0ff,0x9aff8a]],newyear:[[0xd8283a,0xf4f0e8,0xe0b030],[0xffe27a]],
+    valentine:[[0xff5a8a,0xd8283a,0xffb0c8],[0xff8ab0]],sakura:[[0xffb7cf,0xffd6e4,0xff9fbf,0xfff0f5],[]],summer:[[],[0xd8ff6a,0xfff27a]],halloween:[[0xff8a1a,0x7a3ab0,0x222222],[0xffa030]]}[SEASON];
+  const cols=glow?PAL[1]:PAL[0];if(!cols.length)return null;
+  const list=[],c=new THREE.Color();let seed=v?7:3;const rr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  tiers.forEach(([r,hh,y],ti)=>{
+    const n=SEASON==="sakura"?(glow?0:14):glow?(SEASON==="summer"?2:5):(ti===tiers.length-1?2:4);
+    for(let k=0;k<n;k++){const a=rr()*6.283,yy=y-hh*.42+rr()*hh*.25,rad=r*(1-(yy-(y-hh/2))/hh)*.98+.03;
+      const sz=SEASON==="sakura"?.11+rr()*.06:glow?.05:.085+rr()*.03;
+      const g=SEASON==="sakura"?new THREE.IcosahedronGeometry(sz,0):glow?new THREE.OctahedronGeometry(sz,0):new THREE.IcosahedronGeometry(sz,1);
+      g.translate(Math.cos(a)*rad*(SEASON==="summer"&&glow?1.5:1),yy+(SEASON==="summer"&&glow?rr()*.6:0),Math.sin(a)*rad*(SEASON==="summer"&&glow?1.5:1));
+      c.set(cols[Math.floor(rr()*cols.length)]);const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+      g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");if(g.attributes.normal&&glow)g.deleteAttribute("normal");list.push(g);}
+  });
+  // クリスマスは高い木のてっぺんに星、お正月は紅白の帯
+  if(!glow&&SEASON==="xmas"&&v){const top=tiers[tiers.length-1],g=new THREE.OctahedronGeometry(.22,0);g.scale(1,1.15,.45);g.translate(0,top[2]+top[1]*.5+.12,0);
+    c.set(0xffd84a);const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");list.push(g);}
+  if(!glow&&SEASON==="newyear"){const g=new THREE.TorusGeometry(.2,.05,5,14);g.rotateX(Math.PI/2);g.translate(0,.55,0);c.set(0xd8283a);const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const w=(i%4<2);col[i*3]=w?1:c.r;col[i*3+1]=w?1:c.g;col[i*3+2]=w?1:c.b;}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");list.push(g);}
+  return list.length?FX.merge(list.map(g=>g.index?g.toNonIndexed():g)):null;
+}
+const DECO=[[decorGeo(0,false),decorGeo(0,true)],[decorGeo(1,false),decorGeo(1,true)]];
+// 飾り玉は木の形に合体させて、描く回数を増やさない(スマホの発熱対策)
+const PINES_D=[0,1].map(v=>{if(!DECO[v][0])return PINES[v];const a=PINES[v].index?PINES[v].toNonIndexed():PINES[v],b=DECO[v][0];
+  for(const g of [a,b])for(const k of Object.keys(g.attributes))if(!["position","normal","color"].includes(k))g.deleteAttribute(k);
+  if(!b.attributes.normal)b.computeVertexNormals();return FX.merge([a,b])||PINES[v];});
+const PINE_MESHES=[];
 function pine(x,z,tall){const o=group(x,z),top=group(0,0,o);
   const m=new THREE.Mesh(PINES[tall?1:0],foliageMat);m.castShadow=m.receiveShadow=true;top.add(m);
+  m.geometry=seasonOn?PINES_D[tall?1:0]:PINES[tall?1:0];m.userData.tall=tall?1:0;PINE_MESHES.push(m);
+  const dl=DECO[tall?1:0][1];if(dl){const d=new THREE.Mesh(dl,glowMat);top.add(d);d.visible=seasonOn;DECOR.push(d);}
   cyl(.18,.25,.8,0x6b4426,0,.35,0,o);
   const stump=cyl(.25,.28,.3,0xc59a6a,0,.15,0,o);stump.visible=false;
   o.rotation.y=Math.random()*6.28;o.scale.setScalar(.88+Math.random()*.4);return {o,top,stump};}
@@ -2130,6 +2170,10 @@ const treePatch=trees.map(t=>{const m=new THREE.Mesh(patchG,new THREE.MeshStanda
     const x=side<2?u:(side===2?v:-v), z=side>=2?u:(side===0?v:-v);
     d.position.set(x,hgt(x,z)-.1,z);d.scale.set(s,s*(.9+Math.random()*.4),s);d.rotation.y=Math.random()*6.28;d.updateMatrix();im.setMatrixAt(i,d.matrix);}
   scene.add(im);
+  // 外周の森は内側の列だけ飾る(軽さのため)
+  for(const [geo,mat] of [[DECO[1][0],decorMat],[DECO[1][1],glowMat]]){if(!geo)continue;const k=Math.floor(n/4),di=new THREE.InstancedMesh(geo,mat,k),mm=new THREE.Matrix4();let j=0;
+    for(let i=0;i<n&&j<k;i++){im.getMatrixAt(i,mm);const px=mm.elements[12],pz=mm.elements[14];if(Math.max(Math.abs(px),Math.abs(pz))<E+3.5)di.setMatrixAt(j++,mm);}
+    di.count=j;di.visible=seasonOn;scene.add(di);DECOR.push(di);}
 }
 
 const grad=new THREE.DataTexture(new Uint8Array([110,110,110,255,190,190,190,255,255,255,255,255]),3,1);
@@ -2666,7 +2710,7 @@ let prevS=null, prevP={x:P.x,y:P.y}, T=0, hitT=0, prevHp=null;
 const NIGHT_SKY=new THREE.Color(0x0e1a38),_c=new THREE.Color(),_rc=new THREE.Color();
 function draw(now,dt){
   T+=dt;
-  { const n=nightF; _c.set(TH.sky).lerp(NIGHT_SKY,n*.88);if(aurora>0)_c.lerp(_rc.set(0x3fc7a0).lerp(_rc.clone().set(0x8a5ad8),.5+.5*Math.sin(T*.7)),.45*Math.min(1,aurora/2));if(blood>0)_c.lerp(_rc.set(0x7a1a1a),.45*Math.min(1,blood/2)); scene.background.copy(_c); scene.fog.color.copy(_c);
+  { const n=nightF; _c.set(TH.sky).lerp(NIGHT_SKY,n*.88);if(seasonOn&&SEASON)glowMat.color.setScalar(.55+.35*Math.sin(T*2.6)+.15*Math.sin(T*7.3)+n*.5); /* 季節の電球をちかちか光らせる(夜はより明るく) */if(aurora>0)_c.lerp(_rc.set(0x3fc7a0).lerp(_rc.clone().set(0x8a5ad8),.5+.5*Math.sin(T*.7)),.45*Math.min(1,aurora/2));if(blood>0)_c.lerp(_rc.set(0x7a1a1a),.45*Math.min(1,blood/2)); scene.background.copy(_c); scene.fog.color.copy(_c);
     hemi.intensity=TH.hi*(1-.55*n); sun.intensity=TH.si*(1-.8*n); sun.color.set(TH.sun).lerp(_c.set(0x7f9bff),n*.7); rim.intensity=.5*(1-.4*n);
     glow.intensity=3+n*4; R.toneMappingExposure=TH.ex*(1-.12*n);
     const cl=$("clock");const ct=n>.5?"🌙 夜":"☀️ 昼";if(cl.dataset.v!==ct){cl.dataset.v=ct;cl.textContent=ct;cl.classList.toggle("n",n>.5);} }
@@ -2858,6 +2902,7 @@ const prMax=()=>MOBILE&&QUAL==="auto"?1.3:1.75; // スマホの「自動」は�
 let pr=Math.min(QUAL==="low"?1:QUAL==="mid"?1.3:prMax(),devicePixelRatio),frames=0,acc=0;
 // フレームレート: スマホは30fps(省電力)が標準。120Hzの画面でも毎秒120回描かない
 let FPS=(()=>{try{const v=Number(localStorage.getItem("yukimachi-fps"));if(v===30||v===60)return v;}catch(e){}return MOBILE?30:60;})();
+function setSeason(on){seasonOn=on;try{localStorage.setItem("yukimachi-season",on?"on":"off");}catch(e){}for(const d of DECOR)d.visible=on;for(const m of PINE_MESHES)m.geometry=on?PINES_D[m.userData.tall]:PINES[m.userData.tall];}
 function setFps(v){FPS=v;try{localStorage.setItem("yukimachi-fps",String(v));}catch(e){}}
 function applyQual(q){QUAL=q;try{localStorage.setItem("yukimachi-qual",q);}catch(e){}
   if(q==="low"){fxLevel=0;pr=1;if(bloom)bloom.enabled=false;R.shadowMap.enabled=false;}
@@ -2918,6 +2963,7 @@ function openMenu(){
     body.append(mk("div","sec","画質"));
     {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
      body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));
+     if(SEASON)body.append(rowEl("🎄","季節の飾り: "+(seasonOn?"オン":"オフ"),"いまは "+SEASON_NAME[SEASON]+"。日付で自動で変わる","切替",false,()=>{setSeason(!seasonOn);redraw();}));
      body.append(rowEl("🎞","フレームレート: "+(FPS===30?"30(省電力)":"60(なめらか)"),FPS===30?"発熱と電池の減りをおさえます(スマホの標準)":"動きはなめらかだが、スマホは熱くなりやすい","変更",false,()=>{setFps(FPS===30?60:30);redraw();}));}
     body.append(mk("div","sec","サウンド"));
     body.append(rowEl("🎵","BGM",SND.st.bgm?"昼・夜・夜襲・地図で曲が変わる":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
