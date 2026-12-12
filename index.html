@@ -919,7 +919,7 @@ const SND=(()=>{
     for(const f of FILES)fetch("assets/sfx/"+f+".mp3?v=3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;}).catch(()=>{});
     ready=true;startMusic();
   }
-  function unlock(){init();if(ctx&&ctx.state==="suspended")ctx.resume();}
+  function unlock(){init();if(ctx&&ctx.state!=="running"&&ctx.state!=="closed")ctx.resume().catch(()=>{});}
   ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,unlock,{passive:true}));
   // 効果音(連打しすぎないよう間引き)。同じ音が続かないよう、いくつかは録音違いから選ぶ
   const VAR={chop:3,wood:2,repair:2,plank:2};
@@ -948,22 +948,29 @@ const SND=(()=>{
   // BGM: 人が作った曲(OpenGameArt・CC0)を場面で切り替え、つなぎ目はフェード
   const TRACKS={title:"title",day:"day",night:"night",map:"map",raid:"raid"};let musicOn=false,cur=null,curSrc=null,curG=null,want="title",tbuf={},ducking=0;
   function loadTrack(n,cb){if(tbuf[n]){cb&&cb(tbuf[n]);return;}if(tbuf[n]===0)return;tbuf[n]=0;
-    fetch("assets/bgm/"+n+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{
+    fetch("assets/bgm/"+n+".mp3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(r=>r).then(b=>{
       // mp3の前後の無音を除いて、ループのつなぎ目を自然に
       const d=b.getChannelData(0);let s=0,e=d.length-1;while(s<d.length&&Math.abs(d[s])<.002)s++;while(e>s&&Math.abs(d[e])<.002)e--;
-      tbuf[n]={b,ls:s/b.sampleRate,le:(e+1)/b.sampleRate};cb&&cb(tbuf[n]);}).catch(()=>{tbuf[n]=undefined;});}
+      tbuf[n]={b,ls:s/b.sampleRate,le:(e+1)/b.sampleRate};cb&&cb(tbuf[n]);}).catch(()=>{tbuf[n]=undefined;if(cur===n)cur=null; /* 読み込みに失敗したら次の周期でやり直す */});}
   function switchTo(n){if(!ctx||n===cur)return;cur=n;
     loadTrack(n,T=>{if(cur!==n)return;const src=ctx.createBufferSource();src.buffer=T.b;src.loop=true;src.loopStart=T.ls;src.loopEnd=T.le;
       const g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(n==="raid"?.85:.7,ctx.currentTime+1.4);src.connect(g);g.connect(bgmG);src.start(0,T.ls);
       if(curSrc){const os=curSrc,og=curG;og.gain.cancelScheduledValues(ctx.currentTime);og.gain.setValueAtTime(og.gain.value,ctx.currentTime);og.gain.linearRampToValueAtTime(0,ctx.currentTime+1.2);setTimeout(()=>{try{os.stop();}catch(e){}},1400);}
       curSrc=src;curG=g;});}
-  function duck(sec){if(!ctx||!bgmG)return;const t=ctx.currentTime,v=st.bgm?.5:0;bgmG.gain.cancelScheduledValues(t);bgmG.gain.setValueAtTime(bgmG.gain.value,t);bgmG.gain.linearRampToValueAtTime(v*.25,t+.15);bgmG.gain.linearRampToValueAtTime(v,t+sec);}
+  function duck(sec){if(!ctx||!bgmG)return;ducking++;setTimeout(()=>ducking--,sec*1000+300);const t=ctx.currentTime,v=st.bgm?.5:0;bgmG.gain.cancelScheduledValues(t);bgmG.gain.setValueAtTime(bgmG.gain.value,t);bgmG.gain.linearRampToValueAtTime(v*.25,t+.15);bgmG.gain.linearRampToValueAtTime(v,t+sec);}
   function pickScene(){
     if(typeof titleOn==="undefined")return "title";if(titleOn)return "title";
     if(typeof mapOpen!=="undefined"&&mapOpen)return "map";if(!$("story").hidden)return "map";
     const raid=typeof wolves!=="undefined"&&(wolves.some(w=>!w.dead&&w.boss)||(nightF>.5&&wolves.filter(w=>!w.dead).length>=4));
     if(raid)return "raid";return nightF>.5?"night":"day";}
-  function startMusic(){if(musicOn||!ctx)return;musicOn=true;for(const n of ["title","day"])loadTrack(n);setInterval(()=>{if(ctx.state==="running")switchTo(pickScene());},700);}
+  function startMusic(){if(musicOn||!ctx)return;musicOn=true;for(const n of ["title","day"])loadTrack(n);
+    setInterval(()=>{
+      // 画面を切り替えて戻ったときなど、止まった音をもう一度動かす
+      if(ctx.state!=="running"){if(!document.hidden)ctx.resume().catch(()=>{});return;}
+      if(st.bgm&&bgmG.gain.value<.05&&!ducking)bgmG.gain.setTargetAtTime(.5,ctx.currentTime,.2);
+      if(!curSrc&&cur&&tbuf[cur]!==0)cur=null; // 再生できていなければやり直す
+      switchTo(pickScene());},700);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ctx.state!=="running")ctx.resume().catch(()=>{});});}
   function loadSfx(n){fetch("assets/sfx/"+n+".mp3?v=3").then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[n]=b;}).catch(()=>{});}
   function set(kind,on){st[kind]=on;savePref();if(ctx){(kind==="bgm"?bgmG:sfxG).gain.setTargetAtTime(on?(kind==="bgm"?.5:.8):0,ctx.currentTime,.1);}}
   return {play,at,bark,jingle,howl,set,st,unlock,scene:()=>cur,amb:()=>amb&&[amb.wind&&+amb.wind.g.gain.value.toFixed(2),amb.fire&&+amb.fire.g.gain.value.toFixed(2)],has:n=>!!buf[n],loaded:()=>Object.keys(tbuf).filter(k=>tbuf[k])};
