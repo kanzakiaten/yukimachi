@@ -2581,7 +2581,11 @@ function animate(c,dt,moving,chopping,u=null,carry=false,run=0){
   if(c.sway) for(const w of c.sway) w.j.rotation.x=w.b+Math.sin(c.phase*.9+w.p)*w.a*(moving?1+run:.25);
 }
 function face(o,dx,dz,dt){let d=Math.atan2(dx,dz)-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*14);}
-const hero=person(C().coat,C().hat,C().hair,C().style);
+// 着せ替えの服の色(ガチャで当たる)。主人公を作る前に読めるよう、ここに置く
+const SKIN_COL={skin_sky:[0x4a9be0,0x2d6fb0],skin_leaf:[0x6abf4b,0x3f8a2e],skin_sakura:[0xf29bb8,0xd96a90],skin_night:[0x3b3f73,0x262a52],
+  skin_santa:[0xd8283a,0xf4f0e8],skin_ninja:[0x2a2a33,0x1a1a22],skin_snow:[0xf4f6ff,0x3a6ae0],skin_gold:[0xf2c240,0xd09a20],skin_king:[0x7a2bd2,0xf2c240]};
+const skinCol=()=>SKIN_COL[(S.meta&&S.meta.cos&&S.meta.cos.skin)||""]||null;
+const hero=person(skinCol()?skinCol()[0]:C().coat,skinCol()?skinCol()[1]:C().hat,C().hair,C().style);
 // キャラアイコン: 各キャラの3Dモデル(ポリゴン)をその場で撮影してアイコンにする
 (function makePortraits(){
   try{
@@ -3518,7 +3522,7 @@ function openWardrobe(){makePrizeIcons();sheet("👕 きせかえ・ペット",b
   sec("🐾 ペット","pet",Object.entries(PETS),m.pets.cur,id=>{m.pets.cur=id;save();applyLook();rd();});
   sec("🎩 頭のかざり","acc",Object.entries(COS).filter(([,c])=>c.t==="acc"),m.cos.acc,id=>{m.cos.acc=id;save();applyLook();rd();});
   sec("👣 足あと","trail",Object.entries(COS).filter(([,c])=>c.t==="trail"),m.cos.trail,id=>{m.cos.trail=id;save();rd();});
-  sec("👕 服の色(選ぶと読み込み直します)","skin",Object.entries(COS).filter(([,c])=>c.t==="skin"),m.cos.skin,id=>{m.cos.skin=id;save();setTimeout(()=>location.reload(),300);});});}
+  sec("👕 服の色","skin",Object.entries(COS).filter(([,c])=>c.t==="skin"),m.cos.skin,id=>{m.cos.skin=id;save();applyLook();rd();});});}
 // 頭のかざり(主人公の頭に付ける)
 let accObj=null;
 function accModel(id){const g=new THREE.Group();const o=(r,c,x,y,z,sx=1,sy=1,sz=1)=>orb(r,c,x,y,z,g,true,sx,sy,sz);
@@ -3602,7 +3606,14 @@ function petModel(k){
     for(const [x,z] of [[-.15,.12],[.15,.12],[-.15,-.12],[.15,-.12]]){const j=group(x,z,body);j.position.y=.22;orb(.07,G2,0,-.06,0,j,true,1,1.2,1);legs.push(j);}
     o.scale.setScalar(.82);}
   return {o,body,legs,fly,wings,tail:o.userData.tail};}
+// 服の色を変えたら主人公のモデルを作り直して入れかえる(読み込み直し不要)
+let heroSkinNow=(S.meta&&S.meta.cos&&S.meta.cos.skin)||"";
+function swapHeroSkin(){const k=meta2().cos.skin||"";if(k===heroSkinNow)return;heroSkinNow=k;const sc_=skinCol(),ch=C();
+  const np=person(sc_?sc_[0]:ch.coat,sc_?sc_[1]:ch.hat,ch.hair,ch.style),old=hero.o;
+  np.o.position.copy(old.position);np.o.rotation.copy(old.rotation);np.o.scale.copy(old.scale);np.o.visible=old.visible;if(old.parent){old.parent.add(np.o);old.parent.remove(old);}
+  if(accObj&&accObj.parent)accObj.parent.remove(accObj);accObj=null;Object.assign(hero,np);heroRef=hero;}
 function applyLook(){
+  swapHeroSkin();
   if(accObj){accObj.parent&&accObj.parent.remove(accObj);accObj=null;}
   const a=meta2().cos.acc;if(a&&COS[a]&&heroRef&&heroRef.head){accObj=accModel(a);const hb=new THREE.Box3().setFromObject(heroRef.head),top=heroRef.head.worldToLocal(hb.max.clone()).y;accObj.position.set(0,top-.08,0);heroRef.head.add(accObj);}
   const k=pet();if(petObj&&petSt.kind!==k){petObj.o.parent&&petObj.o.parent.remove(petObj.o);petObj=null;}
