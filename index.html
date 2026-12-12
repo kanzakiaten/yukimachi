@@ -3613,21 +3613,17 @@ function petModel(k){
     for(const s_ of [-1,1]){const e=part(new THREE.ConeGeometry(.08,.14,4),C2,s_*.12,.18,0,h);e.rotation.z=s_*-.25;}orb(.025,0xff8ab0,0,-.03,.2,h,false);
     const tail=group(0,0,body);tail.position.set(0,.4,-.32);const tt=pill(.04,.32,C2,0,.16,-.05,tail,true);tt.rotation.x=-.5;
     for(const [x,z] of [[-.1,.12],[.1,.12],[-.1,-.2],[.1,-.2]]){const j=group(x,z,body);j.position.y=.2;pill(.05,.1,C2,0,-.08,0,j,true);legs.push(j);}o.scale.setScalar(.85);o.userData.tail=tail;}
-  if(k==="bird"){fly=true;const W=0xffffff,Bk=0x1e1a20;
-    // ちびキャラ風: ころんとした丸い体、大きなうるうるの目、ちいさなくちばし、黒い羽と尾(白黒はそのまま)
-    orb(.34,W,0,.42,0,body,true,1.12,1,1.04);orb(.24,0xfafaff,0,.32,.14,body,false,1.15,.8,.75);
-    const tuft=part(new THREE.TorusGeometry(.05,.018,6,12,Math.PI*1.3),W,0,.79,.02,body);tuft.rotation.set(0,Math.PI/2,.4);
-    for(const s_ of [-1,1]){const e=group(0,0,body);e.position.set(s_*.11,.47,.325);e.rotation.y=s_*.3;
-      orb(.062,Bk,0,0,0,e,false,1,1.12,.55);orb(.024,0xffffff,s_*-.018,.024,.03,e,false,1,1,.4);orb(.011,0xffffff,s_*.016,-.022,.032,e,false,1,1,.4);
-      orb(.055,0xffb0c4,s_*.19,.37,.29,body,false,1.1,.6,.4);
-      // 目の上のちいさな黒い線(白黒のもよう)
-      const br=orb(.042,Bk,s_*.19,.62,.24,body,false,1.25,.24,.4);br.rotation.set(0,s_*.55,s_*-.05);}
-    const bk=part(new THREE.ConeGeometry(.026,.05,3),0x3a3034,0,.41,.375,body,false);bk.rotation.x=Math.PI/2+.5;
-    for(const s_ of [-1,1]){const w=group(s_*.33,0,body);w.position.y=.4;w.position.z=-.02;w.rotation.z=s_*.35;orb(.13,Bk,0,0,0,w,true,.38,.8,1);orb(.07,0xf4f4f4,s_*.02,-.07,.06,w,false,.3,.35,.6);wings.push(w);}
-    const tl=group(0,0,body);tl.position.set(0,.4,-.3);tl.rotation.x=-.55;
-    for(const s_ of [-1,1]){const t=pill(.035,.42,Bk,s_*.035,0,-.22,tl,true);t.rotation.x=1.5;t.rotation.z=s_*.1;}
-    for(const s_ of [-1,1])orb(.03,0x6a4a4a,s_*.08,.09,.06,body,false,1,.6,1.4);
-    o.scale.setScalar(.78);}
+  if(k==="bird"){fly=true;const W=0xffffff,Bk=0x1c1a20;
+    // ぬいぐるみ風: 下がふっくら広いベル形の白い体、離れた黒い点の目、間に丸い黒いくちばし、黒い小さな羽と足
+    const prof=[[0,0],[.24,.005],[.36,.04],[.43,.13],[.46,.26],[.455,.38],[.43,.5],[.39,.61],[.32,.71],[.21,.78],[.1,.81],[0,.82]].map(([x,y])=>new THREE.Vector2(x,y));
+    const bd=part(new THREE.LatheGeometry(prof,40),W,0,.06,0,body,true);
+    const rAt=y=>{for(let q=1;q<prof.length;q++){if(prof[q].y>=y){const a=prof[q-1],b=prof[q],t=(y-a.y)/(b.y-a.y);return a.x+(b.x-a.x)*t;}}return 0;};
+    const ey=.54,er=rAt(ey);for(const s_ of [-1,1]){const x=s_*.2,z=Math.sqrt(Math.max(0,er*er-x*x));const eye=orb(.056,Bk,x,ey+.06,z-.014,body,false,1,1.06,.45);eye.rotation.y=Math.atan2(x,z);}
+    {const by=.5,z=rAt(by);const bk=orb(.062,0x2a2830,0,by+.065,z+.002,body,false,1.4,.6,.55);bk.rotation.x=.2;const tip=part(new THREE.ConeGeometry(.05,.06,12),0x2a2830,0,by+.035,z-.004,body,false);tip.rotation.x=Math.PI;tip.scale.set(1.2,1,.5);}
+    for(const s_ of [-1,1]){const w=group(0,0,body);w.position.set(s_*.42,.38,0);w.rotation.z=s_*.25;orb(.12,Bk,0,0,0,w,true,.4,.95,.75);wings.push(w);}
+    for(const s_ of [-1,1]){const f=orb(.075,Bk,s_*.13,.035,.14,body,true,1,.42,1.45);f.rotation.y=s_*-.15;legs.push(f);}
+    const tl=group(0,0,body);tl.position.set(0,.3,-.38);tl.rotation.x=-.4;const t=pill(.035,.36,Bk,0,0,-.18,tl,true);t.rotation.x=1.5;
+    o.scale.setScalar(.8);}
   if(k==="panda"){const W=0xf8f8f4,Bk=0x22222a;orb(.34,W,0,.4,0,body,true,1,.95,1.05);orb(.26,Bk,0,.52,0,body,false,1.38,.42,1.05);
     const h=group(0,0,body);h.position.set(0,.92,.1);orb(.29,W,0,0,0,h,true,1.1,1,1);orb(.13,W,0,-.08,.2,h,false,1.2,.85,.8);
     for(const s_ of [-1,1]){orb(.09,Bk,s_*.22,.22,-.02,h,true,1,1,.7);const pt=orb(.075,Bk,s_*.1,.04,.22,h,false,1,1.35,.5);pt.rotation.z=s_*-.4;orb(.03,0xffffff,s_*.1,.06,.27,h,false);orb(.015,0x111111,s_*.1,.06,.29,h,false);
@@ -3726,7 +3722,7 @@ function makePrizeIcons(){
           else{x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,r*.7,0,7);x.fill();}}
         x.restore();c.img=cv.toDataURL("image/png");}
     }
-    for(const [id,c] of Object.entries(PETS)){const v=petModel(id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);if(v.fly)v.o.position.y=0;c.img=shot(v.o,c.rr,{yaw:id==="bird"?.35:id==="dragon"?.45:.7,zoom:2.5});}
+    for(const [id,c] of Object.entries(PETS)){const v=petModel(id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);if(v.fly)v.o.position.y=0;c.img=shot(v.o,c.rr,{yaw:id==="bird"?.15:id==="dragon"?.45:.7,zoom:2.5});}
     RR.dispose();if(RR.forceContextLoss)RR.forceContextLoss();
   }catch(e){console.warn("prize icons",e);}
 }
