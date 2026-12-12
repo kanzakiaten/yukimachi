@@ -897,9 +897,9 @@ var thunderN=0,galeT=0,alchAcc=0;
 const heroReach=()=>62+Math.min(30,(C().range||0)+RS("range")); // 狩人と遺物を合わせても+30まで
 const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"))*(1+RS("atk"))*(1+(nightF>.5?RS("night"):0));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5+RS("cap"));
-const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1)*(galeT>0&&L("gale")?2:1)*(pet()==="rabbit"?1+petVal("rabbit")/100:1);
+const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1)*(galeT>0&&L("gale")?2:1)*(1+petAb("spd")/100);
 const BASE_RATE = 0.3;
-const rate = () => BASE_RATE*(1+S.crew*.2)*(pet()==="bird"?1+petVal("bird")/100:1)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard"))*(1+RS("crew")); // きこり1人あたり 本/秒
+const rate = () => BASE_RATE*(1+S.crew*.2)*(1+petAb("crew")/100)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard"))*(1+RS("crew")); // きこり1人あたり 本/秒
 let toast="", toastT=0;
 const say = (t,s=3) => { toast=t; toastT=s; pushLog(t); };
 
@@ -1687,7 +1687,7 @@ function update(dt){
   for(const t of trees){if(t.wait>0&&!t.gone){t.wait=Math.max(0,t.wait-dt);if(t.wait===0&&inTown(t)){t.gone=true;t.wait=Infinity;}}}
   picksUpdate(dt);
   const t=trees.find(t=>!t.wait&&near(t,45));
-  if(t&&S.carry<cap()&&chop>Math.max(.06,.3/(1+S.axe*.15)/(C().chop||1)/(1+RS("chop"))/(wx()==="sun"?1.3:1)/(pet()==="bear"?1+petVal("bear")/100:1))){chop=0;addCombo("chop");quest("wood");SND.play("chop",{vol:.55,gap:.06});S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")+RS("twin")+(pet()==="panda"?petVal("panda")/100:0)?1:0));if(pet())petXp(pet(),.15);t.hits=(t.hits||0)+1;if(t.hits>=(curse("thin")?3:4)){t.hits=0;t.wait=L("forest")?2.5:REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
+  if(t&&S.carry<cap()&&chop>Math.max(.06,.3/(1+S.axe*.15)/(C().chop||1)/(1+RS("chop"))/(wx()==="sun"?1.3:1)/(1+petAb("chop")/100))){chop=0;addCombo("chop");quest("wood");SND.play("chop",{vol:.55,gap:.06});S.carry=Math.min(cap(),S.carry+1+(harvest>0?1:0)+(Math.random()<.25*R_("twin")+RS("twin")+petAb("twin")/100?1:0));if(pet())petXp(pet(),.15);t.hits=(t.hits||0)+1;if(t.hits>=(curse("thin")?3:4)){t.hits=0;t.wait=L("forest")?2.5:REGROW;t.heal=0;}if(popT<=0){pop(P.x,P.y,"+1","#f0c890");popT=.35;}}
 
   take+=dt;
   if(near(PILE,45)&&S.pile>0&&S.carry<cap()&&take>.06){take=0;S.pile--;S.carry++;}
@@ -2014,7 +2014,7 @@ function combat(dt){
   hurtT=Math.max(0,hurtT-dt);galeT=Math.max(0,galeT-dt);extrasUpdate(dt);
   if(L("alchemy")&&S.carry>0){alchAcc+=S.carry*.05*dt;if(alchAcc>=1){const g=coins(Math.floor(alchAcc));alchAcc%=1;S.coins+=g;if(S.st)S.st.earn+=g;}}
   if(L("banner"))for(const f of FENCE){if(!f.broken&&f.hp<f.max)f.hp=Math.min(f.max,f.hp+f.max*.015*dt);}
-  if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*(1+RS("fire"))*dt); else if(hurtT<=0||aurora>0||pet()==="snowman"||pet()==="unicorn") hp=Math.min(maxHp(),hp+(pet()==="snowman"?petVal("snowman")*dt:0)+(pet()==="unicorn"?.4*petF("unicorn")*dt:0)+(aurora>0?maxHp()*.05*dt:0)+RS("regen")*dt+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
+  if(near(FIRE,90)) hp=Math.min(maxHp(),hp+30*(1+RS("fire"))*dt); else if(hurtT<=0||aurora>0||petAb("regen")>0||petAb("guard")>0) hp=Math.min(maxHp(),hp+petAb("regen")*dt+(petAb("guard")>0?.4*petF(pet())*dt:0)+(aurora>0?maxHp()*.05*dt:0)+RS("regen")*dt+(maxHp()*.012*(curse("frost")?.5:1)+(inn(P.x,P.y)?roleCount("cook")*3:0))*dt);
   // 小屋が建つまではオオカミは出ない
   if((S.built>=(S.stage===1?2:0)||S.stage>1)&&aurora<=0) spawn-=dt*(blood>0?2.2:1); // 敵は町の外から来る(ステージ1は2軒目から)
   if(spawn<=0&&wolves.filter(w=>!w.dead).length<Math.min(7,Math.floor(1+S.built/(S.stage===1?9:6)+(S.stage-1)/2))*(1+.6*nightF)){
@@ -2089,7 +2089,7 @@ function combat(dt){
     else{w.sT=0;w.sX=w.x;w.sY=w.y;}
     // 噛みつき: 主人公にふれた瞬間にかみつく(次は1.5秒後)。w.bite は口を開ける動きのタイマー
     w.bcd=Math.max(0,(w.bcd||0)-dt);w.bite=Math.min(1,w.bite+dt);
-    if(!(w.frozen>0)&&(mode!=="flee"||w.gold)&&(wIn===hIn?hd<Math.max(58,heroReach()+6)+(w.bear?12:0):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=w.bear?2.2:1.5;if(w.bear)SND.at("w_growl",w.x,w.y,{vol:.7,gap:.5,rate:.6,vary:.05});w.bite=0;let dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));if(pet()==="unicorn")dd*=1-petVal("unicorn")/100;if(L("shadow")&&Math.random()<.25){pop(P.x,P.y,"すり抜け!","#c8b8ff",true);}else{hp-=dd;galeT=3;if(L("reflect")){w.hp-=dd*.5;w.flash=.2;if(w.hp<=0)killWolf(w);}if(L("icecore")){w.frozen=2;for(let k=0;k<6;k++)fly(V(U(w.x),.6,U(w.y)),V(U(w.x)+Math.random()-.5,1.4,U(w.y)+Math.random()-.5),0xbfe8ff,.4,.25);}}hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
+    if(!(w.frozen>0)&&(mode!=="flee"||w.gold)&&(wIn===hIn?hd<Math.max(58,heroReach()+6)+(w.bear?12:0):(w.gnaw>0&&hd<heroReach()+41))){if(w.bcd<=0){w.bcd=w.bear?2.2:1.5;if(w.bear)SND.at("w_growl",w.x,w.y,{vol:.7,gap:.5,rate:.6,vary:.05});w.bite=0;let dd=(w.atk||foeAtk())*Math.pow(.85,R_("armor"))*(1+.2*R_("greed"))*(1+.5*R_("glass"))*Math.max(.35,1-RS("def"));if(petAb("guard"))dd*=1-petAb("guard")/100;if(L("shadow")&&Math.random()<.25){pop(P.x,P.y,"すり抜け!","#c8b8ff",true);}else{hp-=dd;galeT=3;if(L("reflect")){w.hp-=dd*.5;w.flash=.2;if(w.hp<=0)killWolf(w);}if(L("icecore")){w.frozen=2;for(let k=0;k<6;k++)fly(V(U(w.x),.6,U(w.y)),V(U(w.x)+Math.random()-.5,1.4,U(w.y)+Math.random()-.5),0xbfe8ff,.4,.25);}}hurtT=2.5;if(S.st)S.st.dmg+=dd;SND.bark(w.x,w.y,.55);pop(P.x,P.y,"-"+Math.round(dd),"#ff6b6b",true);}}
   }
   if(hp<=0&&L("phoenix")&&!S.phx){S.phx=1;hp=maxHp();hurtT=0;for(const w of wolves)if(!w.boss&&Math.hypot(w.x-P.x,w.y-P.y)<300)w.flee=3;for(let k=0;k<20;k++)fly(V(U(P.x),.3,U(P.y)),V(U(P.x)+Math.random()*3-1.5,2.5,U(P.y)+Math.random()*3-1.5),0xff9a3a,.7,.35);warn("🪶 不死鳥の羽","炎の中からよみがえった!(このステージではあと0回)","rare");}
   if(hp<=0&&ENDLESS){hp=0;endlessOver();return;}
@@ -2222,7 +2222,7 @@ PICKS.forEach(pickView);
 // 狼の落とし物(素材)
 function dropMats(foe){
   const ch=1+RS("mat"),add=(k,pr)=>{if(Math.random()<pr*ch){const a=Math.random()*6.283,p={k,x:foe.x+Math.cos(a)*18,y:foe.y+Math.sin(a)*18,res:0,wait:0,life:90};pickView(p);PICKS.push(p);}};
-  if(pet()==="fox"){const ks=["pelt","bone","meat","fang"];if(Math.random()<petVal("fox")/100)add(ks[Math.floor(Math.random()*4)],1);petXp("fox",.3);}
+  if(petAb("mat")){const ks=["pelt","bone","meat","fang"];if(Math.random()<petAb("mat")/100)add(ks[Math.floor(Math.random()*4)],1);petXp(pet(),.3);}
   add("pelt",.7);add("bone",.45);add("meat",.45);add("fang",foe.big||foe.boss?1:.15);if(foe.big||foe.boss){add("pelt",1);add("fang",.5);}if(foe.bear){add("pelt",1);add("pelt",.6);add("meat",1);add("meat",.6);add("fang",.6);add("bone",.5);}
 }
 let firstMat=!Object.values(S.mat||{}).some(v=>v>0);
@@ -3012,7 +3012,7 @@ function drawMini(tg,t){
   c.fillStyle="#8d96a6";for(const o of ROCKS){const x=X(o.x),y=Y(o.y);if(x<-6||y<-6||x>W+6||y>W+6)continue;c.beginPath();c.arc(x,y,Math.max(2.5,o.r*k),0,7);c.fill();}
   for(const p of PICKS){if(p.wait>0)continue;const x=X(p.x),y=Y(p.y);if(x<0||y<0||x>W||y>W)continue;c.fillStyle="#fff3a0";c.fillRect(x-1.5,y-1.5,3,3);}
   for(const o of [deer,star,...wolves.filter(w=>w.gold&&!w.dead)]){if(!o)continue;const x=Math.max(5,Math.min(W-5,X(o.x))),y=Math.max(5,Math.min(W-5,Y(o.y)));c.fillStyle="#ffd84a";c.strokeStyle="#7a4a00";c.lineWidth=2;c.beginPath();c.arc(x,y,5+Math.sin(performance.now()/150)*1.5,0,7);c.fill();c.stroke();}
-  for(const cc of CACHES){if(cc.open||Math.hypot(P.x-cc.x,P.y-cc.y)>(L("hawk")?4000:520+(pet()==="owl"?petVal("owl")*40:0)))continue;const x=X(cc.x),y=Y(cc.y);c.fillStyle="#ffd84a";c.strokeStyle="#7a4a00";c.lineWidth=2;c.font="bold 16px sans-serif";c.textAlign="center";c.strokeText("?",x,y+5);c.fillText("?",x,y+5);}
+  for(const cc of CACHES){if(cc.open||Math.hypot(P.x-cc.x,P.y-cc.y)>(L("hawk")?4000:520+petAb("map")*40))continue;const x=X(cc.x),y=Y(cc.y);c.fillStyle="#ffd84a";c.strokeStyle="#7a4a00";c.lineWidth=2;c.font="bold 16px sans-serif";c.textAlign="center";c.strokeText("?",x,y+5);c.fillText("?",x,y+5);}
   for(let i=0;i<S.built&&i<PLOTS.length;i++){c.fillStyle="#f2d9a8";c.fillRect(X(PLOTS[i].x)-3,Y(PLOTS[i].y)-3,6,6);}
   c.fillStyle="#d9822b";c.fillRect(X(PILE.x)-6,Y(PILE.y-85)-4,12,8);c.fillStyle="#e05a5a";c.fillRect(X(SHOP.x)-3,Y(SHOP.y)-3,6,6);
   for(const p of PADS){if(p.m&&!p.m.visible)continue;const col={smith:"#ffcf33",guild:"#7fd46a",fence:"#c98a4b",hire:"#6fc3ff",trade:"#c58cff"}[p.slot];const x=X(p.x),y=Y(p.y);if(x<0||y<0||x>W||y>W)continue;c.fillStyle=col;c.strokeStyle="#241307";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+6,y);c.lineTo(x,y+6);c.lineTo(x-6,y);c.closePath();c.fill();c.stroke();}
@@ -3335,21 +3335,83 @@ const COS={
 };
 // 服の色は SKIN_COL から
 for(const [id,c] of Object.entries(COS))if(c.t==="skin"&&SKIN_COL[id]){c.coat=SKIN_COL[id][0];c.hat=SKIN_COL[id][1];}
+// 能力の型(ペットはどれか1つを持つ。数値はLv1、Lvで最大約2倍)
+const PET_AB={atk:"近くの敵にかみつく(攻撃力の{v}%)",fire:"離れた敵に火の玉を吐く(攻撃力の{v}%)",spd:"足が {v}% 速くなる",coin:"得るコイン +{v}%",mat:"倒した敵が素材を落としやすい(+{v}%)",
+  regen:"体力が自然に回復(+{v}/秒)",catcoin:"ときどきコインを拾ってくる({v}枚ほど)",crew:"きこりの速さ +{v}%",collect:"落ちている素材を拾ってくる(範囲 {v}m)",chop:"伐採の速さ +{v}%",
+  twin:"切った木が増えることがある({v}%)",guard:"受けるダメージ -{v}%・体力が少し回復",map:"隠し場所が地図に遠くから見える(+{v}m)"};
+const PET_BASE={atk:30,fire:40,spd:5,coin:5,mat:20,regen:.6,catcoin:10,crew:10,collect:6,chop:12,twin:10,guard:6,map:10};
 const PETS={
-  wolf:{rr:2,i:"🐺",n:"子狼 シロ",d:"近くの敵にかみつく(攻撃力の{v}%)",v:30},rabbit:{rr:2,i:"🐰",n:"雪うさぎ モチ",d:"足が {v}% 速くなる",v:5},
-  penguin:{rr:2,i:"🐧",n:"ペンギン ペン",d:"得るコイン +{v}%",v:5},fox:{rr:2,i:"🦊",n:"キツネ コン",d:"倒した敵が素材を落としやすい(+{v}%)",v:20},
-  owl:{rr:2,i:"🦉",n:"フクロウ ホー",d:"隠し場所が地図に遠くから見える(+{v}m)",v:10},snowman:{rr:2,i:"⛄",n:"雪だるま ユッキー",d:"体力が自然に回復(+{v}/秒)",v:.6},
-  cat:{rr:2,i:"🐱",n:"ネコ タマ",d:"ときどきコインを拾ってくる({v}枚ほど)",v:10},bird:{rr:2,i:"🐦",n:"シマエナガ チュン",d:"きこりの速さ +{v}%",v:10},
-  deer:{rr:3,i:"🦌",n:"白い子鹿 ユキ",d:"落ちている素材を拾ってくる(範囲 {v}m)",v:6},bear:{rr:3,i:"🐻",n:"子グマ クー",d:"伐採の速さ +{v}%",v:15},
-  gwolf:{rr:3,i:"✨",n:"黄金の子狼 コガネ",d:"かみつく({v}%)・得るコイン +10%",v:35},panda:{rr:3,i:"🐼",n:"パンダ ササ",d:"切った木が増えることがある({v}%)",v:12},
-  unicorn:{rr:3,i:"🦄",n:"ユニコーン ルナ",d:"受けるダメージ -{v}%・体力が少し回復",v:8},dragon:{rr:3,i:"🐉",n:"子ドラゴン ドラ",d:"離れた敵に火の玉を吐く(攻撃力の{v}%)",v:45}
+  wolf:{rr:2,i:"🐺",n:"子狼 シロ",ab:"atk",v:30},rabbit:{rr:2,i:"🐰",n:"雪うさぎ モチ",ab:"spd",v:5},
+  penguin:{rr:2,i:"🐧",n:"ペンギン ペン",ab:"coin",v:5},fox:{rr:2,i:"🦊",n:"キツネ コン",ab:"mat",v:20},
+  owl:{rr:2,i:"🦉",n:"フクロウ ホー",ab:"map",v:10},snowman:{rr:2,i:"⛄",n:"雪だるま ユッキー",ab:"regen",v:.6},
+  cat:{rr:2,i:"🐱",n:"ネコ タマ",ab:"catcoin",v:10},bird:{rr:2,i:"🐦",n:"シマエナガ チュン",ab:"crew",v:10},
+  deer:{rr:3,i:"🦌",n:"白い子鹿 ユキ",ab:"collect",v:6},bear:{rr:3,i:"🐻",n:"子グマ クー",ab:"chop",v:15},
+  gwolf:{rr:3,i:"✨",n:"黄金の子狼 コガネ",ab:"atk",v:35,d:"かみつく({v}%)・得るコイン +10%"},panda:{rr:3,i:"🐼",n:"パンダ ササ",ab:"twin",v:12},
+  unicorn:{rr:3,i:"🦄",n:"ユニコーン ルナ",ab:"guard",v:8},dragon:{rr:3,i:"🐉",n:"子ドラゴン ドラ",ab:"fire",v:45}
 };
+// ---- 追加のペット50種(ぬいぐるみ風。見た目は look の組み合わせで作る) ----
+// look: c=体 b=おなか e=耳 t=しっぽ w=羽 bk=くちばし x=飾り pc=模様の色 f=飛ぶ
+[["shiba","🐕","柴犬 コロ",2,"atk",{c:0xe8a050,b:0xfff4e0,e:"cat",t:"curl"}],
+ ["hamster","🐹","ハムスター ハム",2,"coin",{c:0xf0c890,b:0xffffff,e:"round",t:"none"}],
+ ["squirrel","🐿","リス クル",2,"collect",{c:0xc07840,b:0xfff0d8,e:"cat",t:"fluffy"}],
+ ["tanuki","🦝","タヌキ ポン",2,"mat",{c:0x9a7a5a,b:0xf4e8d4,e:"round",t:"fluffy",x:["mask"],pc:0x4a3a30}],
+ ["raccoon","🦝","アライグマ アライ",2,"mat",{c:0xa0a0a8,b:0xf0f0f4,e:"cat",t:"ring",x:["mask"],pc:0x3a3a44}],
+ ["koala","🐨","コアラ ユーカ",2,"regen",{c:0xa8acb8,b:0xf0f0f4,e:"big",t:"none",x:["nose"]}],
+ ["otter","🦦","カワウソ ウソ",2,"spd",{c:0x8a5a3a,b:0xf0d8b8,e:"small",t:"long"}],
+ ["hedgehog","🦔","ハリネズミ チク",2,"guard",{c:0xf0d8b8,b:0xfff4e8,e:"small",t:"none",x:["spikes"],pc:0x8a6a4a}],
+ ["momonga","🐿","モモンガ モモ",2,"collect",{c:0xb8a088,b:0xffffff,e:"round",t:"fluffy",f:1}],
+ ["chick","🐤","ヒヨコ ピヨ",2,"coin",{c:0xffe066,e:"none",t:"none",bk:0xffa030,x:["tuft"]}],
+ ["duck","🦆","アヒル ガァ",2,"crew",{c:0xffffff,e:"none",t:"none",bk:0xffa030}],
+ ["chicken","🐔","ニワトリ コケ",2,"chop",{c:0xffffff,e:"none",t:"none",bk:0xffb030,x:["crest"]}],
+ ["frog","🐸","カエル ケロ",2,"spd",{c:0x6ad86a,b:0xe8ffd0,e:"none",t:"none",x:["frogeyes"]}],
+ ["turtle","🐢","カメ カメキチ",2,"guard",{c:0x8ad88a,e:"none",t:"none",x:["shell"],pc:0x4a8a4a}],
+ ["jelly","🪼","クラゲ フワリ",2,"regen",{c:0xffb8e0,e:"none",t:"none",x:["jelly","tentacles"],f:1}],
+ ["octopus","🐙","タコ タコスケ",2,"atk",{c:0xff7a6a,e:"none",t:"none",x:["tentacles"]}],
+ ["seal","🦭","アザラシ ゴマ",2,"regen",{c:0xe8eef4,e:"none",t:"fin",x:["whisker"]}],
+ ["pbear","🐻‍❄️","シロクマ ポーラ",2,"chop",{c:0xfafafa,e:"round",t:"puff"}],
+ ["sotter","🦦","ラッコ ラコ",2,"coin",{c:0x8a6a4a,b:0xf4e4cc,e:"small",t:"long"}],
+ ["pig","🐷","ブタ トン",2,"coin",{c:0xffb8c8,e:"tri",t:"curl",x:["snout"]}],
+ ["cow","🐮","ウシ モー",2,"crew",{c:0xffffff,e:"tri",t:"long",x:["spots","horns2","snout"],pc:0x2a2a2a}],
+ ["sheep","🐑","ヒツジ メェ",2,"regen",{c:0x5a4a4a,e:"tri",t:"puff",x:["fluff"]}],
+ ["goat","🐐","ヤギ メイ",2,"chop",{c:0xf4f0ea,e:"tri",t:"puff",x:["horns2","beard"]}],
+ ["pony","🐴","ポニー ポポ",2,"spd",{c:0xc08050,b:0xf4e0c8,e:"cat",t:"mane",x:["mane"],pc:0x6a3a20}],
+ ["giraffe","🦒","キリン キリ",2,"map",{c:0xf2c860,e:"cat",t:"long",x:["spots","horns2"],pc:0xb07030}],
+ ["monkey","🐵","サル モンキ",2,"collect",{c:0x9a6a4a,b:0xf4d8b8,e:"round",t:"long",x:["face"]}],
+ ["bat","🦇","コウモリ バット",2,"atk",{c:0x6a4a8a,e:"cat",t:"none",w:"bat",f:1}],
+ ["slime","💧","スライム ぷる",2,"regen",{c:0x6ab8ff,e:"none",t:"none",x:["jelly"]}],
+ ["pumpkin","🎃","カボチャ ジャック",2,"fire",{c:0xff8a1a,e:"none",t:"none",x:["leaf","ribs"],pc:0xd86a10}],
+ ["kuro","🐈‍⬛","黒ネコ クロ",2,"catcoin",{c:0x2a2a33,b:0x3a3a44,e:"cat",t:"long"}],
+ ["mike","🐱","三毛猫 ミケ",2,"catcoin",{c:0xffffff,e:"cat",t:"long",x:["spots"],pc:0xe8902a}],
+ ["dachs","🐶","ダックス ダック",2,"atk",{c:0xa86a3a,b:0xe8c8a0,e:"floppy",t:"long"}],
+ ["poodle","🐩","プードル プー",2,"coin",{c:0xf4e0c0,e:"floppy",t:"puff",x:["fluff"]}],
+ ["swowl","🦉","シロフクロウ シロ",2,"map",{c:0xffffff,b:0xffffff,e:"none",t:"none",bk:0x3a3a3a,x:["spots"],pc:0x3a3a44,f:1}],
+ ["crow","🐦‍⬛","カラス カーくん",2,"map",{c:0x2a2a38,e:"none",t:"none",bk:0x4a4a55,w:"bird",f:1}],
+ ["parakeet","🦜","インコ ピーちゃん",2,"crew",{c:0x7ad86a,b:0xffe066,e:"none",t:"long",bk:0xffb0a0,w:"bird",f:1}],
+ ["bunchou","🐦","文鳥 ブンちゃん",2,"crew",{c:0xa8b0c0,b:0xffffff,e:"none",t:"none",bk:0xff6a8a,x:["cap"],pc:0x2a2a33,f:1}],
+ ["bee","🐝","ハチ ブンブン",2,"chop",{c:0xffd23a,e:"none",t:"none",w:"bug",x:["stripes","antenna"],pc:0x2a2a33,f:1}],
+ ["ladybug","🐞","てんとう虫 テン",2,"twin",{c:0xe8303a,e:"none",t:"none",x:["spots","antenna"],pc:0x1a1a22}],
+ ["lion","🦁","ライオン レオ",3,"atk",{c:0xf2b04a,b:0xfff0d0,e:"round",t:"long",x:["mane"],pc:0xb0602a}],
+ ["tiger","🐯","トラ トラジ",3,"atk",{c:0xff9a2a,b:0xffffff,e:"round",t:"long",x:["stripes"],pc:0x2a2a2a}],
+ ["elephant","🐘","ゾウ パオ",3,"guard",{c:0xa8b4c8,e:"big",t:"long",x:["trunk"]}],
+ ["ghost","👻","オバケ ふわふわ",3,"map",{c:0xffffff,e:"none",t:"none",x:["ghost"],f:1}],
+ ["fairy","❄️","雪の妖精 ユキンコ",3,"regen",{c:0xbfe8ff,b:0xffffff,e:"none",t:"none",w:"angel",x:["bow"],f:1}],
+ ["pegasus","🪽","ペガサス ペガ",3,"spd",{c:0xffffff,e:"cat",t:"mane",w:"angel",x:["mane"],pc:0xa8d8ff,f:1}],
+ ["phoenix","🔥","フェニックス ヒノトリ",3,"fire",{c:0xff6a2a,b:0xffd84a,e:"none",t:"long",bk:0xffd84a,w:"bird",x:["crest"],pc:0xffd84a,f:1}],
+ ["kyubi","🦊","九尾のキツネ キュウビ",3,"fire",{c:0xffffff,b:0xffffff,e:"cat",t:"nine",x:["marks"],pc:0xd8283a}],
+ ["seiryu","🐲","青龍 セイ",3,"fire",{c:0x4a8ae0,b:0xd8f0ff,e:"none",t:"long",w:"bat",x:["horns2","whisker"],f:1}],
+ ["emperor","🐧","皇帝ペンギン コウテイ",3,"coin",{c:0x3a4058,b:0xffffff,e:"none",t:"none",bk:0x3a3a44,x:["neckband"],pc:0xffc83a}],
+ ["robot","🤖","ロボット ロボ",3,"guard",{c:0xc8d0dc,b:0x8ab8e8,e:"none",t:"none",x:["antenna","bolts"],pc:0xff5a5a}],
+ ["angel","😇","天使 エンジェル",3,"regen",{c:0xfff8f0,e:"none",t:"none",w:"angel",x:["halo"],f:1}],
+ ["devil","😈","小悪魔 デビ",3,"fire",{c:0x8a4ad8,e:"none",t:"devil",w:"bat",x:["horns2"],f:1}],
+ ["gsheep","🐏","金のヒツジ キンちゃん",3,"coin",{c:0x6a4a3a,e:"tri",t:"puff",x:["fluff"],pc:0xf2c240}]
+].forEach(([id,i,n,rr,ab,look])=>{PETS[id]={rr,i,n,ab,v:Math.round(PET_BASE[ab]*(rr===3?1.4:1)*10)/10,look};});
+
 // ---- ペットの育成: 連れて歩くと経験値がたまり、Lv10まで育つ。能力はLvで強くなる ----
 const PET_MAX=10,petNeed=lv=>8+lv*12;
 function petLv(k){const m=meta2();m.pets.lv=m.pets.lv||{};return m.pets.lv[k]||1;}
 function petF(k){return 1+(petLv(k)-1)*.12;} // Lv10で約2倍
 function petVal(k){const c=PETS[k];const v=c.v*petF(k);return Math.round(v*(v<5?10:1))/(v<5?10:1);}
-function petDesc(k){return PETS[k].d.replace("{v}",petVal(k));}
+function petDesc(k){const c=PETS[k];return (c.d||PET_AB[c.ab]).replace("{v}",petVal(k));}
 function petXp(k,a){if(!k||!PETS[k])return;const m=meta2();m.pets.lv=m.pets.lv||{};m.pets.xp=m.pets.xp||{};let lv=m.pets.lv[k]||1;if(lv>=PET_MAX)return;
   m.pets.xp[k]=(m.pets.xp[k]||0)+a;let up=false;while(lv<PET_MAX&&m.pets.xp[k]>=petNeed(lv)){m.pets.xp[k]-=petNeed(lv);lv++;up=true;}m.pets.lv[k]=lv;
   if(up){SND.jingle("up");banner("🐾 "+PETS[k].n+" が Lv"+lv+" に成長!",lv>=PET_MAX?"最大レベル! 金色にかがやく":petDesc(k));if(petObj&&petSt.kind===k)petGrow();stat("petlv",lv,true);save();}}
@@ -3357,7 +3419,8 @@ function petGrow(){if(!petObj)return;const k=petSt.kind,lv=petLv(k);petObj.o.sca
 
 const curSkin=()=>COS[meta2().cos.skin]||null;
 function pet(){return meta2().pets.cur||"";}
-function petCoin(){const k=pet();return k==="penguin"?1+petVal(k)/100:k==="gwolf"?1.1:1;}
+function petCoin(){const k=pet();return 1+petAb("coin")/100+(k==="gwolf"?.1:0);}
+function petAb(t){const k=pet(),c=PETS[k];return c&&c.ab===t?petVal(k):0;}
 const RRN=["N","R","SR","SSR"],RRC=["","#5ab8ff","#c58aff","#ffd84a"];
 function gachaPrize(rr){
   // 未所持の着せ替え・ペットを優先。持っていればかけらに変わる
@@ -3589,7 +3652,10 @@ function petModel(k){
   const plush=(col,sx=1,sy=1,y0=.06)=>{const pr=PROF.map(([x,y])=>new THREE.Vector2(x,y));const m=part(new THREE.LatheGeometry(pr,40),col,0,y0,0,body,true);m.scale.set(sx,sy,sx);
     return y=>{const yy=(y-y0)/sy;for(let q=1;q<PROF.length;q++){if(PROF[q][1]>=yy){const a=PROF[q-1],b=PROF[q],t=(yy-a[1])/(b[1]-a[1]);return (a[0]+(b[0]-a[0])*t)*sx;}}return 0;};};
   const onSurf=(rAt,x,y)=>{const r=rAt(y);return Math.sqrt(Math.max(0,r*r-x*x));};
-  const dotEyes=(rAt,y,sp,r=.05,col=0x1c1a20)=>{for(const s_ of [-1,1]){const x=s_*sp,z=onSurf(rAt,x,y);const e=orb(r,col,x,y,z-.012,body,false,1,1.06,.45);e.rotation.y=Math.atan2(x,z);}};
+  const dotEyes=(rAt,y,sp,r=.05,col=0x1c1a20,blush=true)=>{for(const s_ of [-1,1]){const x=s_*sp,z=onSurf(rAt,x,y);const e=group(0,0,body);e.position.set(x,y,z-.012);e.rotation.y=Math.atan2(x,z);
+      orb(r,col,0,0,0,e,false,1,1.1,.45);orb(r*.36,0xffffff,-r*.3,r*.38,r*.25,e,false,1,1,.5);orb(r*.16,0xffffff,r*.32,-r*.3,r*.25,e,false,1,1,.5);
+      if(blush){const bx=s_*(sp+.06),by=y-.075,bz=onSurf(rAt,bx,by);const b=orb(.05,0xffaac0,bx,by,bz-.018,body,false,1.15,.62,.35);b.rotation.y=Math.atan2(bx,bz);}}};
+  const mouthW=(rAt,y,col=0x5a3a3a)=>{const z=onSurf(rAt,0,y);for(const s_ of [-1,1]){const m=part(new THREE.TorusGeometry(.022,.0065,5,10,Math.PI),col,s_*.022,y,z-.003,body,false);m.rotation.z=Math.PI;}};
   const feet=(col,sp=.13)=>{for(const s_ of [-1,1]){const f=orb(.075,col,s_*sp,.035,.14,body,true,1,.42,1.45);legs.push(f);}};
   if(k==="deer"){const W=0xf6f8ff,Pk=0xffc8d8,Hn=0xe8d9a8;orb(.27,W,0,.72,0,body,true,.95,.9,1.3);orb(.09,W,0,.82,-.36,body,true);
     const nk=pill(.08,.2,W,0,.98,.28,body,true);nk.rotation.x=.5;
@@ -3669,6 +3735,73 @@ function petModel(k){
     for(let q=0;q<3;q++){const sp=part(new THREE.ConeGeometry(.045,.1,4),Hn,0,.74-q*.16,-onSurf(rA,0,.74-q*.16)+.02,body,false);sp.rotation.x=-1.1;}
     const tl=group(0,0,body);tl.position.set(0,.18,-.4);const t1=pill(.07,.24,G2,0,0,-.12,tl,true);t1.rotation.x=1.25;const tip=part(new THREE.ConeGeometry(.08,.12,4),Gd,0,-.06,-.32,tl);tip.rotation.x=-1.7;
     feet(Gd);o.scale.setScalar(.8);}
+  if(PETS[k]&&PETS[k].look){const L_=PETS[k].look,pc=L_.pc||0x3a3a44;fly=!!L_.f;const X=L_.x||[];
+    const jelly=X.includes("jelly");const rA=plush(L_.c,X.includes("ghost")?.95:1,X.includes("ghost")?1.05:1);
+    if(jelly){body.traverse(m=>{if(m.isMesh&&m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.72;}});}
+    if(L_.b){const z=onSurf(rA,0,.3);orb(.27,L_.b,0,.3,z-.14,body,false,1.15,1.05,.5);}
+    if(X.includes("face")){const z=onSurf(rA,0,.52);orb(.2,L_.b||0xf4d8b8,0,.52,z-.1,body,false,1.25,1,.5);}
+    if(X.includes("mask")){for(const s_ of [-1,1]){const x=s_*.16,z=onSurf(rA,x,.57);const m=orb(.085,pc,x,.57,z-.03,body,false,1.3,.8,.4);m.rotation.y=Math.atan2(x,z);}}
+    if(X.includes("frogeyes")){for(const s_ of [-1,1]){orb(.1,L_.c,s_*.16,.8,.12,body,true);}}
+    const eyeY=X.includes("frogeyes")?.82:.56,eyeZoff=X.includes("frogeyes")?.06:0;
+    if(X.includes("frogeyes")){for(const s_ of [-1,1]){orb(.06,0x1c1a20,s_*.16,.82,.21,body,false,1,1.1,.5);orb(.02,0xffffff,s_*.16-.015,.845,.24,body,false);}}
+    else dotEyes(rA,eyeY,X.includes("mask")?.16:.17,.052,0x1c1a20,!jelly);
+    if(L_.bk){const z=onSurf(rA,0,.48);const bk=part(new THREE.ConeGeometry(.05,.09,10),L_.bk,0,.48,z+.02,body);bk.rotation.x=Math.PI/2+.25;bk.scale.set(1.3,1,.6);}
+    else if(X.includes("snout")){const z=onSurf(rA,0,.45);orb(.085,0xff9ab0,0,.45,z-.01,body,false,1.2,.8,.45);for(const s_ of [-1,1])orb(.016,0x7a3a4a,s_*.03,.45,z+.025,body,false);}
+    else if(X.includes("nose")){const z=onSurf(rA,0,.47);orb(.06,0x3a3a44,0,.47,z-.005,body,false,1,1.2,.5);}
+    else if(X.includes("trunk")){const z=onSurf(rA,0,.45);const t=pill(.06,.2,L_.c,0,.36,z+.02,body,true);t.rotation.x=-.3;}
+    else if(!X.includes("ghost")||true)mouthW(rA,.465);
+    if(X.includes("whisker")){for(const s_ of [-1,1])for(const dy of [0,-.03]){const wh=box(.14,.006,.006,0x5a4a4a,s_*.24,.47+dy,onSurf(rA,s_*.24,.47)-.004,body,false);wh.rotation.y=s_*-.6;wh.rotation.z=s_*(dy?-.12:.08);}}
+    // 耳
+    const E_=L_.e;for(const s_ of [-1,1]){
+      if(E_==="cat"){const e=part(new THREE.ConeGeometry(.1,.18,4),L_.c,s_*.2,.9,0,body);e.rotation.z=s_*-.35;const ei=part(new THREE.ConeGeometry(.055,.1,4),0xffb0c4,s_*.2,.89,.045,body,false);ei.rotation.z=s_*-.35;}
+      if(E_==="round"||E_==="small"){const r=E_==="small"?.065:.095;orb(r,L_.c,s_*.25,.86,-.02,body,true,1,1,.6);orb(r*.55,0xffc8d4,s_*.25,.86,.025,body,false,1,1,.4);}
+      if(E_==="big"){const e=orb(.2,L_.c,s_*.4,.6,-.02,body,true,.35,1.1,1);orb(.13,0xffc8d4,s_*.43,.6,0,body,false,.25,.9,.8);}
+      if(E_==="tri"){const e=part(new THREE.ConeGeometry(.07,.14,4),L_.c,s_*.3,.75,0,body);e.rotation.z=s_*-1.1;}
+      if(E_==="floppy"){const e=orb(.1,L_.pc&&X.includes("fluff")?L_.pc:L_.c,s_*.36,.6,0,body,true,.55,1.3,.7);e.rotation.z=s_*.25;}
+      if(E_==="bunny"){const e=group(0,0,body);e.position.set(s_*.12,.78,-.02);e.rotation.z=s_*-.18;orb(.09,L_.c,0,.24,0,e,true,.6,2.6,.42);}}
+    // 飾り
+    if(X.includes("tuft")){const t=part(new THREE.TorusGeometry(.05,.018,6,12,Math.PI*1.3),L_.c,0,.86,.02,body);t.rotation.set(0,Math.PI/2,.4);}
+    if(X.includes("crest")){for(let q=0;q<3;q++)orb(.055,X.includes("crest")&&k==="phoenix"?0xffd84a:0xe8303a,0,.86+(q===1?.04:0),.06-q*.07,body,true,.5,1,1);}
+    if(X.includes("horns2")){for(const s_ of [-1,1]){const h=part(new THREE.ConeGeometry(.045,.16,8),k==="devil"?0x2a1a3a:0xfff0d0,s_*.13,.87,-.02,body);h.rotation.z=s_*-.3;}}
+    if(X.includes("antenna")){for(const s_ of [-1,1]){const a=box(.012,.18,.012,0x2a2a33,s_*.08,.9,0,body,false);a.rotation.z=s_*-.35;orb(.035,pc,s_*.11,.99,0,body,false);}}
+    if(X.includes("leaf")){const l=orb(.08,0x4ac46a,.05,.88,0,body,true,1.4,.4,.8);l.rotation.z=-.4;box(.03,.08,.03,0x6a4426,0,.84,0,body);}
+    if(X.includes("ribs")){for(const a of [-.5,0,.5]){const r=part(new THREE.TorusGeometry(.4,.012,4,24,Math.PI),pc,0,.44,0,body,false);r.rotation.set(0,a+Math.PI/2,Math.PI/2);r.scale.set(1,1.05,1);}}
+    if(X.includes("halo")){const h=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,8,24),new THREE.MeshBasicMaterial({color:0xfff3a0,toneMapped:false}));h.rotation.x=Math.PI/2.4;h.position.set(0,.98,-.05);body.add(h);}
+    if(X.includes("bow")){for(const s_ of [-1,1]){const w=part(new THREE.ConeGeometry(.07,.13,4),0x8ad8ff,s_*.09,.86,0,body);w.rotation.z=s_*Math.PI/2;}orb(.04,0x5ab8ff,0,.86,0,body,false);}
+    if(X.includes("cap")){const z=onSurf(rA,0,.72);orb(.24,pc,0,.74,-.02,body,false,1.3,.5,1.2);}
+    if(X.includes("neckband")){const r=rA(.38)+.005;const b=part(new THREE.TorusGeometry(r,.03,6,28),pc,0,.38,0,body,false);b.rotation.x=Math.PI/2;}
+    if(X.includes("beard")){const z=onSurf(rA,0,.36);orb(.05,0xf4f0ea,0,.36,z+.01,body,true,.8,1.4,.7);}
+    if(X.includes("bolts")){for(const s_ of [-1,1]){const b=part(new THREE.CylinderGeometry(.04,.04,.08,10),pc,s_*.45,.55,0,body);b.rotation.z=Math.PI/2;}const z=onSurf(rA,0,.3);box(.2,.1,.02,0x2a3a5a,0,.3,z-.005,body,false);}
+    if(X.includes("marks")){for(const s_ of [-1,1]){const x=s_*.1,z=onSurf(rA,x,.7);const m=orb(.03,pc,x,.7,z-.008,body,false,.6,1.6,.4);m.rotation.y=Math.atan2(x,z);}}
+    if(X.includes("mane")){const mc=pc;for(let q=0;q<12;q++){const a=q/12*Math.PI*2;if(Math.sin(a)<-.6)continue;const r=rA(.55)+.02;orb(.09,mc,Math.cos(a)*r*.98,.55+Math.sin(a)*.3,-.05,body,true,1,1,.8);}}
+    if(X.includes("fluff")){const fc=L_.pc||0xffffff;for(let q=0;q<26;q++){const a=q*2.399,yy=.12+(q%9)*.085,r=rA(yy);if(r<.08)continue;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>r*.55&&yy>.4&&yy<.68&&Math.abs(x)<.25)continue;orb(.1,fc,x,yy,z,body,true);}}
+    if(X.includes("spikes")){for(let q=0;q<14;q++){const a=Math.PI*.15+(q%7)/6*Math.PI*.7,yy=.3+Math.floor(q/7)*.25;const r=rA(yy);const sp=part(new THREE.ConeGeometry(.045,.14,5),pc,Math.cos(a)*r,yy,-Math.sin(a)*r,body);sp.rotation.x=-Math.PI/2-.3;sp.rotation.z=(Math.cos(a))*-.9;}}
+    if(X.includes("shell")){const sh=part(new THREE.SphereGeometry(.42,20,12,0,Math.PI*2,0,Math.PI/2),pc,0,.3,-.12,body);sh.scale.set(1.05,.85,1);for(let q=0;q<5;q++)orb(.07,0xa8e8a8,Math.cos(q*1.26)*.22,.55,-.12+Math.sin(q*1.26)*.22,body,false,1,.4,1);}
+    if(X.includes("stripes")){for(let q=0;q<3;q++){const yy=.68-q*.1;if(k==="bee"){const r=rA(.2+q*.12)+.004;const b=part(new THREE.TorusGeometry(r,.035,5,28),pc,0,.2+q*.12,0,body,false);b.rotation.x=Math.PI/2;}else{const z=onSurf(rA,(q-1)*.08,.76);box(.03,.1,.02,pc,(q-1)*.08,.76,z-.004,body,false).rotation.x=-.6;for(const s_ of [-1,1]){const x=s_*.43,yy2=.3+q*.12;box(.02,.06,.16,pc,s_*rA(yy2)*.98,yy2,0,body,false);}}}}
+    if(X.includes("spots")){const rr2=rng(k.length*7+3);for(let q=0;q<9;q++){const a=rr2()*6.283,yy=.15+rr2()*.55,r=rA(yy);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>r*.5&&yy>.4&&Math.abs(x)<.3)continue;const sp=orb(.06+rr2()*.03,pc,x*.995,yy,z*.995,body,false,1,1,.35);sp.lookAt(x*3,yy,z*3);}}
+    if(X.includes("tentacles")){for(let q=0;q<6;q++){const a=q/6*6.283;const t=pill(.04,.14,L_.c,Math.cos(a)*.25,.03,Math.sin(a)*.25,body,true);t.rotation.set(Math.sin(a)*.4,0,-Math.cos(a)*.4);}}
+    if(X.includes("ghost")){for(let q=0;q<6;q++){const a=q/6*6.283;orb(.1,L_.c,Math.cos(a)*.34,.05,Math.sin(a)*.34,body,true);}}
+    // 羽
+    if(L_.w){for(const s_ of [-1,1]){const w=group(0,0,body);w.position.set(s_*.38,.5,-.18);w.rotation.y=s_*.5;
+      if(L_.w==="bat"){const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.18,.22,.36,.2);sh.quadraticCurveTo(.3,.1,.34,0);sh.quadraticCurveTo(.24,0,.24,-.08);sh.quadraticCurveTo(.12,-.02,0,0);
+        const mm=new THREE.Mesh(new THREE.ShapeGeometry(sh,10),new THREE.MeshToonMaterial({color:k==="seiryu"?0x8ac0ff:0x9a6ad8,side:THREE.DoubleSide,gradientMap:grad}));mm.scale.set(s_,1,1);w.add(mm);}
+      else if(L_.w==="angel"){for(let q=0;q<3;q++)orb(.1-q*.02,0xffffff,s_*(.06+q*.09),.06-q*.03,0,w,true,.6,1,.35);}
+      else if(L_.w==="bug"){const m=orb(.12,0xdff4ff,s_*.08,.1,0,w,false,1,.6,.15);m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.6;}
+      else orb(.14,L_.pc&&k==="phoenix"?0xffd84a:L_.c,0,0,0,w,true,.4,.9,.8);wings.push(w);}}
+    // しっぽ
+    const T_=L_.t,tl=group(0,0,body);tl.position.set(0,.22,-.4);
+    if(T_==="puff")orb(.09,L_.c,0,0,-.02,tl,true);
+    if(T_==="long"){const t=pill(.045,.3,L_.c,0,.08,-.12,tl,true);t.rotation.x=1.0;}
+    if(T_==="curl"){const t=part(new THREE.TorusGeometry(.09,.04,8,16,Math.PI*1.5),L_.c,0,.16,-.04,tl);t.rotation.y=Math.PI/2;}
+    if(T_==="fluffy"){const t=orb(.17,L_.c,0,.22,-.08,tl,true,.8,1.4,.8);t.rotation.x=-.4;orb(.08,L_.b||0xfff0e0,0,.4,-.12,tl,false);}
+    if(T_==="ring"){for(let q=0;q<4;q++)orb(.07,q%2?pc:L_.c,0,.06+q*.08,-.05-q*.04,tl,true);}
+    if(T_==="fin"){const t=part(new THREE.ConeGeometry(.1,.16,3),L_.c,0,0,-.06,tl);t.rotation.x=-1.6;t.scale.set(1.4,1,.4);}
+    if(T_==="mane"){for(let q=0;q<4;q++)orb(.07,pc,0,.05-q*.06,-.04-q*.05,tl,true);}
+    if(T_==="nine"){for(let q=0;q<9;q++){const a=(q-4)*.28;const t=orb(.1,0xffffff,Math.sin(a)*.25,.2+Math.cos(a)*.15,-.08,tl,true,.7,1.5,.7);t.rotation.z=-a;orb(.05,pc,Math.sin(a)*.34,.2+Math.cos(a)*.27,-.08,tl,false);}}
+    if(T_==="devil"){const t=pill(.02,.3,0x2a1a3a,0,.1,-.12,tl,false);t.rotation.x=1.0;const tip=part(new THREE.ConeGeometry(.05,.08,3),0x2a1a3a,0,.2,-.26,tl,false);tip.rotation.x=-1.2;}
+    if(!X.includes("ghost")&&!X.includes("tentacles")&&!jelly&&!fly)feet(L_.c===0xffffff?0xf0e0e0:new THREE.Color(L_.c).multiplyScalar(.75).getHex());
+    else if(fly&&!X.includes("ghost")&&!jelly)feet(0x6a4a3a,.1);
+    o.scale.setScalar(.78);}
   return {o,body,legs,fly,wings,tail:o.userData.tail};}
 // 服の色を変えたら主人公のモデルを作り直して入れかえる(読み込み直し不要)
 let heroSkinNow=(S.meta&&S.meta.cos&&S.meta.cos.skin)||"";
@@ -3687,12 +3820,12 @@ function petUpdate(dt){
   if(!petObj)return;const k=petSt.kind;petObj.o.visible=!titleOn;
   let tx=P.x-34,ty=P.y+26,fast=false;petSt.cd-=dt;
   if(!titleOn){petSt.xt=(petSt.xt||0)+dt;if(petSt.xt>30){petSt.xt=0;petXp(k,1);}}
-  if(k==="cat"&&!titleOn){petSt.ct=(petSt.ct||0)+dt;if(petSt.ct>25){petSt.ct=0;const g=coins(petVal("cat")*(1+S.stage*.3));S.coins+=g;pop(petSt.x,petSt.y,"🐱🪙+"+g,"#ffcf33");SND.play("coin",{vol:.4,rate:1.3});}}
-  if(k==="dragon"&&!titleOn){let best=null,bd=260;for(const w of wolves){if(w.dead)continue;const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;best=w;}}
-    if(best&&petSt.cd<=0){petSt.cd=1.4;const dmg=heroAtk()*petVal("dragon")/100;fly(V(U(petSt.x),1.2,U(petSt.y)),V(U(best.x),.5,U(best.y)),0xff8a1a,.6,.35);setTimeout(()=>{if(best.dead)return;best.hp-=dmg;best.flash=.2;pop(best.x,best.y,"🔥"+Math.round(dmg),"#ffb060");if(best.hp<=0&&!best.dead)killWolf(best);},300);SND.play("shot",{vol:.3,rate:.7});}}
-  if((k==="wolf"||k==="gwolf")&&!titleOn){let best=null,bd=160;for(const w of wolves){if(w.dead||inn(w.x,w.y)!==inn(P.x,P.y))continue;const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;best=w;}}
+  if(PETS[k].ab==="catcoin"&&!titleOn){petSt.ct=(petSt.ct||0)+dt;if(petSt.ct>25){petSt.ct=0;const g=coins(petVal(k)*(1+S.stage*.3));S.coins+=g;pop(petSt.x,petSt.y,"🐱🪙+"+g,"#ffcf33");SND.play("coin",{vol:.4,rate:1.3});}}
+  if(PETS[k].ab==="fire"&&!titleOn){let best=null,bd=260;for(const w of wolves){if(w.dead)continue;const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;best=w;}}
+    if(best&&petSt.cd<=0){petSt.cd=1.4;const dmg=heroAtk()*petVal(k)/100;fly(V(U(petSt.x),1.2,U(petSt.y)),V(U(best.x),.5,U(best.y)),0xff8a1a,.6,.35);setTimeout(()=>{if(best.dead)return;best.hp-=dmg;best.flash=.2;pop(best.x,best.y,"🔥"+Math.round(dmg),"#ffb060");if(best.hp<=0&&!best.dead)killWolf(best);},300);SND.play("shot",{vol:.3,rate:.7});}}
+  if(PETS[k].ab==="atk"&&!titleOn){let best=null,bd=160;for(const w of wolves){if(w.dead||inn(w.x,w.y)!==inn(P.x,P.y))continue;const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;best=w;}}
     if(best){tx=best.x;ty=best.y;fast=true;if(Math.hypot(best.x-petSt.x,best.y-petSt.y)<40&&petSt.cd<=0){petSt.cd=1;const dmg=heroAtk()*petVal(k)/100;best.hp-=dmg;best.flash=.15;pop(best.x,best.y,String(Math.round(dmg)),"#cfe8ff");SND.play("hit0",{vol:.35,gap:.1});if(best.hp<=0&&!best.dead)killWolf(best);}}}
-  if(k==="deer"&&!titleOn){let best=-1,bd=petVal("deer")*40;PICKS.forEach((p,i)=>{if(p.wait>0)return;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;best=i;}});
+  if(PETS[k].ab==="collect"&&!titleOn){let best=-1,bd=petVal(k)*40;PICKS.forEach((p,i)=>{if(p.wait>0)return;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;best=i;}});
     if(best>=0){const p=PICKS[best];tx=p.x;ty=p.y;fast=true;if(Math.hypot(p.x-petSt.x,p.y-petSt.y)<26){S.mat[p.k]=matHave(p.k)+1;quest("mat");pop(p.x,p.y,MATS[p.k].i+"+1","#fff3c0");SND.play("coin",{vol:.3,rate:1.4});
       if(p.res>0){p.wait=p.res;p.g.visible=false;}else{scene.remove(p.g);PICKS.splice(best,1);}}}}
   const dx=tx-petSt.x,dy=ty-petSt.y,d=Math.hypot(dx,dy),sp=(fast?speed()*1.25:speed()*1.05)*dt,mv=d>(fast?6:20);
@@ -3705,8 +3838,10 @@ function petUpdate(dt){
   if(petObj.tail)petObj.tail.rotation.y=Math.sin(T*8)*.5;}
 // ---- ガチャ景品の画像: 実際の3Dモデル(ペット・服・かざり)をその場で撮影してアイコンにする ----
 let prizeIconsDone=false;
-function makePrizeIcons(){
-  if(prizeIconsDone)return;prizeIconsDone=true;
+function makePrizeIcons(){}
+let PIC=null;
+function prizeIconInit(){
+  if(PIC)return PIC;
   try{
     const SZ=192,RR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});RR.setPixelRatio(1);RR.setSize(SZ,SZ,false);RR.outputColorSpace=THREE.SRGBColorSpace;
     const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8a9ab0,2.3));const dl=new THREE.DirectionalLight(0xfff4e0,2.6);dl.position.set(2,3,4);sc.add(dl);
@@ -3722,8 +3857,12 @@ function makePrizeIcons(){
       const bb=new THREE.Box3().setFromObject(obj),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),r=Math.max(sz.x,sz.y,sz.z);
       cm.position.set(c.x,c.y+r*.3,c.z+r*zoom);cm.lookAt(c.x,c.y,c.z);RR.setClearColor(0x000000,0);RR.render(sc,cm);
       bg(rr);x.drawImage(RR.domElement,0,0);sc.remove(obj);return cv.toDataURL("image/png");};
-    const ch=C();
-    for(const [id,c] of Object.entries(COS)){
+    PIC={RR,sc,cm,cv,x,bg,shot};
+  }catch(e){console.warn("prize icons",e);PIC={fail:true};}
+  return PIC;}
+// 景品の絵は、はじめて表示するときに1つずつ撮影する(数が多くても待たされない)
+function prizeIconMake(kind,id){const c=kind==="pet"?PETS[id]:COS[id];if(!c||c.img)return;const P_=prizeIconInit();if(P_.fail)return;const {RR,sc,cm,cv,x,bg,shot}=P_;const ch=C();
+  try{if(kind==="cos"){
       if(c.t==="skin"){const h=person(c.coat,c.hat,ch.hair,ch.style);c.img=shot(h.o,c.rr,{yaw:.45,zoom:2.0});}
       else if(c.t==="acc"){const h=person(ch.coat,ch.hat,ch.hair,ch.style),a=accModel(id);const hb=new THREE.Box3().setFromObject(h.head),top=h.head.worldToLocal(hb.max.clone()).y;a.position.set(0,top-.08,0);h.head.add(a);
         // 頭のあたりを大きく写す
@@ -3737,11 +3876,9 @@ function makePrizeIcons(){
           else{x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,r*.7,0,7);x.fill();}}
         x.restore();c.img=cv.toDataURL("image/png");}
     }
-    for(const [id,c] of Object.entries(PETS)){const v=petModel(id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);if(v.fly)v.o.position.y=0;c.img=shot(v.o,c.rr,{yaw:["bird","rabbit","penguin","owl","cat","unicorn","dragon"].includes(id)?.2:id==="dragon"?.45:.7,zoom:2.5});}
-    RR.dispose();if(RR.forceContextLoss)RR.forceContextLoss();
-  }catch(e){console.warn("prize icons",e);}
-}
-const prizeIc=c=>c&&c.img?c.img:c.i;
+  else{const v=petModel(id);v.o.scale.setScalar(1);if(v.bar&&v.bar.parent)v.bar.parent.remove(v.bar);if(v.fly)v.o.position.y=0;c.img=shot(v.o,c.rr,{yaw:(["bird","rabbit","penguin","owl","cat","unicorn","dragon"].includes(id)||c.look)?.2:id==="dragon"?.45:.7,zoom:2.5});}}catch(e){console.warn("icon",id,e);}}
+for(const id in COS){COS[id]._k="cos";COS[id]._id=id;}for(const id in PETS){PETS[id]._k="pet";PETS[id]._id=id;}
+const prizeIc=c=>{if(c&&!c.img&&c._k)prizeIconMake(c._k,c._id);return c&&c.img?c.img:c.i;};
 let trailT=0;
 function trailUpdate(dt){const t=COS[meta2().cos.trail];if(!t||titleOn)return;trailT-=dt;const mv=Math.hypot(P.x-(trailUpdate.px||P.x),P.y-(trailUpdate.py||P.y))>.5;trailUpdate.px=P.x;trailUpdate.py=P.y;
   if(mv&&trailT<=0){trailT=.07;const c=t.c[Math.floor(Math.random()*t.c.length)];fly(V(U(P.x)+Math.random()*.4-.2,.15,U(P.y)+Math.random()*.4-.2),V(U(P.x)+Math.random()*.6-.3,.9+Math.random()*.6,U(P.y)+Math.random()*.6-.3),c,.6,.16);}}
