@@ -686,9 +686,11 @@ const PLOTS=[];
     if(Math.hypot(x+230,y-35)<140) continue;           // 武器屋の周り
     if(Math.abs(x)<=150&&y>=WL-260) continue;          // 柵の強化場所(南の入口の内側)
     // ゆらぎなしで格子にそろえる。内側の輪から順に、時計回りに建っていく(左右対称に広がる)
-    const ring=Math.max(Math.abs(gx),Math.abs(gy)),ang=(Math.atan2(x,y)+Math.PI*2)%(Math.PI*2);slots.push({x,y,k:ring*1000+Math.round(Math.hypot(x,y)/10)*10+ang});
+    const ring=Math.max(Math.abs(gx),Math.abs(gy)),ang=(Math.atan2(x,y)+Math.PI*2)%(Math.PI*2);slots.push({x,y,k:ring*1000+Math.round(Math.hypot(x,y)/10)*10+ang,corner:Math.abs(x)>=WL-200&&Math.abs(y)>=WL-200});
   }
   slots.sort((a,b)=>a.k-b.k);
+  // 四隅はやぐらの場所なので、足りるときは使わない
+  if(slots.filter(q=>!q.corner).length>=count)for(let i=slots.length-1;i>=0;i--)if(slots[i].corner)slots.splice(i,1);
   slots.slice(0,count).forEach(s=>PLOTS.push({x:s.x,y:s.y}));
   // 建物の種類はランダム。ただし必要な建物は最低数を保証し、序盤に要るものは早めに来るようにする
   const N=PLOTS.length,MIN=[2,1,2,1,1,1],types=[];MIN.forEach((m,t)=>{for(let k=0;k<m;k++)types.push(t);});
@@ -725,6 +727,9 @@ const site=i=>PLOTS[i]||WALLS[WORDER[i-PLOTS.length]]||GATE;
 const FENCE=WALLS.map((w,i)=>({i,x:w.x,y:w.y,hor:w.hor,side:w.hor?(w.y>0?0:2):(w.x>0?1:3),al:w.hor?w.x:w.y,broken:(S.fb||[]).includes(i),hp:0,max:0,
   repair:true,done:false,n:"柵の修理",cost:Math.round(8*(1+.25*(S.stage-1))),flash:0}));
 S.fort=S.fort||0;S.squad=S.squad||0;S.fort2=S.fort2||0;S.tower=S.tower||0;S.soldiers=S.soldiers||0;
+// やぐらは4つの角ごとに建てる(S.tw[i])。古いセーブは数(S.tower)から変換
+if(!Array.isArray(S.tw)){S.tw=[0,0,0,0];for(let i=0;i<Math.min(4,S.tower);i++)S.tw[i]=1;}
+const towerOn=i=>!!S.tw[i];
 const fmax=f=>Math.round((curse("brittle")?.8:1)*260*(1+.25*(S.stage-1))*(1+.25*S.fort)*(1+.6*(S.fort2||0))*(PLOTS.length+WRANK[f.i]<S.built?3:1)*(1+RS("fence")));
 function fixFence(){for(const f of FENCE){const m=fmax(f);if(!f.max){f.max=m;f.hp=f.broken?0:m;}else if(f.max!==m){const r=f.hp/f.max;f.max=m;f.hp=r*m;}}}
 const bmax=()=>Math.round(200*(1+.2*(S.stage-1))*(1+.25*S.fort)*(1+RS("fence")));
@@ -755,7 +760,7 @@ function obstacleList(){
   const L=[];for(const o of ROCKS)L.push([o.x,o.y,o.r]);
   for(let i=0,n=Math.min(S.built,PLOTS.length);i<n;i++)L.push([PLOTS[i].x,PLOTS[i].y,HOUSE_R]);
   L.push([SHOP.x,SHOP.y,34],[WEAP.x,WEAP.y,36]); // 資材置き場(横長の建物)は角を回って避ける(storeDetour)
-  for(const t of TOWERS)if(t.i<(S.tower||0))L.push([t.x,t.y,42]);return L;}
+  for(const t of TOWERS)if(towerOn(t.i))L.push([t.x,t.y,42]);return L;}
 let OBS=[],obsT=-1;
 function gateRoute(k,tx,ty){
   const a=inn(k.x,k.y),b=inn(tx,ty);if(a===b)return null;
@@ -820,7 +825,7 @@ function obstacleBlock(x,y,rad){
   for(let i=0,n=Math.min(S.built,PLOTS.length);i<n;i++) push(PLOTS[i].x,PLOTS[i].y,HOUSE_R);
   push(SHOP.x,SHOP.y,34);push(WEAP.x,WEAP.y,36);
   for(const dx of [-70,0,70]) push(PILE.x+dx,PILE.y-85,66); // 資材置き場(大きな建物)
-  for(const t of TOWERS) if(t.i<(S.tower||0)) push(t.x,t.y,42);
+  for(const t of TOWERS) if(towerOn(t.i)) push(t.x,t.y,42);
   return {x,y};
 }
 const HOUSE_R=50;
@@ -848,7 +853,7 @@ const heroReach=()=>62+Math.min(30,(C().range||0)+RS("range")); // 狩人と遺�
 const heroAtk=()=>(12+S.axe*6)*(C().atk||1)*(1+.3*R_("fang"))*(1+.6*R_("blood"))*(1+R_("glass"))*(1+.04*perkLv("atk"))*(1+RS("atk"))*(1+(nightF>.5?RS("night"):0));
 const cap = () => Math.max(5,10+count(1)*5+S.bag*5+(C().cap||0)+R_("sack")*10-R_("hasty")*5+RS("cap"));
 const speed = () => (curse("heavy")?.92:1)*(145+Math.min(45,count(3)*15)+150*S.boot/(S.boot+10)+(C().speed||0)+R_("boots")*18)*(1+.3*R_("hasty"))*(1+RS("spd"))*(blizzard>0?.7:1)*(galeT>0&&L("gale")?2:1)*(pet()==="rabbit"?1.05:1);
-const BASE_RATE = 0.24;
+const BASE_RATE = 0.3;
 const rate = () => BASE_RATE*(1+S.crew*.2)*(1+.3*R_("bell"))*Math.pow(.7,R_("hoard"))*(1+RS("crew")); // きこり1人あたり 本/秒
 let toast="", toastT=0;
 const say = (t,s=3) => { toast=t; toastT=s; pushLog(t); };
@@ -947,7 +952,7 @@ function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(
 let leaving=false,doneT=0;
 async function nextStage(modId){
   if(leaving) return; leaving=true;
-  S.coins+=coins(50*S.stage); S.stage++; S.phx=0; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; /* やぐら・兵士・柵の補強は町の設備なので、新しい町ではまた一から */S.tower=0;S.soldiers=0;S.fort=0;S.fort2=0;if(S.padPaid)for(const k of ["fort","fort2","tower","hire"])delete S.padPaid[k]; S.mod=modId||"calm"; S.diff=diffFor(); S.st=null; stInit(); S.cacheOpen=[];
+  S.coins+=coins(50*S.stage); S.stage++; S.phx=0; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; /* やぐら・兵士・柵の補強は町の設備なので、新しい町ではまた一から */S.tower=0;S.tw=[0,0,0,0];S.soldiers=0;S.fort=0;S.fort2=0;if(S.padPaid)for(const k of ["fort","fort2","tower","hire","tw0","tw1","tw2","tw3"])delete S.padPaid[k]; S.mod=modId||"calm"; S.diff=diffFor(); S.st=null; stInit(); S.cacheOpen=[];
   await save(); reloadGame();
 }
 // ---- ステージごとの記録(リザルト画面用) ----
@@ -1537,7 +1542,7 @@ function events(dt){
   if(nextEvent<=0){nextEvent=50+Math.random()*40;if(forcedMerchant){forcedMerchant=false;EVENTS[6]();}else if(mod()==="haunted"&&Math.random()<.4)EVENTS[3]();else EVENTS[Math.random()<.65?Math.floor(Math.random()*6):6+Math.floor(Math.random()*(EVENTS.length-6))]();} /* 吹雪・群れ・主・宝箱・豊作が出やすい */
 }
 
-const pileCap=()=>20+4*Math.min(10,S.stage-1)+3*roleCount("res");
+const pileCap=()=>30+5*Math.min(10,S.stage-1)+4*roleCount("res");
 // 放置(オフライン)での木材・コインの蓄積はなし。セーブ内の木材は上限までに切り詰める
 function fixPile(){S.pile=Math.max(0,Math.min(Math.floor(S.pile||0),pileCap()));S.time=Date.now();}
 fixPile();
@@ -1750,14 +1755,23 @@ function guarding(dt){
 }
 // やぐら(3次強化): 町の角に建つ。兵舎で雇った兵士が登って敵を撃つ
 const TOWERS=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b],i)=>({i,x:a*(WL-85),y:b*(WL-85),cd:Math.random(),g:null,man:null}));
+// 壊れたやぐら: 先のステージほど多く残っていて、安く直せる(ステージ2で1つ、4で2つ、6で3つ、8から4つ)
+{const rr=rng((S.seed*3+S.stage*101)|0),idx=[0,1,2,3].sort(()=>rr()-.5),n=Math.min(4,Math.floor(S.stage/2));idx.slice(0,n).forEach(i=>TOWERS[i].ruin=true);}
+const towerCost=t=>{const base=Math.round(70*(1+.15*(S.stage-1)));return t.ruin?Math.round(base*.35):base;};
+let ruinsMade=false;function makeRuins(){if(ruinsMade)return;ruinsMade=true;for(const t of TOWERS){if(!t.ruin)continue;const g=group(U(t.x),U(t.y));t.rg=g;const W=0x5e3b22,W2=0x7a4e2d;
+  // 傾いた柱・折れた床板・がれき
+  [[-.5,-.5,2.2,.12],[.5,-.5,1.1,-.25],[.5,.5,1.7,.18],[-.5,.5,.7,-.1]].forEach(([x,z,h,tl],k)=>{const b=box(.16,h,.16,k%2?W2:W,x,h/2,z,g);b.rotation.z=tl;b.rotation.x=tl*.6;});
+  const pl=box(1.5,.14,.8,0x8a5a33,-.1,1.25,-.3,g);pl.rotation.z=.35;pl.rotation.x=-.2;
+  for(let k=0;k<7;k++){const b=box(.5+Math.random()*.5,.1,.14,k%2?W:W2,(Math.random()-.5)*1.8,.06,(Math.random()-.5)*1.8,g);b.rotation.y=Math.random()*3;}
+  box(1.1,.1,1.1,TH.cap,.2,.06,.1,g);}}
 function towering(dt){
-  const n=Math.min(4,S.tower||0),men=Math.min(n,S.soldiers||0);
+  makeRuins();let rank=0;const men=Math.min(4,S.soldiers||0);
   for(const t of TOWERS){
-    const on=t.i<n;
+    const on=towerOn(t.i);if(t.rg)t.rg.visible=!on&&!titleOn;
     if(on&&!t.g){t.g=group(U(t.x),U(t.y));const fb=[];for(const sx of [-.5,.5])for(const sz of [-.5,.5])fb.push(box(.16,3,.16,0x6b4426,sx,1.5,sz,t.g));fb.push(box(1.5,.18,1.5,0x8a5a33,0,3,0,t.g));fb.push(box(1.7,.12,1.7,TH.cap,0,3.6,0,t.g));
       dressModel(t.g,"b_tower",1.8,fb);t.g.scale.setScalar(.01);pops.push({h:t.g,t:0});}
     if(t.g) t.g.visible=on&&!titleOn;
-    const manned=on&&t.i<men;
+    const manned=on&&(rank++)<men;
     if(manned&&!t.man){t.man=person(0x7f93b0,0x4d5a70,0x2b2b33,2);t.man.o.scale.setScalar(.62);t.g.add(t.man.o);}
     if(t.man){t.man.o.visible=manned;t.man.o.position.y=((t.g.userData.mh||3.6)-.55)/(t.g.scale.x||1);animate(t.man,dt,false,false,null,false,0);}
     if(!manned) continue;
@@ -1773,17 +1787,18 @@ const soldierCost=()=>Math.round(80*Math.pow(1.45,S.soldiers||0)*(1+.25*(S.stage
 const WEAP={x:-230,y:35};
 const WOOD_UP={fort:lv=>15+10*lv,fort2:lv=>35+20*lv,tower:lv=>50+25*lv};
 // 強化は場所ごとに「順番に」1つずつ現れる。終わると次の強化のパネルに切り替わる
-const FORT_ORDER=["fort","fort","fort","fort2","tower","fort","fort2","tower","fort","fort2","tower","tower"];
+const FORT_ORDER=["fort","fort","fort","fort2","fort","fort2","fort","fort2"]; // 柵の補強だけ(やぐらは角ごとに別に建てる)
 const PADS=[
   {slot:"smith",keys:["axe","bag","boot","body"],x:-230,y:135,where:"武器屋"},
   {slot:"guild",keys:["crew","haul","squad"],x:195,y:135,where:"市場の集会所"},
   {slot:"fence",order:FORT_ORDER,x:-158,y:WL-100,where:"南の入口",wood:true},
   {slot:"hire",k:"hire",x:0,y:0,where:"兵舎",dyn:true},
-  {slot:"trade",k:"trade",x:335,y:135,where:"市場の両替所"}
+  {slot:"trade",k:"trade",x:335,y:135,where:"市場の両替所"},
+  ...TOWERS.map(t=>({slot:"tw"+t.i,k:"tw",ti:t.i,x:t.x,y:t.y+8,where:"町の角",wood:true})) // やぐらの場所にそのまま立つ
 ];
 // 次に強化する項目を決める(順番どおり。最大・未解放は飛ばす)
 function padKey(p){
-  if(p.k==="hire")return "hire";if(p.k==="trade")return "trade";if(p.k==="gacha")return "gacha";if(p.k==="req")return "req";
+  if(p.k==="hire")return "hire";if(p.k==="trade")return "trade";if(p.k==="gacha")return "gacha";if(p.k==="req")return "req";if(p.k==="tw")return towerOn(p.ti)?null:"tw"+p.ti;
   if(p.order){const cnt={};for(const k of p.order){cnt[k]=(cnt[k]||0)+1;const u=upOf(k);if((S[k]||0)<cnt[k]&&!upMax(u))return k;}return null;}
   let best=null,bl=1e9;for(const k of p.keys){const u=upOf(k);if(upMax(u)||upLock(u))continue;const lv=S[k]||0;if(lv<bl){bl=lv;best=k;}}return best;
 }
@@ -1800,6 +1815,7 @@ if(!S.mat||typeof S.mat!=="object")S.mat={};if(!Array.isArray(S.cacheOpen))S.cac
 function padState(p){
   const key=padKey(p);
   if(!key)return {ic:"🏆",name:"すべて強化済み",lv:"",cost:1,coin:!p.wood,lock:null,max:true,key:null};
+  if(/^tw\d$/.test(key)){const t=TOWERS[+key[2]];return {ic:"🏯",name:t.ruin?"壊れたやぐらを直す":"やぐらを建てる",lv:t.ruin?"修理なら安い":"新しく建てる",cost:towerCost(t),coin:false,lock:null,max:false,key};}
   if(key==="gacha"){const tk=meta2().tk;return {custom:true,ic:"🎰",name:"ガチャ小屋",l2:tk>0?"🎫 ガチャ券で回す(のこり"+tk+")":"コインで1回まわす",cost:tk>0?1:gachaCost(),coin:true,tk:tk>0,key};}
   if(key==="req"){const q=S.req;if(!q)return {custom:true,ic:"📜",name:"お願いの掲示板",l2:"いまはお願いなし",l3:"しばらく待とう",key:null};
     const ok=q.kind==="mat"?matHave(q.k)>=q.n:q.got;return {custom:true,ic:"📜",name:q.who.length>7?"町の人のお願い":q.who+"のお願い",l2:reqText(),l3:ok?"✅ 届けられる! 立ち止まろう":q.kind==="mat"?"いま "+Math.min(matHave(q.k),q.n)+" / "+q.n:"地図の金色の点へ",ok,key};}
@@ -1840,7 +1856,8 @@ function padsUpdate(dt){
       if(!b){if(p.m)p.m.visible=false;continue;}p.x=b.x;p.y=b.y+88;
       // ほかのパネルと重なるときは横にずらす
       for(const o of PADS){if(o===p||o.dyn)continue;if(Math.abs(o.x-p.x)<132&&Math.abs(o.y-p.y)<90)p.x=o.x+(p.x<o.x?-134:134);}}
-    if(!p.m)padArt(p);p.m.visible=!titleOn;p.m.position.x=U(p.x);p.m.position.z=U(p.y);
+    if(!p.m){padArt(p);if(p.k==="tw"){p.m.material.depthTest=false;p.m.renderOrder=6;}} /* やぐら跡の看板は、がれきに隠れないよう手前に描く */
+    p.m.visible=!titleOn&&!(p.k==="tw"&&towerOn(p.ti));if(p.k==="tw"&&towerOn(p.ti))continue;p.m.position.x=U(p.x);p.m.position.z=U(p.y);
     const on=Math.abs(P.x-p.x)<46&&Math.abs(P.y-p.y)<29;
     padDraw(p,on);
     if(!on||paused||padStill<.2||padT>0)continue;
@@ -1852,6 +1869,7 @@ function padsUpdate(dt){
     if(s.coin){if(S.coins<=0)continue;const a=Math.min(S.coins,Math.max(1,Math.ceil(s.cost/28)),s.cost-paid);S.coins-=a;paid+=a;padT=.06;SND.play("coin2",{vol:.35,gap:.12});}
     else{if(S.carry<=0)continue;S.carry--;paid++;padT=.07;SND.play("wood",{vol:.3,gap:.07,vary:.2});fly(V(U(P.x),1,U(P.y)),V(U(p.x),.2,U(p.y)),0xc89a5a,.25,.3);}
     S.padPaid[k]=paid;
+    if(paid>=s.cost&&/^tw\d$/.test(k)){S.padPaid[k]=0;const t=TOWERS[+k[2]];S.tw[t.i]=1;S.tower=S.tw.filter(Boolean).length;SND.jingle("up");pop(p.x,p.y,t.ruin?"修理!":"完成!","#7dff9a",true);say("🏯 やぐらが"+(t.ruin?"直った":"建った")+"!(兵舎で兵士を雇うと上から敵を撃つ)",4);save();continue;}
     if(paid>=s.cost&&k==="gacha"){S.padPaid[k]=0;padT=1.5;runGacha(1);continue;}
     if(paid>=s.cost){S.padPaid[k]=0;if(s.mat){S.mat[s.mat.k]=Math.max(0,matHave(s.mat.k)-s.mat.need);}
       if(k==="hire"){S.soldiers=(S.soldiers||0)+1;say("🛡 兵士を雇った! やぐらで警護を始めた",3);}
@@ -1903,6 +1921,11 @@ function dayUpdate(dt){
   nightF=t<.5?0:t<.6?(t-.5)/.1:t<.88?1:t<.98?1-(t-.88)/.1:0;
   const nt=nightF>.5; if(nt!==wasNight){wasNight=nt;SND.jingle(nt?"night":"dawn");if(!nt)setTimeout(newWeather,2500);if(nt){nightRaid();setTimeout(()=>SND.howl(.8),1600);}if(nt)say("🌙 夜になった… 敵が増えて強くなる。きこりは町に戻る",5);else say("☀️ 朝になった。きこりが森へ出発する",4);}
 }
+// きこりが戻るたびに資材置き場へ木を足し、ときどき森で見つけた素材も持ち帰る
+let cutterMatMsg=false;
+function cutterReturn(k){if(S.pile<pileCap())S.pile=Math.min(pileCap(),S.pile+2);
+  if(Math.random()<.18){const pool=["stone","cotton","vine","stone","cotton","vine","bone","pelt","meat"],m=pool[Math.floor(Math.random()*pool.length)];S.mat[m]=matHave(m)+1;
+    pop(PILE.x+(Math.random()-.5)*40,PILE.y,MATS[m].i+"+1","#fff3c0");if(!cutterMatMsg){cutterMatMsg=true;say("👷 きこりが森で "+MATS[m].i+MATS[m].n+" を見つけて持ち帰った!",4);}}}
 function cutting(dt){
   const n=Math.min(12,workers());
   while(CUTTERS.length<n) CUTTERS.push({x:PILE.x+(CUTTERS.length%4-1.5)*22,y:PILE.y+34,mv:false,dx:0,dy:1,side:CUTTERS.length%2?1:-1,load:0,trip:0,ph:"out",path:[],pi:0,work:false,t:0});
@@ -1925,7 +1948,7 @@ function cutting(dt){
     if(walkTo(k,p.x,p.y,115,dt,16)){k.pi++;
       if(k.pi>=k.path.length){
         if(k.ph==="out"){k.ph="chop";k.t=1.6;}
-        else{k.load=0;k.trip=(k.trip||0)+1;if(nightF>.5){k.home=true;k.path=[];k.mv=false;}else cutPlan(k,i);}}}
+        else{k.load=0;k.trip=(k.trip||0)+1;cutterReturn(k);if(nightF>.5){k.home=true;k.path=[];k.mv=false;}else cutPlan(k,i);}}}
   });
 }
 function combat(dt){
@@ -3503,11 +3526,11 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐら・兵士・柵の補強は町ごとに作り直すように"]],
+  ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"e";
+const UPD_VER=UPD[0][0]+"f";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
