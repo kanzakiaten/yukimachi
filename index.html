@@ -2185,7 +2185,7 @@ const CACHES=[],PICKS=[];
  for(const o of scene.children){if(!o.isMesh||o.geometry.type!=="IcosahedronGeometry")continue;o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix);
    if(!byMat.has(o.material))byMat.set(o.material,[]);byMat.get(o.material).push(g);olds.push(o);}
  for(const o of olds)scene.remove(o);
- for(const [mat,gs] of byMat){const m=new THREE.Mesh(FX.merge(gs),mat);m.castShadow=m.receiveShadow=true;scene.add(m);gs.forEach(g=>g.dispose());}}
+ window.ROCK_MESHES=[];for(const [mat,gs] of byMat){const m=new THREE.Mesh(FX.merge(gs),mat);m.castShadow=m.receiveShadow=true;scene.add(m);ROCK_MESHES.push(m);gs.forEach(g=>g.dispose());}}
 const pickGeo={stone:new THREE.DodecahedronGeometry(.22,0),pelt:new THREE.BoxGeometry(.5,.08,.36),bone:new THREE.CylinderGeometry(.05,.05,.5,6),cotton:new THREE.SphereGeometry(.16,8,6),
   meat:new THREE.SphereGeometry(.17,8,6),vine:new THREE.TorusGeometry(.17,.05,6,12),fang:new THREE.ConeGeometry(.08,.3,6)};
 function pickView(p){const g=group(U(p.x),U(p.y));const m=mesh(pickGeo[p.k],MATS[p.k].c,0,.25,0,g);if(p.k==="bone")m.rotation.z=Math.PI/2;if(p.k==="fang")m.rotation.z=.4;
@@ -2291,7 +2291,7 @@ const treePatch=trees.map(t=>{const m=new THREE.Mesh(patchG,new THREE.MeshStanda
   for(let i=0;i<n;i++){const side=i%4,u=(Math.random()*2-1)*(E+8),v=E+Math.random()*9,s=.9+Math.random()*.8;
     const x=side<2?u:(side===2?v:-v), z=side>=2?u:(side===0?v:-v);
     d.position.set(x,hgt(x,z)-.1,z);d.scale.set(s,s*(.9+Math.random()*.4),s);d.rotation.y=Math.random()*6.28;d.updateMatrix();im.setMatrixAt(i,d.matrix);}
-  scene.add(im);
+  scene.add(im);window.FOREST_IM=im;
   // 外周の森は内側の列だけ飾る(軽さのため)
   for(const [geo,mat] of [[DECO[1][0],decorMat],[DECO[1][1],glowMat]]){if(!geo)continue;const k=Math.floor(n/4),di=new THREE.InstancedMesh(geo,mat,k),mm=new THREE.Matrix4();let j=0;
     for(let i=0;i<n&&j<k;i++){im.getMatrixAt(i,mm);const px=mm.elements[12],pz=mm.elements[14];if(Math.max(Math.abs(px),Math.abs(pz))<E+3.5)di.setMatrixAt(j++,mm);}
@@ -2595,6 +2595,8 @@ function glb(name,cb){
   if(GLB[name]){cb(GLB[name]);return;}
   if(GLBW[name]){GLBW[name].push(cb);return;}
   GLBW[name]=[cb];
+  // "kit:種類:色" は Kenney のキットで組み立てる建物(スクリプトを読み終えてから作る)
+  if(name.startsWith("kit:")){const [,t,v]=name.split(":");setTimeout(()=>kitHouse(+t,+v).then(g=>{if(!g)return;GLB[name]={scene:g};for(const f of GLBW[name])f(GLB[name]);GLBW[name]=null;}),0);return;}
   try{new FX.GLTFLoader().load("assets/"+name+".glb",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=0;o.material.roughness=Math.max(.75,o.material.roughness||0);o.material.envMapIntensity=.55;}}});
     GLB[name]=g;for(const f of GLBW[name])f(g);GLBW[name]=null;},undefined,()=>{});}catch(e){}
 }
@@ -2730,7 +2732,7 @@ function house(n){if(site(n).wall) return wallSeg(n);const b=site(n),i=b.type,o0
   else if(i===3){cyl(.9,1.1,.8,0x8d8f99,0,.4,0,o,10);cyl(.35,.5,1.2,0x6f717c,0,1.3,0,o,8);box(.5,.35,.1,0xff8a2a,0,.35,1.03,o);o0.userData.smoke=2.4;}
   else if(i===5){gable(2.6,1.4,1.9,0x9a8a78,0x5a3a2a);box(.5,.5,.1,0xd9483b,0,1.4,1.02,o);}
   else if(i===4){gable(2.6,1.6,1.8,0xd8b98c,0x33506e);box(.7,.35,.1,0xf2b33d,0,1.5,1.02,o);cyl(.03,.03,.5,0x4a2f1d,.9,1.1,1.1,o);}
-    if(BMODEL[i]) dressModel(o0,BMODEL[i],i===5?3.1:2.7,[o],Math.PI);
+    if(BMODEL[i]) dressModel(o0,"kit:"+i+":"+Math.floor(Math.random()*3),i===5?3.1:2.7,[o],Math.PI);
     return o0;}
 const houses=[], pops=[];
 
@@ -3035,7 +3037,7 @@ const prMax=()=>MOBILE&&QUAL==="auto"?1.3:1.75; // スマホの「自動」は�
 let pr=Math.min(QUAL==="low"?1:QUAL==="mid"?1.3:prMax(),devicePixelRatio),frames=0,acc=0;
 // フレームレート: スマホは30fps(省電力)が標準。120Hzの画面でも毎秒120回描かない
 let FPS=(()=>{try{const v=Number(localStorage.getItem("yukimachi-fps"));if(v===30||v===60)return v;}catch(e){}return MOBILE?30:60;})();
-function setSeason(on){seasonOn=on;try{localStorage.setItem("yukimachi-season",on?"on":"off");}catch(e){}for(const d of DECOR)d.visible=on;for(const m of PINE_MESHES)m.geometry=on?PINES_D[m.userData.tall]:PINES[m.userData.tall];}
+function setSeason(on){seasonOn=on;try{localStorage.setItem("yukimachi-season",on?"on":"off");}catch(e){}for(const d of DECOR)d.visible=on;if(!KIT_TREES)for(const m of PINE_MESHES)m.geometry=on?PINES_D[m.userData.tall]:PINES[m.userData.tall];}
 function setFps(v){FPS=v;try{localStorage.setItem("yukimachi-fps",String(v));}catch(e){}}
 function applyQual(q){QUAL=q;try{localStorage.setItem("yukimachi-qual",q);}catch(e){}
   if(q==="low"){fxLevel=0;pr=1;if(bloom)bloom.enabled=false;R.shadowMap.enabled=false;}
@@ -4055,11 +4057,12 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
+  ["2026-12-13","🏘 町と庭の見た目を一新",["🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 木・岩・ランタンを作り直し、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"l";
+const UPD_VER=UPD[0][0]+"a";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
@@ -4084,10 +4087,12 @@ function gardenScene(){
   const pond=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.06,40),new THREE.MeshStandardMaterial({color:0x8fd0ff,roughness:.1,metalness:.1}));pond.position.set(-4.2,.04,-2.6);pond.scale.z=.7;sc.add(pond);
   for(let k=0;k<9;k++){const a=k/9*6.283;add(new THREE.SphereGeometry(.22,10,8),0xb8c0c8,-4.2+Math.cos(a)*1.45,.08,-2.6+Math.sin(a)*1.02);}
   // 木と柵と犬小屋
+  const oldN=sc.children.length;
   for(const [x,z,s] of [[5.6,-4.8,1.2],[-6.2,3.6,1],[6.6,2.4,.9],[-2,-6.6,1.1],[2.8,6.6,.8]]){add(new THREE.CylinderGeometry(.18*s,.24*s,1*s,8),0x7a4e2d,x,.5*s,z);
     for(let q=0;q<3;q++)add(new THREE.ConeGeometry((1.1-q*.28)*s,1.1*s,10),[0x3f8a4a,0x4a9a56,0x56aa62][q],x,(1.2+q*.6)*s,z);add(new THREE.ConeGeometry(.42*s,.5*s,10),0xffffff,x,2.75*s,z);}
   for(let k=0;k<40;k++){const a=k/40*6.283;add(new THREE.BoxGeometry(.14,.7,.14),0x9a6a3f,Math.cos(a)*8.6,.35,Math.sin(a)*8.6);}
   {const r=new THREE.Mesh(new THREE.TorusGeometry(8.6,.05,6,96),T(0x8a5a33));r.rotation.x=Math.PI/2;r.position.y=.55;sc.add(r);}
+  const oldDeco=sc.children.slice(oldN);
   {const h=new THREE.Group();h.position.set(4.4,0,-1.6);h.rotation.y=-.9;sc.add(h);const b=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,1.2),T(0xe8a050));b.position.y=.5;b.castShadow=true;h.add(b);
     const rf=new THREE.Mesh(new THREE.ConeGeometry(1.1,.7,4),T(0xd8283a));rf.position.y=1.35;rf.rotation.y=Math.PI/4;rf.castShadow=true;h.add(rf);const d=new THREE.Mesh(new THREE.CircleGeometry(.32,20),new THREE.MeshBasicMaterial({color:0x3a2a1a}));d.position.set(0,.4,.61);h.add(d);}
   // 雪だるまとクリスマスの飾り
@@ -4099,7 +4104,27 @@ function gardenScene(){
   // ハートの粒
   const heartTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.fillStyle="#ff6a9a";x.beginPath();x.moveTo(32,54);x.bezierCurveTo(4,34,10,8,32,22);x.bezierCurveTo(54,8,60,34,32,54);x.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
   const hearts=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false}));s.visible=false;s.scale.setScalar(.35);sc.add(s);hearts.push({s,v:new THREE.Vector3(),life:0});}
-  GD={R,sc,cam,ball,food,hearts,pets:[],ang:.6,zoom:1,raf:0};return GD;}
+  GD={R,sc,cam,ball,food,hearts,pets:[],ang:.6,zoom:1,raf:0};gardenKit(sc,oldDeco,food);return GD;}
+// 庭の飾りを Kenney Platformer Kit / Food Kit に置きかえる(読めなかったら今までの飾りのまま)
+async function gardenKit(sc,oldDeco,food){try{
+  const L=[],rr=rng(77),P=(n,x,z,ry=0,s=1,y=0)=>L.push(["pk",n,x,y,z,ry,s]),F=(n,x,z,ry=0,s=1,y=0)=>L.push(["fd",n,x,y,z,ry,s]);
+  // 木
+  for(const [x,z,s,n] of [[5.6,-4.8,2.4,"tree-pine-snow"],[-6.2,3.6,2.1,"tree-pine-snow"],[6.6,2.4,1.9,"tree-snow"],[-2,-6.6,2.3,"tree-pine-snow"],[2.8,6.6,1.8,"tree-snow"],[-6.9,-1.2,1.5,"tree-pine-snow-small"],[7.2,-1.4,1.4,"tree-pine-snow-small"],[-4.6,6.6,1.6,"tree-snow"]])P(n,x,z,rr()*6.28,s);
+  // 柵(ふちにそって低い柵をならべる)
+  const fn=48;for(let k=0;k<fn;k++){const a=(k+.5)/fn*6.283;P("fence-low-straight",Math.cos(a)*8.55,Math.sin(a)*8.55,-a+Math.PI/2,1.13);}
+  // 花・きのこ・草
+  for(let k=0;k<14;k++){const a=rr()*6.283,r=6+rr()*2;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+4.2,z+2.6)<2.2||Math.hypot(x-4.4,z+1.6)<1.6)continue;P(["flowers","flowers-tall","grass","mushrooms","plant"][k%5],x,z,rr()*6.28,1.1);}
+  // 宝箱・看板・旗・たる・木箱・石
+  P("chest",-1.6,-5.4,.5,1);P("sign",3.4,4.4,-.6,1.1);P("flag",-7.6,-3.8,0,1.3);P("barrel",5.6,-1.2,0,.9);P("crate",6.1,-.2,.3,.8);P("crate-item",5.9,-.6,.8,.55,.8);
+  P("stones",-2.9,-1.6,.4,1);P("rocks",1.9,-7.2,1,1.2);P("heart",0,-7.6,0,.8,.3);
+  // 雪の段(すみっこの小さな丘)
+  P("block-snow-low-large",-5.2,-5.2,.6,1.3,-.35);P("block-snow-low",6.4,5,.2,1.2,-.3);
+  // ピクニックのごはん
+  F("cake",-2.4,4.4,0,1.4);F("apple",-1.9,4.9,0,1.4);F("carrot",-2.9,4.8,.8,1.4);F("cookie",-2.3,5.1,0,1.4);F("plate",-2.4,4.4,0,1.6,-.02);
+  const ms=await kitBake(L,sc);if(!ms.length)return;for(const o of oldDeco)o.visible=false;
+  // ごはん皿の上の肉をキットの肉に
+  const mg=await kitGeo("fd","meat-cooked");if(mg&&KMAT.fd){const old=food.children[1];const m=new THREE.Mesh(mg,KMAT.fd);m.scale.setScalar(.9);m.position.set(0,.18,0);m.castShadow=true;if(old)old.visible=false;food.add(m);}
+}catch(e){console.warn("garden kit",e);}}
 function gardenHearts(p,n=5){const G=GD;for(let i=0;i<n;i++){const h=G.hearts.find(h=>h.life<=0)||G.hearts[i];h.s.visible=true;h.s.position.set(p.x+(Math.random()-.5)*.4,p.y+1.1,p.z+(Math.random()-.5)*.4);h.v.set((Math.random()-.5)*.6,1.4+Math.random(),(Math.random()-.5)*.6);h.life=1.1;}}
 function openGarden(){
   const m=meta2(),own=(m.pets.own||[]).filter(k=>PETS[k]);
@@ -4172,6 +4197,99 @@ function openGarden(){
   const wasPaused=paused;paused=true;
   close.onclick=()=>{alive=false;cancelAnimationFrame(G.raf);removeEventListener("resize",resize);for(const p of G.pets)G.sc.remove(p.o);G.pets=[];g.hidden=true;g.innerHTML="";paused=wasPaused;save();};
 }
+
+// =====================================================================
+// Kenney のアセット(CC0): Fantasy Town Kit(ft)・Platformer Kit(pk)・Food Kit(fd)
+// 読み込めたものから順に差し替える(読み込み前・失敗時は今までの見た目のまま)
+// =====================================================================
+const KITP={},KMAT={};
+function kitMat(kit,src){if(!KMAT[kit]){const m=src.clone();m.metalness=0;m.roughness=.85;m.envMapIntensity=.5;if(m.map){m.map.colorSpace=THREE.SRGBColorSpace;}KMAT[kit]=m;}return KMAT[kit];}
+function kitPart(kit,n){return KITP[kit+"/"+n]||(KITP[kit+"/"+n]=new Promise(res=>{try{new FX.GLTFLoader().load("assets/kit/"+kit+"/"+n+".glb",g=>{
+    g.scene.traverse(o=>{if(o.isMesh){o.material=kitMat(kit,o.material);o.castShadow=true;o.receiveShadow=true;}});g.scene.updateMatrixWorld(true);res(g.scene);},undefined,()=>res(null));}catch(e){res(null);}}));}
+// 1つのモデルを1つの形にまとめる(静的な飾りを大量に置くとき用)
+const KGEO={};
+function kitGeo(kit,n){return KGEO[kit+"/"+n]||(KGEO[kit+"/"+n]=kitPart(kit,n).then(sc=>{if(!sc)return null;const gs=[];sc.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){const g=o.geometry.clone().applyMatrix4(o.matrixWorld);for(const k of Object.keys(g.attributes))if(!["position","normal","uv"].includes(k))g.deleteAttribute(k);gs.push(g.index?g:g);}});
+  if(!gs.length)return null;const allIdx=gs.every(g=>g.index);const m=FX.merge(allIdx?gs:gs.map(g=>g.index?g.toNonIndexed():g));return m;}));}
+// 置き場所のリスト [[kit,name,x,y,z,ry,sx,sy,sz],...] を、キットごとに1つの形にまとめて置く
+async function kitBake(list,par){const by={};for(const it of list){(by[it[0]]=by[it[0]]||[]).push(it);}
+  const out=[];for(const kit in by){const gs=[];const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+    for(const [k,n,x,y,z,ry=0,sx=1,sy,sz] of by[kit]){const g=await kitGeo(k,n);if(!g)continue;e.set(0,ry,0);q.setFromEuler(e);m4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(sx,sy??sx,sz??sx));gs.push(g.clone().applyMatrix4(m4));}
+    if(!gs.length||!KMAT[kit])continue;const allIdx=gs.every(g=>g.index);const mesh=new THREE.Mesh(FX.merge(allIdx?gs:gs.map(g=>g.index?g.toNonIndexed():g)),KMAT[kit]);mesh.castShadow=mesh.receiveShadow=true;par.add(mesh);out.push(mesh);gs.forEach(g=>g.dispose());}
+  return out;}
+
+// ---- 建物: 壁・窓・扉はキット、屋根は同じ色合いで作る。種類ごとに形を変え、屋根の色はいくつかの中から ----
+const KROOF=[0x4fb89a,0xd8505a,0x5a7ad8,0xe0a040,0x8a6ad8,0x6ab0d8];
+const KHOUSE=[
+  {w:2,d:1,fl:1,wall:"wall-wood",ext:[["pk","barrel",1.55,0,.9,0,.7],["pk","crate",-.55,0,.95,.4,.6]]},                         // 小屋
+  {w:2,d:2,fl:1,wall:"wall-wood",ext:[["ft","chimney",1,1,0,0],["ft","cart",-.9,0,1.7,.5,.8]]},                                 // 作業場
+  {w:2,d:1,fl:2,wall:"wall",ext:[["ft","chimney",1,2,0,0],["pk","flowers",.5,0,1.15,0,.7]]},                                     // 民家
+  {w:2,d:2,fl:1,wall:"wall",ext:[["ft","chimney",0,1,0,0],["ft","chimney",1,1,1,Math.PI]],rh:1.3},                              // かまど
+  {w:2,d:2,fl:2,wall:"wall-wood",ext:[["ft","banner-red",1,1,1,-Math.PI/2],["ft","banner-red",0,1,1,-Math.PI/2],["ft","lantern",1.7,0,2,0,.7]]}, // 宿屋
+  {w:3,d:2,fl:1,wall:"wall",ext:[["ft","banner-green",0,0,1,-Math.PI/2],["ft","banner-green",2,0,1,-Math.PI/2]]}               // 兵舎
+];
+const KHC={};
+function kitHouse(type,variant){const key=type+":"+variant;return KHC[key]||(KHC[key]=(async()=>{
+  const sp=KHOUSE[type],W=sp.w,D=sp.d,FL=sp.fl,pre=sp.wall,F=-Math.PI/2,B=Math.PI/2,R=0,Lf=Math.PI,list=[];
+  const P=(n,x,y,z,r)=>list.push(["ft",n,x,y,z,r]);const pick=(a,i)=>a[(i+variant)%a.length];
+  for(let y=0;y<FL;y++){for(let x=0;x<W;x++){P(y===0&&x===Math.floor((W-1)/2)?pre+"-door":pick([pre+"-window-shutters",pre+"-window-small",pre+"-window-round"],x+y),x,y,D-1,F);P(pick([pre,pre+"-window-small"],x+y),x,y,0,B);}
+    for(let z=0;z<D;z++){P(pick([pre+"-window-round",pre,pre+"-window-shutters"],z+y),0,y,z,Lf);P(pick([pre,pre+"-window-shutters"],z+y+1),W-1,y,z,R);}}
+  for(const e of sp.ext){const [k,n,x,y,z,r=0,s=1]=e;list.push([k,n,x,y,z,r,s]);}
+  for(const n of new Set(list.map(l=>l[0]+"/"+l[1])))await kitPart(...n.split("/"));
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const ms=await kitBake(list,inner);if(!ms.length)return null;
+  // 屋根(切妻): 2枚の板+棟+軒のふち、と三角の妻壁
+  const col=KROOF[(type*2+variant)%KROOF.length],rw=W+.3,rd=D+.36,rh=sp.rh||(Math.min(W,D)*.5+.32),sl=Math.hypot(rd/2,rh),ang=Math.atan2(rh,rd/2);
+  const rm=new THREE.MeshStandardMaterial({color:col,roughness:.78,flatShading:true}),dk=new THREE.MeshStandardMaterial({color:new THREE.Color(col).multiplyScalar(.7),roughness:.8,flatShading:true});
+  const cx=(W-1)/2,cz=(D-1)/2;
+  for(const s of [-1,1]){const pl=new THREE.Mesh(new THREE.BoxGeometry(rw,.09,sl),rm);pl.position.set(cx,FL+rh/2+.03,cz+s*rd/4);pl.rotation.x=s*ang;pl.castShadow=pl.receiveShadow=true;inner.add(pl);
+    for(let q=1;q<4;q++){const st=new THREE.Mesh(new THREE.BoxGeometry(rw+.01,.03,.05),dk);st.position.set(cx,FL+rh*(q/4)+.08,cz+s*(rd/2-rd/2*(q/4)));st.rotation.x=s*ang;inner.add(st);}}
+  const ridge=new THREE.Mesh(new THREE.BoxGeometry(rw+.06,.12,.16),dk);ridge.position.set(cx,FL+rh+.06,cz);inner.add(ridge);
+  const gs=new THREE.Shape();gs.moveTo(-D/2,0);gs.lineTo(D/2,0);gs.lineTo(0,rh*.95);gs.lineTo(-D/2,0);
+  const gm=new THREE.MeshStandardMaterial({color:pre==="wall-wood"?0xb07a50:0xd8d4ea,roughness:.9,side:THREE.DoubleSide});
+  for(const s of [-1,1]){const t=new THREE.Mesh(new THREE.ShapeGeometry(gs),gm);t.rotation.y=Math.PI/2;t.position.set(cx+s*(W/2-.03),FL,cz);inner.add(t);}
+  inner.position.set(-cx,0,-cz);g.rotation.y=Math.PI; // dressModel が180度回すので打ち消す
+  return g;})());}
+
+// ---- 町と地図の差し替え(読み込めたら) ----
+let KIT_TREES=null;
+async function kitWorld(){
+  try{
+    // 木: Platformer Kit の雪の松。今の松と同じ大きさにそろえる
+    const tg=[await kitGeo("pk","tree-pine-snow"),await kitGeo("pk","tree-pine-snow")];
+    if(tg[0]&&KMAT.pk){KIT_TREES=[0,1].map(v=>{const bb=new THREE.Box3().setFromBufferAttribute(PINES[v].attributes.position),sz=bb.getSize(new THREE.Vector3());
+        const g=tg[v].clone();g.computeBoundingBox();const k=g.boundingBox.getSize(new THREE.Vector3());g.scale(sz.x/k.x*1.05,sz.y/k.y*1.05,sz.z/k.z*1.05);g.translate(0,bb.min.y-g.boundingBox.min.y*(sz.y/k.y*1.05),0);return g;});
+      for(const m of PINE_MESHES){m.geometry=KIT_TREES[m.userData.tall];m.material=KMAT.pk;
+        const dg=DECO[m.userData.tall][0];if(dg&&!m.userData.orn){const o=new THREE.Mesh(dg,decorMat);o.visible=seasonOn;m.parent.add(o);DECOR.push(o);m.userData.orn=o;}}
+      if(window.FOREST_IM){FOREST_IM.geometry=KIT_TREES[1];FOREST_IM.material=KMAT.pk;}}
+    // 岩: Fantasy Town Kit の岩に。雪の帽子をのせる
+    if(window.ROCK_MESHES&&ROCK_MESHES.length){const names=["rock-large","rock-wide","rock-large","rock-small"];for(const n of names)await kitPart("ft",n);
+      const rr=rng((S.seed*7+S.stage*31)|0),list=[],caps=[];const sg=new THREE.SphereGeometry(1,10,6);
+      for(const o of ROCKS){const s=o.r/26,n=names[Math.floor(rr()*names.length)],x=U(o.x),z=U(o.y),ry=rr()*6.28;list.push(["ft",n,x,0,z,ry,s*1.25,s*1.1,s*1.25]);
+        const c=sg.clone();c.scale(s*.62,s*.18,s*.55);c.translate(x,s*1.05,z);caps.push(c);}
+      const ms=await kitBake(list,scene);if(ms.length){for(const m of ROCK_MESHES)m.visible=false;const cm=new THREE.Mesh(FX.merge(caps),M(TH.cap));cm.castShadow=true;scene.add(cm);}caps.forEach(c=>c.dispose());}
+    // 道: 町の中の十字の道と、広場の石だたみ
+    {const rg=await kitGeo("ft","road");if(rg&&KMAT.ft){const t=U(40),cells=[];const lim=Math.floor((WL-30)/40);
+      for(let i=-lim;i<=lim;i++){cells.push([0,i]);cells.push([i,0]);}
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(Math.abs(i)+Math.abs(j)<4)cells.push([i,j+1]);
+      const seen=new Set(),uniq=cells.filter(([a,b])=>{const k=a+","+b;if(seen.has(k))return false;seen.add(k);return true;});
+      const rm=KMAT.ft.clone();rm.map=null;rm.color=new THREE.Color(0xc4ad8e);const im=new THREE.InstancedMesh(rg,rm,uniq.length),d=new THREE.Object3D();uniq.forEach(([a,b],i)=>{d.position.set(a*t,.056,b*t);d.scale.set(t*1.01,1,t*1.01);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
+      im.receiveShadow=true;scene.add(im);window.ROAD_IM=im;}}
+    // 町の飾り: 街灯を Kenney の街灯に、荷車・たる・木箱・花
+    {const list=[];for(const p of lampsG.children){p.children.forEach(c=>{if(c.geometry&&c.geometry.type==="BoxGeometry")c.visible=false;});}
+      await kitPart("ft","lantern");const lt=await kitBake(lampsG.children.map(p=>["ft","lantern",p.position.x,0,p.position.z,0,1.1]),lampsG);
+      const L2=[["ft","cart",U(PILE.x)+2.2,0,U(PILE.y)+.3,.6,1.1],["pk","barrel",U(PILE.x)-2,0,U(PILE.y)-.8,0,1],["pk","barrel",U(PILE.x)-2.6,0,U(PILE.y)-.2,0,.9],["pk","crate",U(PILE.x)-1.8,0,U(PILE.y)+.6,.4,1],
+        ["ft","stall-red",U(FIRE.x)-4.6,0,U(FIRE.y)-1.2,Math.PI/2,1.3],["ft","stall-green",U(FIRE.x)+4.6,0,U(FIRE.y)-1.2,-Math.PI/2,1.3]];
+      const rr=rng((S.seed*3+5)|0);for(let i=0,n=0;i<200&&n<16;i++){const x=(rr()-.5)*2*(WL-60),y=(rr()-.5)*2*(WL-60);
+        if(Math.abs(x)<70||Math.abs(y)<70||PLOTS.some(p=>Math.hypot(p.x-x,p.y-y)<110)||PADS.some(p=>Math.hypot(p.x-x,p.y-y)<90)||Math.hypot(x-FIRE.x,y-FIRE.y)<200)continue;n++;
+        L2.push(["pk",rr()<.5?"flowers":"flowers-tall",U(x),0,U(y),rr()*6,1.3]);}
+      for(const n of new Set(L2.map(l=>l[0]+"/"+l[1])))await kitPart(...n.split("/"));
+      const dg=new THREE.Group();scene.add(dg);await kitBake(L2,dg);window.KIT_DECOR=dg;}
+    // 地面の肉の見た目を Food Kit に
+    {const mg=await kitGeo("fd","meat-raw");if(mg&&KMAT.fd){const g=mg.clone();g.computeBoundingBox();const k=g.boundingBox.getSize(new THREE.Vector3());const s=.42/Math.max(k.x,k.z);g.scale(s,s,s);pickGeo.meat=g;
+      for(const p of PICKS)if(p.k==="meat"&&p.m){p.m.geometry=g;p.m.material=KMAT.fd;}}}
+  }catch(e){console.warn("kit",e);}
+}
+setTimeout(kitWorld,400);
 
 // ---------------- まとめて毎フレーム ----------------
 function extrasUpdate(dt){comboTick(dt);if(!titleOn){reqUpdate(dt);rankUpdate();endlessUpdate(dt);}petUpdate(dt);trailUpdate(dt);achCheck(dt);}
