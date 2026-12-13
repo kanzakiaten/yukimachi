@@ -3617,20 +3617,32 @@ function cubePet(k){const L_=PETS[k].look,X=L_.x||[],pc=L_.pc||0x3a3a44,C_=L_.c,
   const RB=(w,h,d,r=.06)=>{const sh=new THREE.Shape(),x0=-w/2,y0=-h/2;sh.moveTo(x0+r,y0);sh.lineTo(x0+w-r,y0);sh.quadraticCurveTo(x0+w,y0,x0+w,y0+r);sh.lineTo(x0+w,y0+h-r);sh.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);sh.lineTo(x0+r,y0+h);sh.quadraticCurveTo(x0,y0+h,x0,y0+h-r);sh.lineTo(x0,y0+r);sh.quadraticCurveTo(x0,y0,x0+r,y0);
     const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.01,d-r*2),bevelEnabled:true,bevelThickness:r,bevelSize:r*.9,bevelSegments:3,curveSegments:4});g.translate(0,0,-(d-r*2)/2);return g;};
   const op=X.includes("jelly")?.72:0;
-  const bx=(w,h,d,c,x,y,z,par=body,r=.05,ol=true)=>{const m=new THREE.Mesh(RB(w,h,d,Math.max(.004,Math.min(r,w/2-.005,h/2-.005,d/2-.004))),T(c,op));m.position.set(x,y,z);m.castShadow=true;par.add(m);if(ol&&typeof addOutline==="function")try{addOutline(m);}catch(e){}return m;};
+  // まるい体: 球をつぶした「おもち」形(SP が小さいほど丸い)
+  const SP=2.5,seR=(dx,dy,dz,a,b,c)=>1/Math.pow(Math.abs(dx/a)**SP+Math.abs(dy/b)**SP+Math.abs(dz/c)**SP,1/SP);
+  const SE=(w,h,d)=>{const g=new THREE.SphereGeometry(1,22,16),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();v.multiplyScalar(seR(v.x,v.y,v.z,w/2,h/2,d/2));p.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();return g;};
+  const blob=(w,h,d,c,x,y,z,par)=>{const m=new THREE.Mesh(SE(w,h,d),T(c,op));m.position.set(x,y,z);m.castShadow=true;par.add(m);if(typeof addOutline==="function")try{addOutline(m);}catch(e){}return m;};
+  // 顔のパーツなどを四角の面から丸い面へ移す(平らな飾りは面の向きに合わせる)
+  const snap=(par,skip,a,b,c,cx,cy,cz,lim,only)=>{const v=new THREE.Vector3(),n=new THREE.Vector3(),q=new THREE.Quaternion(),Z=new THREE.Vector3(0,0,1);
+    for(const ch of par.children){if(skip.includes(ch)||ch.userData.noSnap||(only&&!only(ch)))continue;v.set(ch.position.x-cx,ch.position.y-cy,ch.position.z-cz);const L=v.length();if(L<.01)continue;v.divideScalar(L);
+      const bR=Math.min(a/Math.max(1e-4,Math.abs(v.x)),b/Math.max(1e-4,Math.abs(v.y)),c/Math.max(1e-4,Math.abs(v.z))),off=L-bR;if(off<-lim)continue;
+      const r=seR(v.x,v.y,v.z,a,b,c);const P=v.clone().multiplyScalar(r);ch.position.set(cx+P.x+v.x*off,cy+P.y+v.y*off,cz+P.z+v.z*off);
+      if(ch.isMesh&&ch.material&&ch.material.isMeshBasicMaterial&&ch.geometry&&/Circle|Plane/.test(ch.geometry.type)){
+        n.set(Math.sign(P.x)*Math.abs(P.x/a)**(SP-1)/a,Math.sign(P.y)*Math.abs(P.y/b)**(SP-1)/b,Math.sign(P.z)*Math.abs(P.z/c)**(SP-1)/c).normalize();
+        if(n.z>.2){q.setFromUnitVectors(Z,n);ch.quaternion.premultiply(q);}}}};
+  const bx=(w,h,d,c,x,y,z,par=body,r=.05,ol=true)=>{r=Math.max(r,Math.min(w,h,d)*.34);const m=new THREE.Mesh(RB(w,h,d,Math.max(.004,Math.min(r,w/2-.005,h/2-.005,d/2-.004))),T(c,op));m.position.set(x,y,z);m.castShadow=true;par.add(m);if(ol&&typeof addOutline==="function")try{addOutline(m);}catch(e){}return m;};
   const flat=(geo,c,x,y,z,par)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);par.add(m);return m;};
   // 体と頭
   const ghost=X.includes("ghost"),noLegs=ghost||X.includes("tentacles")||X.includes("jelly");
   const BY=noLegs?.2:.3,HY=noLegs?.66:.78,HW=.66,HH=.58,HD=.58;
-  bx(.5,.38,.58,C_,0,BY,-.02,body,.08);
-  if(L_.b)bx(.36,.26,.04,L_.b,0,BY-.01,.27,body,.04,false);
+  const bodyM=blob(.54,.42,.6,C_,0,BY,-.02,body);
+  const belly=L_.b?flat(new THREE.CircleGeometry(.17,24),L_.b,0,BY-.02,.29,body):null;if(belly)belly.scale.y=.78;
   const head=group(0,0,body);head.position.set(0,HY,.02);
-  bx(HW,HH,HD,C_,0,0,0,head,.12);
+  const headM=blob(HW,HH,HD,C_,0,0,0,head);
   const F=HD/2+.003; // 顔の面
   const mzz=(L_.b&&!X.includes("faceW"))||X.includes("muzzle");if(mzz)bx(.24,.14,.05,X.includes("muzzle")?(L_.b||0xfff4e8):L_.b,0,-.16,F+.005,head,.05,false);
-  if(X.includes("faceW"))bx(.54,.4,.03,L_.b||0xffffff,0,-.03,F-.005,head,.1,false);
+  if(X.includes("faceW")){const fw=flat(new THREE.CircleGeometry(.26,28),L_.b||0xffffff,0,-.03,F+.008,head);fw.scale.y=.78;}
   if(X.includes("panda")){for(const s_ of [-1,1]){const p=flat(new THREE.CircleGeometry(.09,20),pc,s_*.15,.02,F+.006,head);p.scale.set(1,1.25,1);p.rotation.z=s_*-.4;}}
-  if(X.includes("mask"))bx(.6,.13,.04,pc,0,.02,F-.005,head,.05,false);
+  if(X.includes("mask"))for(const s_ of [-1,1]){const mk=flat(new THREE.CircleGeometry(.11,20),pc,s_*.15,.01,F+.01,head);mk.scale.set(1.25,.82,1);}
   // 目: 大きな黒い目に光を2つ(うるうる)
   const darkC=new THREE.Color(C_).getHSL({}).l<.22&&!X.includes("faceW");
   for(const s_ of [-1,1]){const e=flat(new THREE.CircleGeometry(.074,24),0x1c1a20,s_*.155,.0,F+.022,head);e.scale.y=1.12;
@@ -3667,7 +3679,7 @@ function cubePet(k){const L_=PETS[k].look,X=L_.x||[],pc=L_.pc||0x3a3a44,C_=L_.c,
   if(X.includes("bow"))for(const s_ of [-1,1]){const w=part(new THREE.ConeGeometry(.07,.13,4),0x8ad8ff,s_*.1,HH/2+.04,.08,head);w.rotation.z=s_*Math.PI/2;}
   if(X.includes("bucket")){bx(.36,.2,.36,pc,0,HH/2+.1,0,head,.04);bx(.46,.04,.46,pc,0,HH/2+.01,0,head,.02);}
   if(X.includes("scarf")){bx(.56,.08,.62,0x3a78e0,0,BY+.2,-.02,body,.04);bx(.1,.22,.05,0x3a78e0,.14,BY+.05,.3,body,.03);}
-  if(X.includes("cap"))bx(HW+.02,.14,HD+.02,pc,0,HH/2-.05,0,head,.08);
+  if(X.includes("cap")){const cp=new THREE.Mesh(SE(HW+.03,HH*.62,HD+.03),T(pc,op));cp.position.set(0,HH*.2,-.01);head.add(cp);cp.userData.noSnap=1;}
   if(X.includes("neckband"))bx(.54,.07,.62,pc,0,BY+.18,-.02,body,.035);
   if(X.includes("beard"))bx(.1,.12,.06,0xf4f0ea,0,-HH/2-.02,F-.02,head,.04);
   if(X.includes("bolts"))for(const s_ of [-1,1]){const b=part(new THREE.CylinderGeometry(.05,.05,.08,10),pc,s_*(HW/2+.03),0,0,head);b.rotation.z=Math.PI/2;}
@@ -3706,6 +3718,8 @@ function cubePet(k){const L_=PETS[k].look,X=L_.x||[],pc=L_.pc||0x3a3a44,C_=L_.c,
   if(!noLegs&&!fly){const fc=C_===0xffffff||C_===0xfafafa?0xf0e4e8:new THREE.Color(C_).multiplyScalar(.85).getHex();
     for(const [x,z] of [[-.15,.16],[.15,.16],[-.15,-.2],[.15,-.2]]){const j=group(x,z,body);j.position.y=BY-.16;bx(.13,.14,.13,fc,0,-.06,0,j,.045);legs.push(j);}}
   else if(fly&&!noLegs)for(const s_ of [-1,1]){const j=group(s_*.12,.12,body);j.position.y=BY-.18;bx(.08,.06,.1,0x6a4a3a,0,0,0,j,.025);legs.push(j);}
+  snap(head,[headM],HW/2,HH/2,HD/2,0,0,0,.14);
+  snap(body,[bodyM],.27,.21,.3,0,BY,-.02,.06,ch=>ch===belly||(ch.isMesh&&ch.material&&ch.material.isMeshBasicMaterial));
   o.scale.setScalar(.85);return {o,body,legs,fly,wings,tail};}
 function petModel(k){
   if(PETS[k]&&PETS[k].look)return cubePet(k);
@@ -4062,12 +4076,12 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-13","🏘 町と庭の見た目を一新",["🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
+  ["2026-12-13","🏘 町と庭の見た目を一新",["🐾 ペットを四角から、まるいおもち形に作り直し","🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"b";
+const UPD_VER=UPD[0][0]+"c";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
