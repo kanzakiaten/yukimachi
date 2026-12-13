@@ -2220,19 +2220,24 @@ function openCache(c){
   save();
 }
 const foliageMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.88,envMapIntensity:.5});
+// もみの木: ぷっくりした段+ふちが波打つ雪+短い幹+てっぺんの雪玉。段は [半径, 高さ, 下のy]
+const PINE_T=[[[1.2,1,.55],[.92,.92,1.22],[.64,.86,1.85]],[[1.2,1,.55],[1,.92,1.2],[.78,.86,1.8],[.56,.8,2.35]]];
+const PINE_PROF=[[0,.7],[.05,.97],[.13,1],[.3,.8],[.62,.45],[1,0]];
+function pineRad(r,t){for(let q=1;q<PINE_PROF.length;q++)if(t<=PINE_PROF[q][0]){const [a,ra]=PINE_PROF[q-1],[b,rb]=PINE_PROF[q];return r*(ra+(rb-ra)*(t-a)/(b-a));}return 0;}
 function pineGeo(v){
-  const tiers=v?[[1.2,1.2,1.0],[1.0,1.1,1.6],[.8,1.0,2.2],[.58,.95,2.75],[.34,.85,3.25]]:[[1.05,1.3,1.1],[.85,1.15,1.8],[.6,1.0,2.45]];
-  const leaf=new THREE.Color(TH.leaf),cap=new THREE.Color(TH.cap),dark=leaf.clone().multiplyScalar(.55),tmp=new THREE.Color(),list=[];
-  tiers.forEach(([r,hh,y],ti)=>{
-    for(const snow of [false,true]){
-      const g=snow?new THREE.ConeGeometry(r*.56,hh*.52,9):new THREE.ConeGeometry(r,hh,9);
-      g.rotateY(ti*.7+(snow?0:0));g.translate(0,y+(snow?hh*.27:0),0);
-      const p=g.attributes.position,col=new Float32Array(p.count*3);
-      for(let i=0;i<p.count;i++){const k=Math.max(0,Math.min(1,(p.getY(i)-(y-hh/2))/hh));
-        if(snow) tmp.copy(cap).multiplyScalar(.85+.15*k); else tmp.copy(dark).lerp(leaf,.25+.75*k);
-        col[i*3]=tmp.r;col[i*3+1]=tmp.g;col[i*3+2]=tmp.b;}
-      g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");list.push(g);}
+  const tiers=PINE_T[v];
+  const leaf=new THREE.Color(TH.leaf).offsetHSL(.02,.12,.1),cap=new THREE.Color(TH.cap),dark=leaf.clone().multiplyScalar(.62),tmp=new THREE.Color(),list=[];
+  const paint=(g,f)=>{const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){f(p.getY(i),tmp);col[i*3]=tmp.r;col[i*3+1]=tmp.g;col[i*3+2]=tmp.b;}
+    g.setAttribute("color",new THREE.BufferAttribute(col,3));if(g.attributes.uv)g.deleteAttribute("uv");list.push(g);};
+  tiers.forEach(([r,hh,y0],ti)=>{
+    const g=new THREE.LatheGeometry(PINE_PROF.map(([t,k])=>new THREE.Vector2(Math.max(.001,r*k),y0+hh*t+(t===0?.06:0))),9);g.rotateY(ti*.6);
+    paint(g,(y,t)=>t.copy(dark).lerp(leaf,Math.max(0,Math.min(1,.2+.9*(y-y0)/hh))));
+    const sp=[];for(let i=0;i<=4;i++){const t=.45+.55*i/4;sp.push(new THREE.Vector2(Math.max(.001,pineRad(r,t)+.05*(1-t*.6)),y0+hh*t+.02));}
+    const sg=new THREE.LatheGeometry(sp,15);sg.rotateY(ti*.6);
+    const pp=sg.attributes.position;for(let i=0;i<pp.count;i++){const yy=pp.getY(i);if(yy<y0+hh*.47){const a=Math.atan2(pp.getZ(i),pp.getX(i)),d=Math.max(0,Math.sin(a*5+ti*1.3)),k=1+.04*d;pp.setY(i,yy-.2*d);pp.setX(i,pp.getX(i)*k);pp.setZ(i,pp.getZ(i)*k);}}
+    sg.computeVertexNormals();paint(sg,(y,t)=>t.copy(cap).multiplyScalar(.9+.1*Math.min(1,(y-y0)/hh)));
   });
+  {const top=tiers[tiers.length-1],g=new THREE.SphereGeometry(.16,7,5);g.scale(1,.8,1);g.translate(0,top[2]+top[1]-.02,0);paint(g,(y,t)=>t.copy(cap));}
   return FX.merge(list);
 }
 const PINES=[pineGeo(0),pineGeo(1)];
@@ -2248,14 +2253,14 @@ const glowMat=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
 // 飾りの形を作る。glow=true は夜に光る電球など(発光)
 function decorGeo(v,glow){
   if(!SEASON)return null;
-  const tiers=v?[[1.2,1.2,1.0],[1.0,1.1,1.6],[.8,1.0,2.2],[.58,.95,2.75],[.34,.85,3.25]]:[[1.05,1.3,1.1],[.85,1.15,1.8],[.6,1.0,2.45]];
+  const tiers=PINE_T[v].map(([r,hh,y0])=>[r,hh,y0+hh/2]);
   const PAL={xmas:[[0xd8283a,0xf2c230,0x3a78e0,0xe8e8f0],[0xffd84a,0xff6a6a,0x8ae0ff,0x9aff8a]],newyear:[[0xd8283a,0xf4f0e8,0xe0b030],[0xffe27a]],
     valentine:[[0xff5a8a,0xd8283a,0xffb0c8],[0xff8ab0]],sakura:[[0xffb7cf,0xffd6e4,0xff9fbf,0xfff0f5],[]],summer:[[],[0xd8ff6a,0xfff27a]],halloween:[[0xff8a1a,0x7a3ab0,0x222222],[0xffa030]]}[SEASON];
   const cols=glow?PAL[1]:PAL[0];if(!cols.length)return null;
   const list=[],c=new THREE.Color();let seed=v?7:3;const rr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   tiers.forEach(([r,hh,y],ti)=>{
     const n=SEASON==="sakura"?(glow?0:14):glow?(SEASON==="summer"?2:5):(ti===tiers.length-1?2:4);
-    for(let k=0;k<n;k++){const a=rr()*6.283,yy=y-hh*.42+rr()*hh*.25,rad=r*(1-(yy-(y-hh/2))/hh)*.98+.03;
+    for(let k=0;k<n;k++){const a=rr()*6.283,t=.08+rr()*.24,yy=y-hh/2+hh*t,rad=pineRad(r,t)+.03;
       const sz=SEASON==="sakura"?.11+rr()*.06:glow?.05:.085+rr()*.03;
       const g=SEASON==="sakura"?new THREE.IcosahedronGeometry(sz,0):glow?new THREE.OctahedronGeometry(sz,0):new THREE.IcosahedronGeometry(sz,1);
       g.translate(Math.cos(a)*rad*(SEASON==="summer"&&glow?1.5:1),yy+(SEASON==="summer"&&glow?rr()*.6:0),Math.sin(a)*rad*(SEASON==="summer"&&glow?1.5:1));
@@ -2263,9 +2268,9 @@ function decorGeo(v,glow){
       g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");if(g.attributes.normal&&glow)g.deleteAttribute("normal");list.push(g);}
   });
   // クリスマスは高い木のてっぺんに星、お正月は紅白の帯
-  if(!glow&&SEASON==="xmas"&&v){const top=tiers[tiers.length-1],g=new THREE.OctahedronGeometry(.22,0);g.scale(1,1.15,.45);g.translate(0,top[2]+top[1]*.5+.12,0);
+  if(!glow&&SEASON==="xmas"&&v){const top=tiers[tiers.length-1],g=new THREE.OctahedronGeometry(.22,0);g.scale(1,1.15,.45);g.translate(0,top[2]+top[1]*.5+.24,0);
     c.set(0xffd84a);const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");list.push(g);}
-  if(!glow&&SEASON==="newyear"){const g=new THREE.TorusGeometry(.2,.05,5,14);g.rotateX(Math.PI/2);g.translate(0,.55,0);c.set(0xd8283a);const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const w=(i%4<2);col[i*3]=w?1:c.r;col[i*3+1]=w?1:c.g;col[i*3+2]=w?1:c.b;}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");list.push(g);}
+  if(!glow&&SEASON==="newyear"){const g=new THREE.TorusGeometry(.2,.05,5,14);g.rotateX(Math.PI/2);g.translate(0,.36,0);c.set(0xd8283a);const p=g.attributes.position,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const w=(i%4<2);col[i*3]=w?1:c.r;col[i*3+1]=w?1:c.g;col[i*3+2]=w?1:c.b;}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.deleteAttribute("uv");list.push(g);}
   return list.length?FX.merge(list.map(g=>g.index?g.toNonIndexed():g)):null;
 }
 const DECO=[[decorGeo(0,false),decorGeo(0,true)],[decorGeo(1,false),decorGeo(1,true)]];
@@ -4057,12 +4062,12 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-13","🏘 町と庭の見た目を一新",["🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 木・岩・ランタンを作り直し、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
+  ["2026-12-13","🏘 町と庭の見た目を一新",["🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"a";
+const UPD_VER=UPD[0][0]+"b";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
@@ -4087,12 +4092,12 @@ function gardenScene(){
   const pond=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.06,40),new THREE.MeshStandardMaterial({color:0x8fd0ff,roughness:.1,metalness:.1}));pond.position.set(-4.2,.04,-2.6);pond.scale.z=.7;sc.add(pond);
   for(let k=0;k<9;k++){const a=k/9*6.283;add(new THREE.SphereGeometry(.22,10,8),0xb8c0c8,-4.2+Math.cos(a)*1.45,.08,-2.6+Math.sin(a)*1.02);}
   // 木と柵と犬小屋
-  const oldN=sc.children.length;
-  for(const [x,z,s] of [[5.6,-4.8,1.2],[-6.2,3.6,1],[6.6,2.4,.9],[-2,-6.6,1.1],[2.8,6.6,.8]]){add(new THREE.CylinderGeometry(.18*s,.24*s,1*s,8),0x7a4e2d,x,.5*s,z);
-    for(let q=0;q<3;q++)add(new THREE.ConeGeometry((1.1-q*.28)*s,1.1*s,10),[0x3f8a4a,0x4a9a56,0x56aa62][q],x,(1.2+q*.6)*s,z);add(new THREE.ConeGeometry(.42*s,.5*s,10),0xffffff,x,2.75*s,z);}
+  for(const [x,z,s,v] of [[5.6,-4.8,1.25,1],[-6.2,3.6,1.1,0],[6.6,2.4,1,0],[-2,-6.6,1.2,1],[2.8,6.6,.9,0],[-6.9,-1.2,.8,0],[7.2,-1.4,.75,1],[-4.6,6.6,.85,0]]){add(new THREE.CylinderGeometry(.18*s,.25*s,.8*s,8),0x6b4426,x,.35*s,z);
+    const m=new THREE.Mesh(seasonOn?PINES_D[v]:PINES[v],foliageMat);m.position.set(x,0,z);m.scale.setScalar(s);m.rotation.y=x*1.7;m.castShadow=true;m.receiveShadow=true;sc.add(m);}
+  const oldN2=sc.children.length;
   for(let k=0;k<40;k++){const a=k/40*6.283;add(new THREE.BoxGeometry(.14,.7,.14),0x9a6a3f,Math.cos(a)*8.6,.35,Math.sin(a)*8.6);}
   {const r=new THREE.Mesh(new THREE.TorusGeometry(8.6,.05,6,96),T(0x8a5a33));r.rotation.x=Math.PI/2;r.position.y=.55;sc.add(r);}
-  const oldDeco=sc.children.slice(oldN);
+  const oldDeco=sc.children.slice(oldN2);
   {const h=new THREE.Group();h.position.set(4.4,0,-1.6);h.rotation.y=-.9;sc.add(h);const b=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,1.2),T(0xe8a050));b.position.y=.5;b.castShadow=true;h.add(b);
     const rf=new THREE.Mesh(new THREE.ConeGeometry(1.1,.7,4),T(0xd8283a));rf.position.y=1.35;rf.rotation.y=Math.PI/4;rf.castShadow=true;h.add(rf);const d=new THREE.Mesh(new THREE.CircleGeometry(.32,20),new THREE.MeshBasicMaterial({color:0x3a2a1a}));d.position.set(0,.4,.61);h.add(d);}
   // 雪だるまとクリスマスの飾り
@@ -4109,7 +4114,6 @@ function gardenScene(){
 async function gardenKit(sc,oldDeco,food){try{
   const L=[],rr=rng(77),P=(n,x,z,ry=0,s=1,y=0)=>L.push(["pk",n,x,y,z,ry,s]),F=(n,x,z,ry=0,s=1,y=0)=>L.push(["fd",n,x,y,z,ry,s]);
   // 木
-  for(const [x,z,s,n] of [[5.6,-4.8,2.4,"tree-pine-snow"],[-6.2,3.6,2.1,"tree-pine-snow"],[6.6,2.4,1.9,"tree-snow"],[-2,-6.6,2.3,"tree-pine-snow"],[2.8,6.6,1.8,"tree-snow"],[-6.9,-1.2,1.5,"tree-pine-snow-small"],[7.2,-1.4,1.4,"tree-pine-snow-small"],[-4.6,6.6,1.6,"tree-snow"]])P(n,x,z,rr()*6.28,s);
   // 柵(ふちにそって低い柵をならべる)
   const fn=48;for(let k=0;k<fn;k++){const a=(k+.5)/fn*6.283;P("fence-low-straight",Math.cos(a)*8.55,Math.sin(a)*8.55,-a+Math.PI/2,1.13);}
   // 花・きのこ・草
@@ -4254,13 +4258,7 @@ function kitHouse(type,variant){const key=type+":"+variant;return KHC[key]||(KHC
 let KIT_TREES=null;
 async function kitWorld(){
   try{
-    // 木: Platformer Kit の雪の松。今の松と同じ大きさにそろえる
-    const tg=[await kitGeo("pk","tree-pine-snow"),await kitGeo("pk","tree-pine-snow")];
-    if(tg[0]&&KMAT.pk){KIT_TREES=[0,1].map(v=>{const bb=new THREE.Box3().setFromBufferAttribute(PINES[v].attributes.position),sz=bb.getSize(new THREE.Vector3());
-        const g=tg[v].clone();g.computeBoundingBox();const k=g.boundingBox.getSize(new THREE.Vector3());g.scale(sz.x/k.x*1.05,sz.y/k.y*1.05,sz.z/k.z*1.05);g.translate(0,bb.min.y-g.boundingBox.min.y*(sz.y/k.y*1.05),0);return g;});
-      for(const m of PINE_MESHES){m.geometry=KIT_TREES[m.userData.tall];m.material=KMAT.pk;
-        const dg=DECO[m.userData.tall][0];if(dg&&!m.userData.orn){const o=new THREE.Mesh(dg,decorMat);o.visible=seasonOn;m.parent.add(o);DECOR.push(o);m.userData.orn=o;}}
-      if(window.FOREST_IM){FOREST_IM.geometry=KIT_TREES[1];FOREST_IM.material=KMAT.pk;}}
+
     // 岩: Fantasy Town Kit の岩に。雪の帽子をのせる
     if(window.ROCK_MESHES&&ROCK_MESHES.length){const names=["rock-large","rock-wide","rock-large","rock-small"];for(const n of names)await kitPart("ft",n);
       const rr=rng((S.seed*7+S.stage*31)|0),list=[],caps=[];const sg=new THREE.SphereGeometry(1,10,6);
