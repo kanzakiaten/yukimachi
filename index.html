@@ -2935,6 +2935,7 @@ function draw(now,dt){
     else { const ready=trees.filter(t=>!t.wait);if(ready.length)tg=ready.reduce((a,b)=>dist(a,P)<dist(b,P)?a:b);msg="森で木を集めよう";place="森"; }
     if(tut){tg=tut.tg;msg="📘 "+tut.msg;place=tut.place;}
     tutArrow(tut?tut.tg:null,T);
+    pathGuide(site_.done&&!gateLocked()?null:tg,T);
     const ax=tg.x-P.x, ay=tg.y-P.y, far=Math.hypot(ax,ay);
     setT("where",msg);$("arrow").style.transform="rotate("+Math.atan2(ay,ax)+"rad)";
     setT("dist",far<60?"ここ":Math.round(far/40)+"m");
@@ -2976,6 +2977,27 @@ function tutStep(){
     if(S.coins<s.cost-padPaid(s.key))return null;return {tg:p,msg:"武器屋の光るパネルで立ち止まって強化",place:"武器屋"};}
   if(st===3){m.tut=4;say("📘 夜は狼が増える。柵が壊れたら木で直そう。町が完成すると旅の地図へ進める",6);save();}
   return null;}
+// 地面の矢印の道しるべ: 主人公から次の行き先まで、青い「く」の字が流れる
+let PG=null;const PG_N=22,PG_GAP=1.05;
+function pathGuide(tg,t){
+  if(!PG){const sh=new THREE.Shape();sh.moveTo(-.3,.42);sh.lineTo(.06,0);sh.lineTo(-.3,-.42);sh.lineTo(-.04,-.42);sh.lineTo(.32,0);sh.lineTo(-.04,.42);sh.lineTo(-.3,.42);
+    const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
+    PG=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,depthWrite:false,toneMapped:false,fog:false}),PG_N);
+    PG.instanceMatrix.setUsage(THREE.DynamicDrawUsage);PG.frustumCulled=false;PG.renderOrder=3;PG.count=0;scene.add(PG);
+    PG.dummy=new THREE.Object3D();PG.col=new THREE.Color();PG.setColorAt(0,PG.col);}
+  const px=U(P.x),pz=U(P.y);
+  if(!tg||titleOn){PG.count=0;return;}
+  const dx=U(tg.x)-px,dz=U(tg.y)-pz,L=Math.hypot(dx,dz);
+  if(L<2.2){PG.count=0;return;}
+  const ux=dx/L,uz=dz/L,ry=-Math.atan2(dz,dx),start=1.1,end=L-1.1,off=(t*1.6)%PG_GAP;
+  let n=0;const hg=typeof hgt==="function"?hgt:()=>0;
+  for(let d=start+off;d<end&&n<PG_N;d+=PG_GAP){const x=px+ux*d,z=pz+uz*d;
+    PG.dummy.position.set(x,hg(x,z)+.07,z);PG.dummy.rotation.set(0,ry,0);
+    // 両端ほど小さく(ふわっと出て、ふわっと消える)
+    const e=Math.min(1,(d-start)/.8,(end-d)/.8);PG.dummy.scale.setScalar(.45+.55*Math.max(0,e));PG.dummy.updateMatrix();PG.setMatrixAt(n,PG.dummy.matrix);
+    // 手前は水色、先へ行くほど濃い青
+    const k=Math.min(1,(d-start)/Math.max(1,end-start));PG.col.setHex(0x22c4ff).lerp(PG.c2||(PG.c2=new THREE.Color(0x1446e6)),k);PG.setColorAt(n,PG.col);n++;}
+  PG.count=n;PG.instanceMatrix.needsUpdate=true;if(PG.instanceColor)PG.instanceColor.needsUpdate=true;}
 let tArrow=null;
 function tutArrow(tg,t){
   if(!tArrow){tArrow=new THREE.Mesh(new THREE.ConeGeometry(.35,.7,4),new THREE.MeshBasicMaterial({color:0xffd33d}));tArrow.rotation.x=Math.PI;scene.add(tArrow);}
@@ -4063,12 +4085,13 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
+  ["2026-12-18","➡️ 道しるべの矢印",["🔷 次の行き先まで、地面に青い矢印が流れるように","木を運ぶとき・強化するとき・木を集めるときなど、案内と同じ場所を指す"]],
   ["2026-12-13","🏘 町と庭の見た目を一新",["🐾 ペット全員をシマエナガみたいな、まんまるのぬいぐるみ風に作り直し","🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"d";
+const UPD_VER=UPD[0][0]+"a";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
