@@ -975,9 +975,38 @@ function warn(t,sub,lv="danger"){const w=$("warn");if(!w)return banner(t,sub,lv=
 function banner(t,sub,cls){const b=$("banner");b.classList.toggle("rare",cls==="rare");$("bantitle").textContent=t;$("bansub").textContent=sub||"";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
 function pop(x,y,t,c="#fff",big=false){try{const v=new THREE.Vector3(U(x),1.9,U(y)).project(cam);if(v.z>1)return;const e=document.createElement("div");e.className="pop";e.textContent=t;e.style.color=c;if(big)e.style.fontSize="24px";
   e.style.left=((v.x*.5+.5)*innerWidth+(Math.random()*26-13))+"px";e.style.top=((-v.y*.5+.5)*innerHeight)+"px";$("pops").append(e);setTimeout(()=>e.remove(),950);}catch(_){}}
+// ---- 地面のコイン: 倒した狼や完成した建物からはじけ出て、近づくと主人公に吸いこまれる ----
+const GC=[];let GCM=null;const GC_MAX=160;
+function gcMesh(){if(GCM)return GCM;
+  const g=FX.merge([new THREE.CylinderGeometry(.34,.34,.1,24),new THREE.CylinderGeometry(.2,.2,.13,20)].map(q=>{q.deleteAttribute('uv');return q;}));g.rotateX(Math.PI/2);
+  const m=new THREE.MeshStandardMaterial({color:0xffc928,metalness:.55,roughness:.32,emissive:0x5a3a00,emissiveIntensity:.35});
+  GCM=new THREE.InstancedMesh(g,m,GC_MAX);GCM.count=0;GCM.castShadow=true;GCM.frustumCulled=false;GCM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // ふちの少し濃い輪と、まん中の王冠っぽい刻み
+  const rim=new THREE.InstancedMesh(new THREE.TorusGeometry(.29,.03,6,24),new THREE.MeshStandardMaterial({color:0xe09a10,metalness:.5,roughness:.4}),GC_MAX);
+  rim.count=0;rim.frustumCulled=false;GCM.rim=rim;scene.add(GCM);scene.add(rim);GCM.d=new THREE.Object3D();return GCM;}
+function dropCoins(x,y,total,n){total=Math.max(0,Math.round(total));if(!total)return;n=Math.max(1,Math.min(n||3,total,GC_MAX-GC.length));
+  if(n<=0){S.coins+=total;if(S.st)S.st.earn+=total;return;}
+  let left=total;for(let i=0;i<n;i++){const v=i===n-1?left:Math.floor(total/n);left-=v;const a=Math.random()*6.283,sp=60+Math.random()*90;
+    GC.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,h:.6,vh:5+Math.random()*3,v,t:0,fly:0,spin:Math.random()*6,ry:Math.random()*6});}}
+function gcGive(c){S.coins+=c.v;if(S.st)S.st.earn+=c.v;}
+function gcFlush(){for(const c of GC)gcGive(c);GC.length=0;if(GCM){GCM.count=0;GCM.rim.count=0;}}
+let gcSnd=0;
+function gcUpdate(dt){if(!GC.length&&!GCM)return;const M_=gcMesh();
+  if(!paused&&!titleOn){gcSnd-=dt;const mag=95+(L("magnet")?220:0);
+    for(let i=GC.length-1;i>=0;i--){const c=GC[i];c.t+=dt;c.spin+=dt*(c.fly?14:3);
+      if(!c.fly){c.vh-=22*dt;c.h+=c.vh*dt;if(c.h<=.16){c.h=.16;c.vh=Math.abs(c.vh)>2?-c.vh*.42:0;c.vx*=.55;c.vy*=.55;}
+        c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.25,dt);c.vy*=Math.pow(.25,dt);
+        if(c.t>.45&&(Math.hypot(c.x-P.x,c.y-P.y)<mag||c.t>4.5))c.fly=.001;}
+      else{c.fly+=dt;const dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy),sp=260+c.fly*900;
+        if(d<sp*dt+12){gcGive(c);GC.splice(i,1);if(gcSnd<=0){gcSnd=.06;SND.play("coin2",{vol:.25,gap:.05});}continue;}
+        c.x+=dx/d*sp*dt;c.y+=dy/d*sp*dt;c.h+=((1.6+Math.min(1,d/200))-c.h)*Math.min(1,dt*8);}}}
+  const D=M_.d;let n=0;for(const c of GC){if(n>=GC_MAX)break;const X=U(c.x),Z=U(c.y);D.position.set(X,hgt(X,Z)+c.h+(c.fly?0:Math.sin(c.t*4+c.ry)*.03),Z);D.rotation.order='YXZ';if(c.fly||c.h>.3)D.rotation.set(-.5,c.spin,0);else D.rotation.set(-1.15,c.ry,0);D.scale.setScalar(c.fly?.8:1);D.updateMatrix();
+    M_.setMatrixAt(n,D.matrix);M_.rim.setMatrixAt(n,D.matrix);n++;}
+  M_.count=M_.rim.count=n;M_.instanceMatrix.needsUpdate=true;M_.rim.instanceMatrix.needsUpdate=true;}
 let leaving=false,doneT=0;
 async function nextStage(modId){
   if(leaving) return; leaving=true;
+  gcFlush();
   S.coins+=coins(50*S.stage); S.stage++; S.phx=0; S.picks++; S.best=Math.max(S.best,S.stage); S.built=0; S.paid=0; S.carry=0; S.pile=0; S.bossDown=false; S.fb=[]; /* やぐら・兵士・柵の補強は町の設備なので、新しい町ではまた一から */S.tower=0;S.tw=[0,0,0,0];S.soldiers=0;S.fort=0;S.fort2=0;if(S.padPaid)for(const k of ["fort","fort2","tower","hire","tw0","tw1","tw2","tw3"])delete S.padPaid[k]; S.mod=modId||"calm"; S.diff=diffFor(); S.st=null; stInit(); S.cacheOpen=[];
   await save(); reloadGame();
 }
@@ -1642,7 +1671,7 @@ function hauling(dt){
 }
 function payCheck(b){
   if(b.repair){ if(S.paid>=need(b)){SND.play("repair");S.paid=0;b.broken=false;b.hp=b.max;S.fb=(S.fb||[]).filter(i=>i!==b.i);say("🔧 柵を修理した!",3);save();} return; }
-    if(S.paid>=need(b)){SND.jingle("build");S.built++;quest("build");S.paid=0;{const pp=PLOTS[S.built-1];if(pp)pp.hp=pp.max=bmax();}if(S.built%5===0)S.picks++;const r=coins(8+S.built*3);S.coins+=r;say(b.n+"が完成!"+b.d+" 🪙+"+r);
+    if(S.paid>=need(b)){SND.jingle("build");S.built++;quest("build");S.paid=0;{const pp=PLOTS[S.built-1];if(pp)pp.hp=pp.max=bmax();}if(S.built%5===0)S.picks++;const r=coins(8+S.built*3);{const pp=PLOTS[S.built-1];if(pp)dropCoins(pp.x,pp.y,r,6);else S.coins+=r;}say(b.n+"が完成!"+b.d+" 🪙+"+r);
     if(S.built===TOTAL){S.picks++;hp=maxHp();say("🏰 城壁が完成! 町は安全だ。遺物を手に入れた",6);}
     else if(S.built===PLOTS.length) say("🧱 次は町の囲いを城壁にしよう(オオカミは外側から来る)",6);
     save();}
@@ -1718,7 +1747,7 @@ const foeAtk=()=>9*(1+.08*S.body)*(1+.12*(S.stage-1))*foeMul()/loopMul()*(1+.25*
 const foeCoin=()=>Math.round(5*(1+.3*(S.stage-1))*(.8+.2*diffM())*(curse("poor")?.75:1)*(1+.15*LOOP()));
 let hp=null, hit=0, spawn=12, sell=0, hurtT=0;
 function killWolf(foe){SND.play("die",{vol:.6,gap:.05});SND.at("w_yelp",foe.x,foe.y,{vol:.6,gap:.1,rate:foe.bear?.55:foe.big||foe.boss?.75:1.05});SND.play("coin",{vol:.45,gap:.08});
-  foe.dead=.01;const c=Math.round(coins(foe.coin||foeCoin())*(blood>0?2:1)*comboMul());addCombo("kill");stat("kills");if(pet())petXp(pet(),1);quest("kill");if(foe.bear){stat("bear");quest("bear");}if(blood>0)dropMats(foe);S.coins+=c;if(S.st)S.st.earn+=c;hp=Math.min(maxHp(),hp+8*R_("leech")+RS("leech"));dropMats(foe);if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
+  foe.dead=.01;const c=Math.round(coins(foe.coin||foeCoin())*(blood>0?2:1)*comboMul());addCombo("kill");stat("kills");if(pet())petXp(pet(),1);quest("kill");if(foe.bear){stat("bear");quest("bear");}if(blood>0)dropMats(foe);dropCoins(foe.x,foe.y,c,foe.boss||foe.gate?14:foe.bear?8:Math.min(6,2+Math.floor(c/15)));hp=Math.min(maxHp(),hp+8*R_("leech")+RS("leech"));dropMats(foe);if(foe.boss)S.picks++;S.kills++;pop(foe.x,foe.y,"🪙+"+c,"#ffcf33",true);
   if(L("fear"))for(const o of wolves){if(o!==foe&&!o.dead&&!o.boss&&!o.gold&&Math.hypot(o.x-foe.x,o.y-foe.y)<320)o.flee=3;}
   if(foe.gold){const pool=legPool().sort(()=>Math.random()-.5).slice(0,2);pool.forEach(id=>gain(id));rareSeen("gold");SND.jingle("treasure");banner("✨ 黄金の狼を倒した!","伝説の遺物「"+pool.map(id=>RELICS[id].n).join("」「")+"」を手に入れた","rare");save();}
   if(foe.gate){S.bossDown=true;say("🏆 城門の主を倒した! 道が開いた。遺物を手に入れた",6);}
@@ -2942,6 +2971,7 @@ function draw(now,dt){
     drawMini(tg,T); }
   plotTag.s.visible=pileTag.s.visible=!titleOn;plotTag.s.position.set(at.x,2+Math.sin(T*3)*.08,at.z);plotTag.set(site_.n,site_.done?"ここへ立つ":"あと "+Math.max(0,need(site_)-S.paid)+"本");
 
+  gcUpdate(dt);
   syncViews(CUTTERS,cutViews,mkCut,dt);syncViews(HAULERS,hviews,mkRes,dt);syncViews(CARPS,carpViews,mkCarp,dt);syncViews(GUARDS,guardViews,mkGuard,dt);
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt/p.dur;const k=Math.min(1,p.t);p.m.position.lerpVectors(p.from,p.to,k);p.m.position.y+=Math.sin(k*Math.PI)*p.arc;p.m.rotation.x+=dt*8;
     if(p.t>=1){scene.remove(p.m);if(p.m.geometry!==logGeo)p.m.geometry.dispose();parts.splice(i,1);}}
@@ -4085,13 +4115,13 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-18","➡️ 道しるべの矢印",["🔷 次の行き先まで、地面に青い矢印が流れるように","木を運ぶとき・強化するとき・木を集めるときなど、案内と同じ場所を指す"]],
+  ["2026-12-18","➡️ 道しるべの矢印・地面のコイン",["🪙 倒した狼や完成した建物からコインがはじけ出る。近づくと吸いこまれる(放っておいても数秒で集まる)","🔷 次の行き先まで、地面に青い矢印が流れるように","木を運ぶとき・強化するとき・木を集めるときなど、案内と同じ場所を指す"]],
   ["2026-12-13","🏘 町と庭の見た目を一新",["🐾 ペット全員をシマエナガみたいな、まんまるのぬいぐるみ風に作り直し","🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"a";
+const UPD_VER=UPD[0][0]+"b";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
