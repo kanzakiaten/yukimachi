@@ -1159,12 +1159,18 @@ function modal(title,text,options){
 function sheet(title,render,{close=true}={}){
   lockInput();
   const m=$("modal");m.hidden=false;
-  const draw=()=>{stash();m.innerHTML="";const card=mk("div","card"),hd=mk("div","hd",title),bd=mk("div","bd");
+  // 描き直してもスクロール位置を保つ(強化ボタンなどを押すたびに上へ戻らないように)
+  const draw=()=>{stash();const oc=m.querySelector(".card"),ob=m.querySelector(".bd"),sc=[m.scrollTop,oc?oc.scrollTop:0,ob?ob.scrollTop:0];
+    m.innerHTML="";const card=mk("div","card"),hd=mk("div","hd",title),bd=mk("div","bd");
     if(close){const x=mk("button","x","✕");x.onclick=closeSheet;hd.append(x);}
-    card.append(hd,bd);m.append(card);render(bd,draw);};
-  draw();
+    card.append(hd,bd);m.append(card);render(bd,draw);
+    m.scrollTop=sc[0];card.scrollTop=sc[1];bd.scrollTop=sc[2];};
+  // 閉じてすぐ同じシートを開き直したとき(ボタンで描き直す画面)も、前の位置に戻す
+  const keep=sheetPos&&sheetPos.t===title&&performance.now()-sheetPos.at<1500?sheetPos.top:0;
+  m.dataset.st=title;draw();if(keep){const b=m.querySelector(".bd");if(b)b.scrollTop=keep;}
 }
-function closeSheet(){stash();$("modal").hidden=true;paused=titleOn||!$("over").hidden;}
+let sheetPos=null;
+function closeSheet(){{const b=$("modal").querySelector(".bd");if(b)sheetPos={t:$("modal").dataset.st,top:b.scrollTop,at:performance.now()};}stash();$("modal").hidden=true;paused=titleOn||!$("over").hidden;}
 function gain(id){
   S.relics={...S.relics,[id]:R_(id)+1};
   if(S.meta&&Array.isArray(S.meta.seen)&&!S.meta.seen.includes(id)){S.meta.seen.push(id);setTimeout(()=>say("📖 図鑑に「"+RELICS[id].n+"」が載った",3),1400);}
