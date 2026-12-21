@@ -39,7 +39,14 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 #wavebox{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);z-index:4;background:#2a0a0ad0;color:#ffd0c0;border:2px solid #ff6a4a;border-radius:12px;padding:4px 12px;font:900 14px "DotGothic16",system-ui;pointer-events:none}
 /* ---- タイトルの追加ボタン ---- */
 .tbtns2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px auto 0;max-width:340px}
-.tb2{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px!important;position:relative;min-height:0!important}.tb2 .ic{font-size:22px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center}.tb2 small{font-size:12px;font-weight:900}
+.tb2{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px!important;position:relative;min-height:0!important}.tb2 .ic{font-size:22px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center}.tb2 small{font-size:12px;font-weight:900;white-space:nowrap;letter-spacing:-.6px}
+.tcol{display:flex;flex-direction:column;align-items:center;width:min(360px,86vw)}
+.tcol .mcbtns{width:100%}.tcol .tbtns2,.tcol .ticons{width:100%;max-width:none}
+@media (orientation:landscape) and (max-height:520px){.tcol{width:min(400px,50vw)}.tcol .mcbtns{display:flex!important;flex-direction:column;gap:6px!important}.tcol .tbtns2{margin-top:6px;gap:5px}.tcol .ticons{margin-top:6px}.tic{padding:4px 0 3px}}
+.ticons{display:flex;justify-content:center;gap:5px;margin:10px auto 0;width:min(340px,86vw)}
+.tic{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border:0;border-radius:12px;background:#0006;color:#fff;font:700 11px "DotGothic16",system-ui;position:relative;cursor:pointer;text-shadow:1px 1px 0 #000}
+.tic .tie{font-size:18px;line-height:1.2}.tic .til{white-space:nowrap;font-size:10.5px;letter-spacing:-.3px}.tic:active{transform:scale(.95)}
+#tmain .mcbtns{gap:10px}
 #tnews.new::after{content:"NEW";position:absolute;right:-4px;top:-6px;background:#ff3b30;color:#fff;font:900 10px system-ui;border-radius:8px;padding:2px 5px}
 #tgacha[data-n]:not([data-n=""])::after{content:"🎫" attr(data-n);position:absolute;right:-4px;top:-6px;background:#ffcf33;color:#3a2a00;font:900 10px system-ui;border-radius:8px;padding:2px 5px}
 .ttitle{text-align:center;color:#ffe27a;font:900 14px "DotGothic16",system-ui;text-shadow:0 2px 4px #000;margin-top:-4px;min-height:1px}
@@ -157,6 +164,24 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 .bd{padding:12px;overflow:auto}
 .sub{font-size:13px;opacity:.9;margin:0 4px 10px;white-space:pre-line;line-height:1.55}
 .sec{font:800 13px "DotGothic16",system-ui;opacity:.85;margin:12px 4px 7px;color:var(--gold)}
+.pcTop{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px}
+.pcNav{width:40px;height:40px;border-radius:50%;border:2px solid #8a6a44;background:#f3e3c4;color:#5a3c1c;font:900 16px system-ui}.pcNav:disabled{opacity:.35}
+.pcPic{width:120px;height:120px;border-radius:24px;background:radial-gradient(#fff8e8,#e8d3ab);border:3px solid #b98c52;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 #0001}
+.pcPic.gold{border-color:#f2b62a;box-shadow:0 0 16px #ffd34a,inset 0 -6px 0 #0001}
+.pcPic>*{width:104px!important;height:104px!important;font-size:64px!important;line-height:104px;text-align:center}
+.pcName{text-align:center;font:900 19px "DotGothic16",system-ui;margin-top:6px}.pcRR{text-align:center;font-size:12px;opacity:.75;margin-bottom:8px}
+.pcLv{display:flex;align-items:center;gap:8px;margin:0 6px 6px}.pcLv b{font:900 15px "DotGothic16",system-ui;white-space:nowrap}.pcLv small{font-size:11px;white-space:nowrap;opacity:.8}
+.pcBar{flex:1;height:12px;border-radius:7px;background:#0002;overflow:hidden;border:1px solid #0002}.pcBar i{display:block;height:100%;background:linear-gradient(90deg,#7fd35a,#3fae3a);border-radius:7px}
+.pcAb{margin:0 6px;font-size:13px;line-height:1.6}.pcAb .nx{opacity:.8}.pcAb .mx{opacity:.6;font-size:12px}
+.pcPic .ic,.pcPic .ic img{width:104px!important;height:104px!important}.pcPic .ic{font-size:64px;display:flex;align-items:center;justify-content:center;background:none!important;border:0!important}
+.pcFood{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 2px 8px}
+.pcF{display:flex;flex-direction:column;align-items:center;gap:0;padding:7px 2px 6px;border-radius:12px;border:2px solid #b98c52;background:#fff6e2;color:#4a2a10;font:800 12px "DotGothic16",system-ui;position:relative}
+.pcF .fi{font-size:24px;line-height:1.2}.pcF small{color:#2f8a2a;font-weight:900}.pcF em{position:absolute;right:4px;top:2px;font-style:normal;font-size:10px;opacity:.8}
+.pcF.no{opacity:.45}.pcF:active{transform:scale(.95)}
+.pcAll{display:block;width:100%;padding:10px;margin:0 0 6px;border:0;background:url(assets/ui/button_red.png) center/100% 100% no-repeat;color:#fff;font:800 14px "DotGothic16",system-ui;text-shadow:0 1px 0 #6b1d14}
+.opt.tap{cursor:pointer}
+.pcActs{display:flex;gap:8px;margin:10px 4px 2px}.pcActs button{flex:1;padding:9px 4px}
+.opt .price.grow{background:#5fae4a;margin-right:6px}
 .wtabs{display:flex;gap:5px;padding:8px 10px 6px;border-bottom:1px solid #0002}
 .wtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:12px;border:2px solid #8a6a44;background:#f3e3c4;color:#5a3c1c;font:800 12px "DotGothic16",system-ui;opacity:.75}
 .wtab.on{background:linear-gradient(#ffd96a,#f2a93a);border-color:#b8701c;color:#4a2a08;opacity:1;box-shadow:0 2px 0 #9a5a10}
@@ -288,6 +313,9 @@ body.ontitle #hud,body.ontitle #dock,body.ontitle #hint,body.ontitle #me,body.on
 .card .opt .ic.av{border-radius:10px;background:#5a3418;box-shadow:inset 0 0 0 3px #3a200c}
 .card .opt .price{background:url(assets/ui/button_red.png) center/100% 100% no-repeat;box-shadow:none;border-radius:0;color:#fff;padding:10px 14px;text-shadow:0 1px 0 #6b1d14}
 .card .opt .price.no{background-image:url(assets/ui/button_grey.png);text-shadow:none}
+.card .opt .price.grow{filter:hue-rotate(95deg) saturate(.9);margin-right:4px;padding:10px 9px}
+.card .pcActs .price{background:url(assets/ui/button_red.png) center/100% 100% no-repeat;border:0;color:#fff;font-weight:800;text-shadow:0 1px 0 #6b1d14;font-size:14px}
+.card .pcActs .price.no{background-image:url(assets/ui/button_grey.png);text-shadow:none}
 .card .logrow{border-bottom-color:#b88a5544;color:var(--ink)}
 .chip{background:none;border:10px solid transparent;border-image:url(assets/ui/panel_brown_dark_corners_a.png) 30 fill / 10px stretch;border-radius:0;padding:0 0 0 2px;color:#fff;text-shadow:0 1px 0 #000;font-size:15px}
 .chip .plus{width:22px;height:20px;border-radius:0;background:url(assets/ui/button_red.png) center/100% 100% no-repeat;line-height:19px;margin-left:4px;text-shadow:0 1px 0 #6b1d14}
@@ -1175,6 +1203,12 @@ function sheet(title,render,{close=true}={}){
   m.dataset.st=title;draw();if(keep){const b=m.querySelector(".bd");if(b)b.scrollTop=keep;}
 }
 let sheetPos=null;
+// シートの見出しの下にタブを並べる。tabs=[[キー,絵文字,名前,小さい注記]]、cur=いまのキー、pick(k)=切りかえ
+const TABMEM={};
+function tabBar(body,draw,tabs,cur,pick){const bar=mk("div","wtabs");
+  for(const [k,ic,n,note] of tabs){const b=mk("button","wtab"+(k===cur?" on":""),"");b.append(mk("span","wti",ic),mk("span","wtn",n));if(note!=null&&note!=="")b.append(mk("span","wtc",String(note)));
+    b.onclick=()=>{if(k===cur)return;pick(k);SND.play("page",{vol:.4,gap:.1});draw();const bd=$("modal").querySelector(".bd");if(bd)bd.scrollTop=0;};bar.append(b);}
+  body.parentNode.insertBefore(bar,body);}
 function closeSheet(){{const b=$("modal").querySelector(".bd");if(b)sheetPos={t:$("modal").dataset.st,top:b.scrollTop,at:performance.now()};}stash();$("modal").hidden=true;paused=titleOn||!$("over").hidden;}
 function gain(id){
   S.relics={...S.relics,[id]:R_(id)+1};
@@ -1523,29 +1557,39 @@ $("ovmeta").onclick=()=>{$("over").hidden=true;openMeta(true);};
 $("ovtitle").onclick=()=>{location.reload();};
 // キャラクター画面: 能力・強化・守り・仲間のステータスをまとめて表示し、焚き火の近くならキャラ変更もできる
 function openChars(){
-  sheet("👤 キャラクター",(body)=>{
-    const c=C(),hd=mk("div","opt");hd.append(iconEl(c.icon));const tx=mk("span","tx");tx.append(mk("b",null,c.n),mk("small",null,c.d));hd.append(tx);body.append(hd);
+  sheet("👤 キャラクター",(body,redraw)=>{
+    const tab=TABMEM.chara||"st";
+    tabBar(body,redraw,[["st","📊","能力"],["up","⬆","強化"],["ch","🔄","キャラ変更",near(FIRE,130)?"":"焚き火で"]],tab,k=>TABMEM.chara=k);
+    const c=C(),hd=mk("div","opt");hd.append(iconEl(c.icon));const tx=mk("span","tx");tx.append(mk("b",null,c.n),mk("small",null,c.d));hd.append(tx);if(tab==="st")body.append(hd);
     const st=(ic,n,v)=>{const r=rowEl(ic,n,v,"",true,()=>{});r.classList.add("slim");body.append(r);};
-    body.append(mk("div","sec","能力"));
+    if(tab==="st")body.append(mk("div","sec","能力"));
     const g=mk("div","stats");
     for(const [ic,n,v,lv] of [["❤️","体力",Math.ceil(hp??maxHp())+"/"+maxHp(),"防寒着 Lv"+S.body],["🗡","攻撃力",Math.round(heroAtk()),"斧 Lv"+S.axe+(R_("fang")?"・牙":"")],["🥾","速さ",Math.round(speed()),"長靴 Lv"+S.boot],["🪵","持てる木",cap()+"本","背負子 Lv"+S.bag]]){
       const t=mk("div","stat");t.append(iconEl(ic));const x=mk("span","tx");x.append(mk("small",null,n),mk("b",null,String(v)),mk("i",null,lv));t.append(x);g.append(t);}
-    body.append(g);
-    body.append(mk("div","sec","強化(町の中の強化の場所で順番に上がる)"));
+    if(tab==="st")body.append(g);
+    if(tab==="up"){body.append(mk("div","sub","町の中の強化の場所に木やコインを運ぶと、順番に上がります。"));
+    // 同じ場所・同じ内容(やぐら4か所など)は1行にまとめる
+    const seen=new Map();
     for(const p of PADS){const s=padState(p);if(p.dyn&&!PLOTS.some((q,i)=>i<S.built&&q.role==="barracks"))continue;
-      st(s.ic,"📍 "+p.where+" : "+s.name+(s.lv?"  "+s.lv:""),s.max?"完了":s.lock?"🔒 "+s.lock:"あと "+(s.coin?"🪙 ":"🪵 ")+Math.max(0,s.cost-(s.key?padPaid(s.key):0))+(s.mat?"  ・ "+MATS[s.mat.k].i+" "+MATS[s.mat.k].n+" "+Math.min(s.mat.have,s.mat.need)+"/"+s.mat.need:""));}
+      const sub=s.max?"完了":s.lock?"🔒 "+s.lock:"あと "+(s.coin?"🪙 ":"🪵 ")+Math.max(0,s.cost-(s.key?padPaid(s.key):0))+(s.mat?"  ・ "+MATS[s.mat.k].i+" "+MATS[s.mat.k].n+" "+Math.min(s.mat.have,s.mat.need)+"/"+s.mat.need:"");
+      const key=p.where+"|"+s.name+"|"+(s.lv||"")+"|"+sub;if(seen.has(key)){seen.get(key).n++;continue;}seen.set(key,{ic:s.ic,t:"📍 "+p.where+" : "+s.name+(s.lv?"  "+s.lv:""),sub,n:1});}
+    for(const v of seen.values())st(v.ic,v.t+(v.n>1?"  ×"+v.n+"か所":""),v.sub);
     body.append(mk("div","sec","素材(強化に使う)"));
     {const g=mk("div","mats");for(const [k,m] of Object.entries(MATS)){const t=mk("div","matc");t.append(mk("span","ic",m.i));const x=mk("span","tx");x.append(mk("b",null,m.n+" "+matHave(k)),mk("small",null,MATWHY[k]));t.append(x);g.append(t);}body.append(g);}
+    }
+    if(tab==="st"){
     if(LOOP()){body.append(mk("div","sec",(LOOP()+1)+"周目 の呪い(マイナス要素)"));for(const k of S.meta.curses||[])st(CURSES[k].icon,CURSES[k].n,CURSES[k].d);}
     body.append(mk("div","sec","守り"));
     st("🧱","柵の補強 Lv"+S.fort+"/5 ・ 2次強化 Lv"+(S.fort2||0)+"/3","やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人");
     body.append(mk("div","sec","仲間"));
     st("👥","きこり "+workers()+" ・ 運び手 "+roleCount("res")+" ・ 大工 "+roleCount("carp"),"衛兵 "+roleCount("guard")+" ・ 討伐隊 "+(S.squad||0)+" ・ 料理人 "+roleCount("cook"));
-    body.append(mk("div","sec","キャラ変更"+(near(FIRE,130)?"":"(焚き火の近くでできます)")));
+    }
+    if(tab==="ch"){
+    body.append(mk("div","sub",near(FIRE,130)?"🔥 焚き火の近くなので、キャラを変えられます。":"🔥 キャラ変更は焚き火の近くでできます。"));
     const nearFire=near(FIRE,130);
     for(const [id,ch] of Object.entries(CHARS)){const un=S.meta.unl.includes(id),cur=id===S.chara;
       body.append(rowEl(ch.icon,ch.n+(cur?"(使用中)":""),un?ch.d:"遺産の間で 💎"+CHAR_COST[id]+" で解放",cur?"使用中":un?"変更":"🔒",cur||!un||!nearFire,
-        async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();reloadGame();},cur?1:0));}
+        async()=>{S.chara=id;S.carry=Math.min(S.carry,cap());S.hp=Math.min(hp,maxHp());hp=S.hp;paused=true;await save();reloadGame();},cur?1:0));}}
   });
 }
 
@@ -3143,30 +3187,35 @@ function openBag(){
 }
 function openMenu(){
   sheet("☰ メニュー",(body,redraw)=>{
+    const tab=TABMEM.menu||"st";
+    tabBar(body,redraw,[["st","📋","状況"],["set","⚙","設定"],["acc","👤","アカウント"]],tab,k=>TABMEM.menu=k);
+    if(tab==="st"){
     body.append(mk("div","sec","町の状況"));
     body.append(rowEl("🗺️","ステージ "+S.stage+"  "+TH.n,"難度 "+diffStars(diffM())+(mod()!=="calm"?" ・ "+MODS[mod()].icon+MODS[mod()].n:"")));
     body.append(rowEl("🏠","建物 "+Math.min(S.built,PLOTS.length)+"/"+PLOTS.length+"  城壁 "+Math.max(0,S.built-PLOTS.length)+"/"+WALLS.length,"柵: "+(FENCE.some(f=>f.broken)?"⚠ 壊れている":"無事")));
     body.append(rowEl("👥","仲間","きこり "+workers()+" ・ 住民 "+roleCount("res")+" ・ 大工 "+roleCount("carp")+" ・ 衛兵 "+roleCount("guard")+" ・ 料理人 "+roleCount("cook")));
     body.append(rowEl("🏯","守り","柵の補強 Lv"+S.fort+" ・ 2次強化 Lv"+(S.fort2||0)+" ・ やぐら "+Math.min(4,S.tower||0)+"基 ・ 兵士 "+Math.min(4,S.soldiers||0)+"人"));
     body.append(rowEl("⚔️","敵の強さ Lv"+Math.max(1,Math.round(foeHp()/25)),"遺物 "+Object.values(S.relics||{}).reduce((a,b)=>a+b,0)+"個"));
-    if(!/YukimachiApp/.test(navigator.userAgent)){body.append(mk("div","sec","アプリ"));
-      body.append(rowEl("📱","アプリ版","Android用(APK)。セーブはログインで共有","入手",false,()=>{location.href="https://github.com/kanzakiaten/yukimachi/releases/download/apk-latest/yukimachi.apk";}));}
-    body.append(mk("div","sec","クレジット"));
-    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: lavender.pet CC0 SFX (100 CC0 wood/metal・RPG・breaking/falling/hit ほか) (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
+    body.append(mk("div","sec","冒険"));
+    body.append(rowEl("🏛️","遺産の間","かけらで永続強化・キャラ解放 (💎"+S.soul+")","開く",0,()=>openMeta(false)));
+    body.append(rowEl("📈","記録","最高ステージ "+S.best+" ・ 倒した敵 "+S.kills+" ・ 冒険 "+(S.meta.runs||0)+"回"));
+    if(!titleOn)body.append(rowEl("🏠","タイトルにもどる","いまの冒険はセーブされ、続きから遊べる","もどる",false,async()=>{closeSheet();if(ENDLESS){leaveEndless();return;}try{await save();}catch(e){}location.reload();}));
+    }else if(tab==="set"){
+    body.append(mk("div","sec","サウンド"));
+    body.append(rowEl("🎵","BGM",SND.st.bgm?"昼・夜・夜襲・地図で曲が変わる":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
+    body.append(rowEl("🔔","効果音",SND.st.sfx?"伐採・足音・コイン・戦闘など":"オフ",SND.st.sfx?"オン":"オフ",false,()=>{SND.unlock();SND.set("sfx",!SND.st.sfx);redraw();}));
     body.append(mk("div","sec","画質"));
     {const QN={auto:"自動",high:"高",mid:"標準",low:"軽量"},order=["auto","high","mid","low"];
      body.append(rowEl("🖥","画質: "+QN[QUAL],QUAL==="low"?"影と光のにじみを切り、解像度を下げて軽くします":QUAL==="auto"?"端末の重さに合わせて自動で調整します":"重いときは「軽量」にしてください","変更",false,()=>{applyQual(order[(order.indexOf(QUAL)+1)%4]);redraw();}));
      if(SEASON)body.append(rowEl("🎄","季節の飾り: "+(seasonOn?"オン":"オフ"),"いまは "+SEASON_NAME[SEASON]+"。日付で自動で変わる","切替",false,()=>{setSeason(!seasonOn);redraw();}));
      body.append(rowEl("🎞","フレームレート: "+(FPS===30?"30(省電力)":"60(なめらか)"),FPS===30?"発熱と電池の減りをおさえます(スマホの標準)":"動きはなめらかだが、スマホは熱くなりやすい","変更",false,()=>{setFps(FPS===30?60:30);redraw();}));}
-    body.append(mk("div","sec","サウンド"));
-    body.append(rowEl("🎵","BGM",SND.st.bgm?"昼・夜・夜襲・地図で曲が変わる":"オフ",SND.st.bgm?"オン":"オフ",false,()=>{SND.unlock();SND.set("bgm",!SND.st.bgm);redraw();}));
-    body.append(rowEl("🔔","効果音",SND.st.sfx?"伐採・足音・コイン・戦闘など":"オフ",SND.st.sfx?"オン":"オフ",false,()=>{SND.unlock();SND.set("sfx",!SND.st.sfx);redraw();}));
+    }else{
     body.append(mk("div","sec","アカウント"));body.append(acctEl);
-    body.append(mk("div","sec","冒険"));
-    body.append(rowEl("🏛️","遺産の間","かけらで永続強化・キャラ解放 (💎"+S.soul+")","開く",0,()=>openMeta(false)));
-    body.append(rowEl("📈","記録","最高ステージ "+S.best+" ・ 倒した敵 "+S.kills+" ・ 冒険 "+(S.meta.runs||0)+"回"));
-    if(!titleOn)body.append(rowEl("🏠","タイトルにもどる","いまの冒険はセーブされ、続きから遊べる","もどる",false,async()=>{closeSheet();if(ENDLESS){leaveEndless();return;}try{await save();}catch(e){}location.reload();}));
-    const c=mk("button","ghost","閉じる");c.onclick=closeSheet;body.append(c);
+    if(!/YukimachiApp/.test(navigator.userAgent)){body.append(mk("div","sec","アプリ"));
+      body.append(rowEl("📱","アプリ版","Android用(APK)。セーブはログインで共有","入手",false,()=>{location.href="https://github.com/kanzakiaten/yukimachi/releases/download/apk-latest/yukimachi.apk";}));}
+    body.append(mk("div","sec","クレジット"));
+    body.append(rowEl("📜","素材","建物: Quaternius (CC0) / 効果音: lavender.pet CC0 SFX (100 CC0 wood/metal・RPG・breaking/falling/hit ほか) (CC0) / BGM: MintoDog・haruta・Guy G. Gamerson・Cleyton Kauffman (OpenGameArt, CC0) / ジングル: Beatscribe・Kenney (CC0) / 狼の声・環境音: lavender.pet CC0 SFX・garsipal (Red Eclipse ambience) (CC0) / アイコン: game-icons.net (Lorc, Delapouite ほか / CC BY 3.0) / UI枠: Kenney UI Pack - Adventure (CC0) / フォント: DotGothic16 (OFL)"));
+    }
   });
 }
 $("logbtn").onclick=()=>{if(!titleOn)openLog();};
@@ -3658,7 +3707,7 @@ function openWardrobe(tab){if(typeof tab==="string")wardTab=tab;sheet("👕 き�
   // いま付けているもの
   const cc=type==="pet"?PETS[cur]:COS[cur];
   body.append(mk("div","wnow",(type==="pet"?"連れている: ":"装備中: ")+(cc?cc.n:"なし")));
-  if(type==="pet")body.append(mk("div","sub","🐾 ペットは連れて歩くと育つ(敵を倒す・木を切る・時間)。肉をあげたり、ガチャで同じペットが出ても経験値。Lv10で能力が約2倍になり金色にかがやく。"));
+  if(type==="pet")body.append(mk("div","sub","🐾 = 連れているペット。「🌱 育てる」で、連れていくペットを選んだり、ごはんをあげたりできます。"));
   body.append(rowEl("🚫","なし","","選ぶ",cur==="",()=>set("")));
   // 持っているもの → まだのもの の順
   const rank=id=>(id===cur?2:0)+(owns(type,id)?1:0),sorted=[...list].sort((a,b)=>rank(b[0])-rank(a[0]));
@@ -3666,10 +3715,46 @@ function openWardrobe(tab){if(typeof tab==="string")wardTab=tab;sheet("👕 き�
   for(const [id,c] of sorted){
     if(!owns(type,id)){if(!shownLock){body.append(mk("div","sec","まだ持っていない"));shownLock=true;}body.append(rowEl("❔","？？？",RRN[c.rr]+" ・ ガチャで出る","",true,()=>{}));continue;}
     if(type==="pet"){const lv=petLv(id),xp=(m.pets.xp&&m.pets.xp[id])||0;
-      body.append(rowEl(prizeIc(c),c.n+"  Lv"+lv+(cur===id?" (連れている)":""),RRN[c.rr]+" ・ "+petDesc(id)+"\n"+(lv>=PET_MAX?"★ 最大レベル":"経験値 "+Math.floor(xp)+" / "+petNeed(lv)),cur===id?"連れている":"連れていく",cur===id,()=>set(id)));
-      if(lv<PET_MAX&&cur===id)body.append(rowEl("🍖","  "+c.n.split(" ").pop()+"にごはん","肉1つで経験値+6(いま 🍖"+matHave("meat")+")","あげる",matHave("meat")<1,()=>{S.mat.meat=matHave("meat")-1;petXp(id,6);SND.play("coin",{vol:.4,rate:1.4});save();draw();}));
+      const r=rowEl(prizeIc(c),c.n+"  Lv"+lv+(cur===id?" 🐾":""),RRN[c.rr]+" ・ "+petDesc(id)+"\n"+(lv>=PET_MAX?"★ 最大レベル":"経験値 "+Math.floor(xp)+" / "+petNeed(lv)),"🌱 育てる",false,()=>openPetCare(id));
+      r.classList.add("tap");r.onclick=e=>{if(e.target.tagName!=="BUTTON")openPetCare(id);};body.append(r);
       continue;}
     body.append(rowEl(prizeIc(c),c.n+(cur===id?"  (装備中)":""),RRN[c.rr]+(c.d?" ・ "+c.d:""),cur===id?"装備中":"装備",cur===id,()=>set(id)));}});}
+// ---- ペットの育成ページ: 1匹ずつ大きく表示して、ごはん・おやつで育てる ----
+const PET_FOOD=[["meat",6,"肉"],["bone",4,"骨"],["pelt",5,"狼の皮"],["fang",14,"牙"]];
+const snackCost=k=>80+petLv(k)*60;
+function petDescAt(k,L){const c=PETS[k],v=c.v*(1+(L-1)*.12),r=Math.round(v*(v<5?10:1))/(v<5?10:1);return (c.d||PET_AB[c.ab]).replace("{v}",r);}
+function openPetCare(id){sheet("🌱 ペットの育成",(body,draw)=>{const m=meta2();const own=m.pets.own;if(!own.includes(id))id=own[0];if(!id){body.append(mk("div","sub","まだペットがいません"));return;}
+  const c=PETS[id],lv=petLv(id),xp=(m.pets.xp&&m.pets.xp[id])||0,need=petNeed(lv),max=lv>=PET_MAX,cur=m.pets.cur===id;
+  // 上: ◀ 大きい絵 ▶
+  const top=mk("div","pcTop"),idx=own.indexOf(id);
+  const nav=(d)=>{const b=mk("button","pcNav",d<0?"◀":"▶");b.disabled=own.length<2;b.onclick=()=>{id=own[(idx+d+own.length)%own.length];SND.play("page",{vol:.4,gap:.1});draw();};return b;};
+  const pic=mk("div","pcPic"+(max?" gold":""));pic.append(iconEl(prizeIc(c)));
+  top.append(nav(-1),pic,nav(1));body.append(top);
+  body.append(mk("div","pcName",c.n),mk("div","pcRR",RRN[c.rr]+"  ・  "+(idx+1)+" / "+own.length+"匹"));
+  // レベルと経験値バー
+  const lvRow=mk("div","pcLv");lvRow.append(mk("b",null,"Lv "+lv+(max?" ★MAX":"")));const bar=mk("div","pcBar"),fill=mk("i");fill.style.width=(max?100:Math.min(100,xp/need*100))+"%";bar.append(fill);lvRow.append(bar,mk("small",null,max?"最大レベル":Math.floor(xp)+" / "+need));body.append(lvRow);
+  // 能力: いま → 次 → 最大
+  body.append(mk("div","sec","能力"));
+  const ab=mk("div","pcAb");ab.append(mk("div",null,"いま: "+petDescAt(id,lv)));if(!max)ab.append(mk("div","nx","Lv"+(lv+1)+": "+petDescAt(id,lv+1)),mk("div","mx","Lv"+PET_MAX+": "+petDescAt(id,PET_MAX)));body.append(ab);
+  // 連れていく / 庭で会う
+  const acts=mk("div","pcActs");
+  const go=mk("button","price"+(cur?" no":""),cur?"連れている":"連れていく");go.disabled=cur;go.onclick=()=>{m.pets.cur=id;save();applyLook();draw();};
+  const gd=mk("button","price","🏡 庭で会う");gd.onclick=()=>{closeSheet();openGarden();};acts.append(go,gd);body.append(acts);
+  // ごはん
+  body.append(mk("div","sec","ごはん(タップで1つあげる)"));
+  const feed=(k,amt)=>{if(petLv(id)>=PET_MAX||matHave(k)<1)return false;S.mat[k]=matHave(k)-1;petXp(id,amt);return true;};
+  const grid=mk("div","pcFood");
+  for(const [k,amt,n] of PET_FOOD){const have=matHave(k),f=mk("button","pcF"+(max||have<1?" no":""));f.disabled=max||have<1;
+    f.append(mk("span","fi",MATS[k].i),mk("b",null,n),mk("small",null,"+"+amt),mk("em",null,"×"+have));
+    f.onclick=()=>{if(feed(k,amt)){SND.play("coin",{vol:.4,rate:1.4});save();draw();}};grid.append(f);}
+  body.append(grid);
+  if(!max&&PET_FOOD.some(([k])=>matHave(k)>0)){const all=mk("button","pcAll","まとめてあげる(次のレベルまで)");
+    all.onclick=()=>{const L0=petLv(id);let n_=0;for(const [k,amt] of PET_FOOD){while(petLv(id)===L0&&feed(k,amt))n_++;}if(n_){SND.play("coin",{vol:.45,rate:1.2});save();}draw();};body.append(all);}
+  // コインのおやつ
+  body.append(mk("div","sec","おやつ(コイン)"));
+  {const cost=snackCost(id);body.append(rowEl("🍪","おやつ (経験値+10)","🪙"+cost+"  ・ もっている 🪙"+S.coins,"あげる",max||S.coins<cost,()=>{if(S.coins<cost)return;S.coins-=cost;petXp(id,10);SND.play("coin",{vol:.45,rate:1.3});save();draw();}));}
+  body.append(mk("div","sub","💡 連れて歩く・敵を倒す・木を切る・庭でなでる・ガチャで同じペットが出る、でも経験値が入ります。"));
+});}
 // 頭のかざり(主人公の頭に付ける)
 let accObj=null;
 function accModel(id){const g=new THREE.Group();const o=(r,c,x,y,z,sx=1,sy=1,sz=1)=>orb(r,c,x,y,z,g,true,sx,sy,sz);
@@ -4141,14 +4226,14 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
-  ["2026-12-21","👕 きせかえをタブに",["🐾ペット・🎩頭・👕服・👣足あとをタブで切りかえ","いま付けているものが一番上に。持っている数も表示","ボタンを押してもページの上に戻らないように"]],
+  ["2026-12-21","🌱 ペットの育成ページ・画面の整理",["🌱 ペットごとの育成ページ: 大きな絵・経験値バー・次のレベルの能力・ごはん(肉/骨/皮/牙)・コインのおやつ・まとめてあげる","🏠 タイトル画面のボタンを整理(遊び6つのタイル+下に小さなアイコン)","☰ メニューとキャラ画面をタブに分けた。やぐら4か所などは1行にまとめた","🐾ペット・🎩頭・👕服・👣足あとをタブで切りかえ","いま付けているものが一番上に。持っている数も表示","ボタンを押してもページの上に戻らないように"]],
   ["2026-12-18","➡️ 道しるべの矢印・地面のコイン",["🪙 倒した狼や完成した建物からコインがはじけ出る。近づくと吸いこまれる(放っておいても数秒で集まる)","🔷 次の行き先まで、地面に青い矢印が流れるように","木を運ぶとき・強化するとき・木を集めるときなど、案内と同じ場所を指す"]],
   ["2026-12-13","🏘 町と庭の見た目を一新",["🐾 ペット全員をシマエナガみたいな、まんまるのぬいぐるみ風に作り直し","🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"a";
+const UPD_VER=UPD[0][0]+"b";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
@@ -4374,9 +4459,17 @@ setTimeout(kitWorld,400);
 function extrasUpdate(dt){comboTick(dt);if(!titleOn){reqUpdate(dt);rankUpdate();endlessUpdate(dt);}petUpdate(dt);trailUpdate(dt);achCheck(dt);}
 // タイトル画面のボタン
 {const row=mk("div","tbtns2");
-  for(const [id,ic,n,f] of [["tgacha","🎰","ガチャ",openGacha],["twear","👕","きせかえ",openWardrobe],["tdaily","📅","お題",openDaily],["tach","🏅","実績",openAch],["tend","♾","無限",openEndless],["tgarden","🏡","ペットの庭",openGarden],["tnews","📢","お知らせ",openNews]]){
+  // 遊びの入り口は 3×2 のタイルにそろえる
+  for(const [id,ic,n,f] of [["tgacha","🎰","ガチャ",openGacha],["twear","👕","きせかえ",()=>openWardrobe()],["tgarden","🏡","ペットの庭",openGarden],["tdaily","📅","お題",openDaily],["tach","🏅","実績",openAch],["tend","♾","無限",openEndless]]){
     const b=mk("button","mc tb2");b.id=id;b.append(mk("span","ic",ic),mk("small",null,n));b.onclick=()=>{SND.unlock();f();};row.append(b);}
   $("tmain").querySelector(".mcbtns").after(row);
+  // お知らせ・図鑑・アカウント・データ・クレジットは、下の小さなアイコン列にまとめる
+  const ic=mk("div","ticons");
+  for(const [id,e,n] of [["tnews","📢","お知らせ"],["tcodex","📖","図鑑"],["tacct","👤","アカウント"],["tdata","⚙","データ"],["tcred","📜","クレジット"]]){
+    let b=$(id);if(!b){b=mk("button");b.id=id;b.onclick=()=>{SND.unlock();openNews();};}b.className="tic";b.textContent="";b.append(mk("span","tie",e),mk("span","til",n));ic.append(b);}
+  row.after(ic);
+  // ボタン類を1つの列にまとめる(横画面でもロゴの右に縦に並ぶように)
+  const col=mk("div","tcol");const mb=$("tmain").querySelector(".mcbtns");mb.before(col);col.append(mb,row,ic);
   const tt=mk("div","ttitle");tt.id="ttitle";$("logo").after(tt);}
 applyLook();
 if(!S.wx)S.wx="snow";
