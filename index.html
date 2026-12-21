@@ -157,6 +157,11 @@ button{font-family:inherit;border:0;border-radius:10px;padding:8px 12px;backgrou
 .bd{padding:12px;overflow:auto}
 .sub{font-size:13px;opacity:.9;margin:0 4px 10px;white-space:pre-line;line-height:1.55}
 .sec{font:800 13px "DotGothic16",system-ui;opacity:.85;margin:12px 4px 7px;color:var(--gold)}
+.wtabs{display:flex;gap:5px;padding:8px 10px 6px;border-bottom:1px solid #0002}
+.wtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:12px;border:2px solid #8a6a44;background:#f3e3c4;color:#5a3c1c;font:800 12px "DotGothic16",system-ui;opacity:.75}
+.wtab.on{background:linear-gradient(#ffd96a,#f2a93a);border-color:#b8701c;color:#4a2a08;opacity:1;box-shadow:0 2px 0 #9a5a10}
+.wti{font-size:19px;line-height:1.1}.wtc{font-size:10px;opacity:.8}
+.wnow{font:800 13px "DotGothic16",system-ui;margin:2px 4px 8px;padding:6px 10px;border-radius:10px;background:#0001}
 .opt{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;background:#ffffff14;border:1px solid #fff3;border-left:5px solid #8aa4c4;border-radius:14px;padding:10px 12px;margin:0 0 9px;font-size:15px;color:var(--tx)}
 button.opt:active{background:#ffffff26}
 .opt .ic{font-size:24px;flex:none;width:44px;height:44px;border-radius:12px;background:linear-gradient(#ffffff24,#ffffff0c);border:1px solid #fff3;display:flex;align-items:center;justify-content:center}
@@ -3634,22 +3639,37 @@ function openGacha(){sheet("🎰 ガチャ",body=>{const m=meta2();
   body.append(rowEl("🎒","遺物の倉庫 ("+vaultIds().length+"種)","ガチャの遺物はここにしまわれ、冒険のはじめに1つ持ち込める","見る",!vaultIds().length,()=>openVault()));});}
 function openVault(){sheet("🎒 遺物の倉庫",body=>{body.append(mk("div","sub","ガチャで出た遺物。新しい冒険のはじめ(ステージ1)に、ここから1つ選んで持ち込める。"));
   for(const id of vaultIds())body.append(rowEl({rel:id},RELICS[id].n+"  ["+TAGNAME[RELICS[id].r]+"]"+(meta2().vault[id]>1?" ×"+meta2().vault[id]:""),RELICS[id].d,"",true,()=>{},RELICS[id].r));});}
-function openWardrobe(){sheet("👕 きせかえ・ペット",body=>{const m=meta2();
-  const sec=(t,type,list,cur,set)=>{body.append(mk("div","sec",t));
-    body.append(rowEl("🚫","なし","","選ぶ",cur==="",()=>{set("");}));
-    for(const [id,c] of list){const own=type==="pet"?m.pets.own.includes(id):m.cos.own.includes(id);
-      if(!own){body.append(rowEl("❔","？？？",RRN[c.rr]+" ・ ガチャで出る","",true,()=>{}));continue;}
-      if(type==="pet"){const lv=petLv(id),xp=(m.pets.xp&&m.pets.xp[id])||0;
-        body.append(rowEl(prizeIc(c),c.n+"  Lv"+lv+(cur===id?" (連れている)":""),RRN[c.rr]+" ・ "+petDesc(id)+"\n"+(lv>=PET_MAX?"★ 最大レベル":"経験値 "+Math.floor(xp)+" / "+petNeed(lv)),cur===id?"連れている":"連れていく",cur===id,()=>set(id)));
-        if(lv<PET_MAX&&cur===id)body.append(rowEl("🍖","  "+c.n.split(" ").pop()+"にごはん","肉1つで経験値+6(いま 🍖"+matHave("meat")+")","あげる",matHave("meat")<1,()=>{S.mat.meat=matHave("meat")-1;petXp(id,6);SND.play("coin",{vol:.4,rate:1.4});save();rd();}));
-        continue;}
-      body.append(rowEl(prizeIc(c),c.n+(cur===id?"  (装備中)":""),RRN[c.rr]+(c.d?" ・ "+c.d:""),cur===id?"装備中":"装備",cur===id,()=>set(id)));}};
-  const rd=()=>{closeSheet();openWardrobe();};
-  body.append(mk("div","sub","🐾 ペットは連れて歩くと育つ(敵を倒す・木を切る・時間)。肉をあげたり、ガチャで同じペットが出ても経験値。Lv10で能力が約2倍になり金色にかがやく。"));
-  sec("🐾 ペット","pet",Object.entries(PETS),m.pets.cur,id=>{m.pets.cur=id;save();applyLook();rd();});
-  sec("🎩 頭のかざり","acc",Object.entries(COS).filter(([,c])=>c.t==="acc"),m.cos.acc,id=>{m.cos.acc=id;save();applyLook();rd();});
-  sec("👣 足あと","trail",Object.entries(COS).filter(([,c])=>c.t==="trail"),m.cos.trail,id=>{m.cos.trail=id;save();rd();});
-  sec("👕 服の色","skin",Object.entries(COS).filter(([,c])=>c.t==="skin"),m.cos.skin,id=>{m.cos.skin=id;save();applyLook();rd();});});}
+// きせかえ・ペット: 種類ごとのタブで切りかえる(最後に開いたタブを覚えておく)
+let wardTab="pet";
+function openWardrobe(tab){if(typeof tab==="string")wardTab=tab;sheet("👕 きせかえ・ペット",(body,draw)=>{const m=meta2();
+  const TABS=[["pet","🐾","ペット",Object.entries(PETS),()=>m.pets.cur,id=>{m.pets.cur=id;applyLook();}],
+    ["acc","🎩","頭",Object.entries(COS).filter(([,c])=>c.t==="acc"),()=>m.cos.acc,id=>{m.cos.acc=id;applyLook();}],
+    ["skin","👕","服",Object.entries(COS).filter(([,c])=>c.t==="skin"),()=>m.cos.skin,id=>{m.cos.skin=id;applyLook();}],
+    ["trail","👣","足あと",Object.entries(COS).filter(([,c])=>c.t==="trail"),()=>m.cos.trail,id=>{m.cos.trail=id;}]];
+  const owns=(type,id)=>type==="pet"?m.pets.own.includes(id):m.cos.own.includes(id);
+  // タブ(スクロールしても上に残るよう、見出しと中身のあいだに置く)
+  const bar=mk("div","wtabs");
+  for(const [k,ic,n,list] of TABS){const have=list.filter(([id])=>owns(k,id)).length;
+    const b=mk("button","wtab"+(k===wardTab?" on":""),"");b.append(mk("span","wti",ic),mk("span","wtn",n),mk("span","wtc",have+"/"+list.length));
+    b.onclick=()=>{if(wardTab===k)return;wardTab=k;SND.play("page",{vol:.4,gap:.1});draw();const bd=$("modal").querySelector(".bd");if(bd)bd.scrollTop=0;};bar.append(b);}
+  body.parentNode.insertBefore(bar,body);
+  const [type,,name,list,getCur,setCur]=TABS.find(t=>t[0]===wardTab)||TABS[0];const cur=getCur()||"";
+  const set=id=>{setCur(id);save();draw();};
+  // いま付けているもの
+  const cc=type==="pet"?PETS[cur]:COS[cur];
+  body.append(mk("div","wnow",(type==="pet"?"連れている: ":"装備中: ")+(cc?cc.n:"なし")));
+  if(type==="pet")body.append(mk("div","sub","🐾 ペットは連れて歩くと育つ(敵を倒す・木を切る・時間)。肉をあげたり、ガチャで同じペットが出ても経験値。Lv10で能力が約2倍になり金色にかがやく。"));
+  body.append(rowEl("🚫","なし","","選ぶ",cur==="",()=>set("")));
+  // 持っているもの → まだのもの の順
+  const rank=id=>(id===cur?2:0)+(owns(type,id)?1:0),sorted=[...list].sort((a,b)=>rank(b[0])-rank(a[0]));
+  let shownLock=false;
+  for(const [id,c] of sorted){
+    if(!owns(type,id)){if(!shownLock){body.append(mk("div","sec","まだ持っていない"));shownLock=true;}body.append(rowEl("❔","？？？",RRN[c.rr]+" ・ ガチャで出る","",true,()=>{}));continue;}
+    if(type==="pet"){const lv=petLv(id),xp=(m.pets.xp&&m.pets.xp[id])||0;
+      body.append(rowEl(prizeIc(c),c.n+"  Lv"+lv+(cur===id?" (連れている)":""),RRN[c.rr]+" ・ "+petDesc(id)+"\n"+(lv>=PET_MAX?"★ 最大レベル":"経験値 "+Math.floor(xp)+" / "+petNeed(lv)),cur===id?"連れている":"連れていく",cur===id,()=>set(id)));
+      if(lv<PET_MAX&&cur===id)body.append(rowEl("🍖","  "+c.n.split(" ").pop()+"にごはん","肉1つで経験値+6(いま 🍖"+matHave("meat")+")","あげる",matHave("meat")<1,()=>{S.mat.meat=matHave("meat")-1;petXp(id,6);SND.play("coin",{vol:.4,rate:1.4});save();draw();}));
+      continue;}
+    body.append(rowEl(prizeIc(c),c.n+(cur===id?"  (装備中)":""),RRN[c.rr]+(c.d?" ・ "+c.d:""),cur===id?"装備中":"装備",cur===id,()=>set(id)));}});}
 // 頭のかざり(主人公の頭に付ける)
 let accObj=null;
 function accModel(id){const g=new THREE.Group();const o=(r,c,x,y,z,sx=1,sy=1,sz=1)=>orb(r,c,x,y,z,g,true,sx,sy,sz);
@@ -4121,13 +4141,14 @@ function openEndless(){sheet("♾ 無限モード",body=>{body.append(mk("div","
 
 // ---------------- お知らせ(アップデート情報) ----------------
 const UPD=[
+  ["2026-12-21","👕 きせかえをタブに",["🐾ペット・🎩頭・👕服・👣足あとをタブで切りかえ","いま付けているものが一番上に。持っている数も表示","ボタンを押してもページの上に戻らないように"]],
   ["2026-12-18","➡️ 道しるべの矢印・地面のコイン",["🪙 倒した狼や完成した建物からコインがはじけ出る。近づくと吸いこまれる(放っておいても数秒で集まる)","🔷 次の行き先まで、地面に青い矢印が流れるように","木を運ぶとき・強化するとき・木を集めるときなど、案内と同じ場所を指す"]],
   ["2026-12-13","🏘 町と庭の見た目を一新",["🐾 ペット全員をシマエナガみたいな、まんまるのぬいぐるみ風に作り直し","🏠 家が窓・扉つきの新しい建物に(屋根の色もいろいろ)","🌲 もみの木をぷっくり丸い段+雪のかわいい形に。岩・ランタンも新しく、町に石の道と広場","🛒 町に荷車・たる・屋台・花だんの飾り","🏡 ペットの庭に雪の木・柵・花・宝箱・ピクニックのごはん","🍖 拾える肉の見た目も新しく","素材: Kenney (CC0)"]],
   ["2026-12-12","🎰 ガチャ・きせかえ・ペット ほか大型アップデート",["🎰 ガチャ: 着せ替え・ペット・遺物が当たる。確変・昇格演出・60回で SSR 確定","👕 きせかえ: 服の色・頭のかざり・足あと","🐾 ペット6種: 戦う子狼、素材を拾う子鹿など","🔥 コンボ: 続けて切る・倒すとボーナス","📅 デイリーお題(ガチャ券がもらえる)","📜 町の人のお願い(掲示板)","🌫 天気: 晴れ・雪・霧","🏯 町の発展ランク: 村→町→城下町","🏅 実績と称号","♾ 無限モードとランキング","🎄 季節の飾り(今はクリスマス)","🌱 育ち途中の木が見分けやすく","🏘 町の建物の並びが毎回ランダムに(必要な建物は必ず建つ)","🖼 ガチャ景品の画像を、実際のモデルを撮影した絵に","🏘 町の建物を格子にそろえ、内側から時計回りに建つように","🚪 門を外開きに","🧱 城壁は南の入口から時計回りに順番に建つ・門とのすき間をなくした","🏯 やぐらは柵と別に、町の四隅ごとに建てる。先のステージほど「壊れたやぐら」が残っていて安く直せる","🪵 資材置き場に木がたまりやすく(きこりが戻るたびに木を足す)","👷 きこりが森で素材を見つけて持ち帰る","🎰 ガチャ演出を3Dに作り直し: ハンドル→カプセル→開封で景品が台座に登場","🐾 ペットが14種類に(キツネ・フクロウ・雪だるま・ネコ・シマエナガ・パンダ・ユニコーン・子ドラゴン)","🌱 ペットの育成: 連れて歩く・肉をあげる・ガチャのダブりで経験値。Lv10で能力約2倍","🎒 ガチャの遺物は倉庫へ。冒険のはじめに1つ選んで持ち込める","🪙 コインのガチャは1回2000コイン〜","🎰 ガチャのラインナップ追加(服10・かざり7・足あと6)、伝説の遺物は0.6%","🐾 ペットが67種類に! ぬいぐるみ風で、顔もかわいく(光る目・ほっぺ・ω口)","🏡 ペットの庭: 手に入れたペットが歩き回る。なでる・ボール遊び・ごはん","🧊 ペットをキューブ風に作り直し(大きな四角い頭・うるうるの大きな目・ほっぺ)","🏠 プレイ中のメニューからタイトルへ戻れる"]],
   ["2026-12-11","🌟 伝説の遺物が独自能力に",["伝説の遺物18種(不死鳥の羽・雷神の斧など)","🐻 クマ登場","✨ 珍しいイベント5種・黄金の狼・隠れ里","⚠ イベントのワーニング画面","🔊 ジングルを明るい音に"]],
   ["2026-12-09","🗺 遺物200種以上・素材強化",["素材で武器や袋を強化","遠くの隠し場所にレアな遺物","遺物図鑑・アイコン一新","ピンチで拡大・縮小"]]
 ];
-const UPD_VER=UPD[0][0]+"b";
+const UPD_VER=UPD[0][0]+"a";
 function openNews(){const m=meta2();m.upd=UPD_VER;save();const nb=$("tnews");if(nb)nb.classList.remove("new");
   sheet("📢 アップデート情報",body=>{for(const [d,t,list] of UPD){body.append(mk("div","sec",d+"  "+t));body.append(mk("div","sub","・"+list.join("\n・")));}});}
 
